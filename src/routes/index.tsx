@@ -19,6 +19,15 @@ function Index() {
     { value: "$0", label: "paid marketing" },
   ];
 
+  const milestones = [
+    { label: "Press", title: "Featured on Maryland Today", href: "https://today.umd.edu/finding-an-off-campus-apartment-can-be-stressful-a-student-created-platform-aims-to-change-that" },
+    { label: "Award", title: "Won Best in Customer Discovery — Pitch Dingman ($3K)" },
+    { label: "Grant", title: "UMD Entrepreneurship Fund Grant ($1K)" },
+    { label: "Recognition", title: "Congressional Recognition — Sen. Chris Van Hollen" },
+    { label: "Community", title: "City of College Park partnership" },
+    { label: "Milestone", title: "Nearly 15,000 students explored Kato" },
+  ];
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
@@ -92,6 +101,38 @@ function Index() {
                 marketing. Partnered with the City of College Park. 685+ units and
                 135+ active sublets live on the platform.
               </p>
+              <div className="relative mt-6">
+                <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
+                  {milestones.map((m) =>
+                    m.href ? (
+                      <a
+                        key={m.title}
+                        href={m.href}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="min-w-[200px] shrink-0 rounded-sm border border-border bg-background p-4"
+                      >
+                        <span className="text-xs text-muted-foreground">{m.label}</span>
+                        <p className="mt-1 text-sm font-normal leading-snug text-foreground">
+                          {m.title}
+                          <span className="ml-1 inline-block text-muted-foreground">↗</span>
+                        </p>
+                      </a>
+                    ) : (
+                      <div
+                        key={m.title}
+                        className="min-w-[200px] shrink-0 rounded-sm border border-border bg-background p-4"
+                      >
+                        <span className="text-xs text-muted-foreground">{m.label}</span>
+                        <p className="mt-1 text-sm font-normal leading-snug text-foreground">
+                          {m.title}
+                        </p>
+                      </div>
+                    )
+                  )}
+                </div>
+                <div className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-background to-transparent" />
+              </div>
               <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
                 <div className="flex flex-wrap gap-2">
                   {["PropTech", "SaaS", "College Park MD"].map((t) => (
