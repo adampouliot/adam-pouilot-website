@@ -24,7 +24,7 @@ function Index() {
     { label: "Award", title: "Won Best in Customer Discovery — Pitch Dingman ($3K)" },
     { label: "Grant", title: "UMD Entrepreneurship Fund Grant ($1K)" },
     { label: "Recognition", title: "Congressional Recognition — Sen. Chris Van Hollen" },
-    { label: "Community", title: "City of College Park partnership" },
+    { label: "Community", title: "City of College Park recognition" },
     { label: "Milestone", title: "Nearly 15,000 students explored Kato" },
   ];
 
