@@ -28,6 +28,11 @@ function Index() {
     { label: "Milestone", title: "Nearly 15,000 students explored Kato" },
   ];
 
+  const rocketPhotos = [
+    { src: "https://img.youtube.com/vi/N5hfFdTtJA4/hqdefault.jpg", href: "https://www.youtube.com/watch?v=N5hfFdTtJA4", alt: "Rocketry video 1" },
+    { src: "https://img.youtube.com/vi/l4UvRMBBmLQ/hqdefault.jpg", href: "https://www.youtube.com/watch?v=l4UvRMBBmLQ", alt: "Rocketry video 2" },
+  ];
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
@@ -167,6 +172,74 @@ function Index() {
                 corporate sponsor relationships for a community with $2B+ in
                 collective portfolio value.
               </p>
+            </article>
+          </div>
+        </section>
+
+        <section id="projects" className="border-t border-border py-24">
+          <h2 className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
+            Projects
+          </h2>
+          <div className="mt-8 space-y-6">
+            <article className="rounded-sm border border-border p-8">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="text-xl font-semibold tracking-tight">High-powered rocketry</h3>
+                <span className="text-sm text-muted-foreground">Personal project</span>
+              </div>
+              <p className="mt-4 text-base leading-relaxed text-foreground">
+                Led my high school&apos;s competition rocketry club and built a custom active airbrake system that deployed mid-flight to hit a target altitude. In college I designed and flew my own rockets from scratch, earning Level 1 and Level 2 high-powered rocketry certifications. One crashed from 2,000 feet — I rebuilt it and flew it again a month later.
+              </p>
+              <div className="relative mt-6">
+                <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
+                  {rocketPhotos.map((photo) => (
+                    <a
+                      key={photo.src}
+                      href={photo.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="shrink-0 rounded-sm border border-border overflow-hidden"
+                    >
+                      <img
+                        src={photo.src}
+                        alt={photo.alt}
+                        className="h-[160px] w-auto block"
+                        loading="lazy"
+                      />
+                    </a>
+                  ))}
+                </div>
+                <div className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-background to-transparent" />
+              </div>
+              <div className="mt-6 flex flex-wrap gap-2">
+                {["Hardware", "Aerospace", "High school → college"].map((t) => (
+                  <span
+                    key={t}
+                    className="rounded-sm border border-border px-2.5 py-1 text-xs text-muted-foreground"
+                  >
+                    {t}
+                  </span>
+                ))}
+              </div>
+            </article>
+
+            <article className="rounded-sm border border-border p-8">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="text-xl font-semibold tracking-tight">BlazeBlock</h3>
+                <span className="text-sm text-muted-foreground">Personal project</span>
+              </div>
+              <p className="mt-4 text-base leading-relaxed text-foreground">
+                A UV/IR-based flame detection device that alerts homeowners within seconds of a fire — compared to minutes for standard smoke detectors. Built a working prototype, received third place at Howard County Engineering Expo, and filed a patent. Reviewed by my local fire department.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-2">
+                {["Hardware", "Fire safety", "Patent pending"].map((t) => (
+                  <span
+                    key={t}
+                    className="rounded-sm border border-border px-2.5 py-1 text-xs text-muted-foreground"
+                  >
+                    {t}
+                  </span>
+                ))}
+              </div>
             </article>
           </div>
         </section>
