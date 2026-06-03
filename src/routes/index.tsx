@@ -4,9 +4,9 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Adam Pouliot — Founder & CEO, Kato Housing" },
-      { name: "description", content: "Adam Pouliot — Founder & CEO of Kato Housing and junior at the University of Maryland studying Quantitative Economics and Business." },
+      { name: "description", content: "Adam Pouliot — Founder & CEO of Kato Housing and senior at the University of Maryland studying Quantitative Economics and Business." },
       { property: "og:title", content: "Adam Pouliot" },
-      { property: "og:description", content: "Founder & CEO, Kato Housing · Junior, University of Maryland." },
+      { property: "og:description", content: "Founder & CEO, Kato Housing · Senior, University of Maryland." },
     ],
   }),
   component: Index,
@@ -40,11 +40,11 @@ function Index() {
             Adam Pouliot
           </h1>
           <p className="mt-4 text-base text-muted-foreground sm:text-lg">
-            Founder &amp; CEO, Kato Housing · Junior, University of Maryland.
+            Founder &amp; CEO, Kato Housing · Senior, University of Maryland.
           </p>
           <p className="mt-8 max-w-2xl text-base leading-relaxed text-foreground sm:text-lg">
-            I build things that fix problems I&apos;ve had myself. Kato started because
-            finding off-campus housing at UMD was a nightmare — now thousands of
+            I build things that fix problems I&apos;ve faced. Kato started because
+            finding off-campus housing at UMD was a nightmare, now thousands of
             students use it every week.
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
@@ -135,12 +135,10 @@ function Index() {
             About
           </h2>
           <p className="mt-8 max-w-2xl text-base leading-relaxed text-foreground sm:text-lg">
-            I&apos;m a junior at UMD studying Quantitative Economics and Business.
-            Before Kato I built a UV fire detection system that won a national
-            engineering competition and led to patents, and a rocket airbrake
-            system that qualified for nationals. I&apos;m drawn to hard problems with
-            a clear user at the center. Currently interning in project analytics
-            at Whiting-Turner while running Kato full-time.
+            I&apos;m a senior at UMD studying Quantitative Economics and Business.
+            Before Kato, I built a UV-based flame detection system that could
+            detect a fire 83% faster on average. I&apos;m drawn to hard problems
+            that have a clear user at the center.
           </p>
         </section>
       </main>
