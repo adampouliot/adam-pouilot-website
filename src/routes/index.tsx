@@ -28,6 +28,11 @@ function Index() {
     { label: "Milestone", title: "Nearly 15,000 students explored Kato" },
   ];
 
+  const rocketPhotos = [
+    { src: "https://img.youtube.com/vi/N5hfFdTtJA4/hqdefault.jpg", href: "https://www.youtube.com/watch?v=N5hfFdTtJA4", alt: "Rocketry video 1" },
+    { src: "https://img.youtube.com/vi/l4UvRMBBmLQ/hqdefault.jpg", href: "https://www.youtube.com/watch?v=l4UvRMBBmLQ", alt: "Rocketry video 2" },
+  ];
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
