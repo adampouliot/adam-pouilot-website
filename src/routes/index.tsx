@@ -230,6 +230,27 @@ function Index() {
               <p className="mt-4 text-base leading-relaxed text-foreground">
                 A UV/IR-based flame detection device that alerts homeowners within seconds of a fire — compared to minutes for standard smoke detectors. Built a working prototype, received third place at Howard County Engineering Expo, and filed a patent. Reviewed by my local fire department.
               </p>
+              <div className="relative mt-6">
+                <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
+                  <a
+                    href="https://www.youtube.com/watch?v=TjzG0CATU7E"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="shrink-0 flex flex-col gap-1"
+                  >
+                    <div className="rounded-sm border border-border overflow-hidden">
+                      <img
+                        src="https://img.youtube.com/vi/TjzG0CATU7E/hqdefault.jpg"
+                        alt="BlazeBlock demo video"
+                        className="h-[160px] w-auto block"
+                        loading="lazy"
+                      />
+                    </div>
+                    <span className="text-xs text-muted-foreground">Demo video</span>
+                  </a>
+                </div>
+                <div className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-background to-transparent" />
+              </div>
               <div className="mt-6 flex flex-wrap gap-2">
                 {["Hardware", "Fire safety", "Patent pending"].map((t) => (
                   <span
