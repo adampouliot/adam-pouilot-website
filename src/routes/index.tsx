@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import headshot from "@/assets/headshot.png.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -49,6 +50,11 @@ function Index() {
 
       <main id="top" className="mx-auto max-w-4xl px-6">
         <section className="py-24 sm:py-32">
+          <img
+            src={headshot.url}
+            alt="Adam Pouliot"
+            className="mb-8 h-24 w-24 rounded-full border border-border object-cover sm:h-28 sm:w-28"
+          />
           <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
             Adam Pouliot
           </h1>
