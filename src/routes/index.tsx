@@ -23,7 +23,7 @@ function Index() {
 
   const milestones = [
     { label: "Press", title: "Featured on Maryland Today", href: "https://today.umd.edu/finding-an-off-campus-apartment-can-be-stressful-a-student-created-platform-aims-to-change-that" },
-    { label: "Award", title: "Won Best in Customer Discovery — Pitch Dingman ($3K)" },
+    { label: "Award", title: "Won Best in Customer Discovery — Pitch Dingman ($3K)", image: katoPitchDingman.url, imageAlt: "Kato team accepting Best in Customer Discovery at Pitch Dingman", imageLabel: "Best in Customer Discovery — Pitch Dingman, Nov 2025" },
     { label: "Grant", title: "UMD Entrepreneurship Fund Grant ($1K)" },
     { label: "Community", title: "City of College Park recognition" },
     { label: "Milestone", title: "Nearly 15,000 students explored Kato" },
@@ -114,25 +114,6 @@ function Index() {
               </p>
               <div className="relative mt-6">
                 <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
-                  <a
-                    href={katoPitchDingman.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="shrink-0 flex flex-col gap-1"
-                  >
-                    <div className="h-40 w-auto rounded-sm border border-border overflow-hidden">
-                      <img
-                        src={katoPitchDingman.url}
-                        alt="Kato team accepting Best in Customer Discovery at Pitch Dingman"
-                        className="h-full w-auto object-cover"
-                      />
-                    </div>
-                    <span className="text-xs text-muted-foreground">Best in Customer Discovery — Pitch Dingman, Nov 2025</span>
-                  </a>
-                </div>
-              </div>
-              <div className="relative mt-6">
-                <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
                   {milestones.map((m) =>
                     m.href ? (
                       <a
@@ -157,6 +138,24 @@ function Index() {
                         <p className="mt-1 text-sm font-normal leading-snug text-foreground">
                           {m.title}
                         </p>
+                        {m.image && (
+                          <a
+                            href={m.image}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="mt-3 block"
+                          >
+                            <div className="h-32 rounded-sm border border-border overflow-hidden">
+                              <img
+                                src={m.image}
+                                alt={m.imageAlt}
+                                className="h-full w-full object-cover"
+                                loading="lazy"
+                              />
+                            </div>
+                            <span className="mt-1 block text-xs text-muted-foreground">{m.imageLabel}</span>
+                          </a>
+                        )}
                       </div>
                     )
                   )}
@@ -197,6 +196,27 @@ function Index() {
                 corporate sponsor relationships for a community with $2B+ in
                 collective portfolio value.
               </p>
+              <div className="relative mt-6">
+                <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
+                  <a
+                    href="https://youtu.be/YDeUeej19Xc?si=RgFYVf_oh4aBbjVN"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="shrink-0 flex flex-col gap-1"
+                  >
+                    <div className="rounded-sm border border-border overflow-hidden">
+                      <img
+                        src="https://img.youtube.com/vi/YDeUeej19Xc/hqdefault.jpg"
+                        alt="Startup Shell Spring 2026 Fundraising Promo Video"
+                        className="h-[160px] w-auto block"
+                        loading="lazy"
+                      />
+                    </div>
+                    <span className="text-xs text-muted-foreground">Spring 2026 Fundraising Promo Video</span>
+                  </a>
+                </div>
+                <div className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-background to-transparent" />
+              </div>
             </article>
           </div>
         </section>
