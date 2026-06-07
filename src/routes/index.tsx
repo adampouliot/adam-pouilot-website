@@ -23,7 +23,7 @@ function Index() {
 
   const milestones = [
     { label: "Press", title: "Featured on Maryland Today", href: "https://today.umd.edu/finding-an-off-campus-apartment-can-be-stressful-a-student-created-platform-aims-to-change-that" },
-    { label: "Award", title: "Won Best in Customer Discovery — Pitch Dingman ($3K)" },
+    { label: "Award", title: "Won Best in Customer Discovery — Pitch Dingman ($3K)", image: katoPitchDingman.url, imageAlt: "Kato team accepting Best in Customer Discovery at Pitch Dingman", imageLabel: "Best in Customer Discovery — Pitch Dingman, Nov 2025" },
     { label: "Grant", title: "UMD Entrepreneurship Fund Grant ($1K)" },
     { label: "Community", title: "City of College Park recognition" },
     { label: "Milestone", title: "Nearly 15,000 students explored Kato" },
