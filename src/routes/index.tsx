@@ -233,6 +233,16 @@ function Index() {
                 </div>
                 <div className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-background to-transparent" />
               </div>
+              <div className="mt-6 flex justify-end">
+                <a
+                  href="https://startupshell.org"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-sm font-medium underline-offset-4 hover:underline"
+                >
+                  startupshell.org →
+                </a>
+              </div>
             </article>
           </div>
         </section>
