@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import headshot from "@/assets/headshot.png.asset.json";
 import katoPitchDingman from "@/assets/kato-pitch-dingman.jpg.asset.json";
+import collegeParkUmd from "@/assets/college-park-umd.webp.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -22,7 +23,7 @@ function Index() {
   ];
 
   const milestones = [
-    { label: "Press", title: "Featured on Maryland Today", href: "https://today.umd.edu/finding-an-off-campus-apartment-can-be-stressful-a-student-created-platform-aims-to-change-that" },
+    { label: "Press", title: "Featured on Maryland Today", href: "https://today.umd.edu/finding-an-off-campus-apartment-can-be-stressful-a-student-created-platform-aims-to-change-that", image: collegeParkUmd.url, imageAlt: "University of Maryland campus gate in College Park", imageLabel: "College Park, MD" },
     { label: "Award", title: "Won Best in Customer Discovery — Pitch Dingman ($3K)", image: katoPitchDingman.url, imageAlt: "Kato team accepting Best in Customer Discovery at Pitch Dingman", imageLabel: "Best in Customer Discovery — Pitch Dingman, Nov 2025" },
     { label: "Grant", title: "UMD Entrepreneurship Fund Grant ($1K)" },
     { label: "Community", title: "City of College Park recognition" },
@@ -128,6 +129,19 @@ function Index() {
                           {m.title}
                           <span className="ml-1 inline-block text-muted-foreground">↗</span>
                         </p>
+                        {m.image && (
+                          <>
+                            <div className="mt-3 h-32 rounded-sm border border-border overflow-hidden">
+                              <img
+                                src={m.image}
+                                alt={m.imageAlt}
+                                className="h-full w-full object-cover"
+                                loading="lazy"
+                              />
+                            </div>
+                            <span className="mt-1 block text-xs text-muted-foreground">{m.imageLabel}</span>
+                          </>
+                        )}
                       </a>
                     ) : (
                       <div
