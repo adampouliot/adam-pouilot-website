@@ -196,6 +196,27 @@ function Index() {
                 corporate sponsor relationships for a community with $2B+ in
                 collective portfolio value.
               </p>
+              <div className="relative mt-6">
+                <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
+                  <a
+                    href="https://youtu.be/YDeUeej19Xc?si=RgFYVf_oh4aBbjVN"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="shrink-0 flex flex-col gap-1"
+                  >
+                    <div className="rounded-sm border border-border overflow-hidden">
+                      <img
+                        src="https://img.youtube.com/vi/YDeUeej19Xc/hqdefault.jpg"
+                        alt="Startup Shell Spring 2026 Fundraising Promo Video"
+                        className="h-[160px] w-auto block"
+                        loading="lazy"
+                      />
+                    </div>
+                    <span className="text-xs text-muted-foreground">Spring 2026 Fundraising Promo Video</span>
+                  </a>
+                </div>
+                <div className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-background to-transparent" />
+              </div>
             </article>
           </div>
         </section>
