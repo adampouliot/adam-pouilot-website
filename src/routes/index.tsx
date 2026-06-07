@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import headshot from "@/assets/headshot.png.asset.json";
+import katoPitchDingman from "@/assets/kato-pitch-dingman.jpg.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -111,6 +112,25 @@ function Index() {
                 marketing. Partnered with the City of College Park. 685+ units and
                 135+ active sublets live on the platform.
               </p>
+              <div className="relative mt-6">
+                <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
+                  <a
+                    href={katoPitchDingman.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="shrink-0 flex flex-col gap-1"
+                  >
+                    <div className="h-40 w-auto rounded-sm border border-border overflow-hidden">
+                      <img
+                        src={katoPitchDingman.url}
+                        alt="Kato team accepting Best in Customer Discovery at Pitch Dingman"
+                        className="h-full w-auto object-cover"
+                      />
+                    </div>
+                    <span className="text-xs text-muted-foreground">Best in Customer Discovery — Pitch Dingman, Nov 2025</span>
+                  </a>
+                </div>
+              </div>
               <div className="relative mt-6">
                 <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
                   {milestones.map((m) =>
