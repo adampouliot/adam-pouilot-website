@@ -138,6 +138,24 @@ function Index() {
                         <p className="mt-1 text-sm font-normal leading-snug text-foreground">
                           {m.title}
                         </p>
+                        {m.image && (
+                          <a
+                            href={m.image}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="mt-3 block"
+                          >
+                            <div className="h-32 rounded-sm border border-border overflow-hidden">
+                              <img
+                                src={m.image}
+                                alt={m.imageAlt}
+                                className="h-full w-full object-cover"
+                                loading="lazy"
+                              />
+                            </div>
+                            <span className="mt-1 block text-xs text-muted-foreground">{m.imageLabel}</span>
+                          </a>
+                        )}
                       </div>
                     )
                   )}
