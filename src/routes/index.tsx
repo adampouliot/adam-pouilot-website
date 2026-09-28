@@ -4,6 +4,10 @@ import katoPitchDingman from "@/assets/kato-pitch-dingman.jpg.asset.json";
 import collegeParkUmd from "@/assets/college-park-umd.webp.asset.json";
 import collegeParkCityHall from "@/assets/college-park-city-hall.jpeg.asset.json";
 import umdGrant from "@/assets/umd-grant.jpeg.asset.json";
+import katoIdeaFactory from "@/assets/kato-idea-factory.jpeg.asset.json";
+import katoShowcaseConversation from "@/assets/kato-showcase-conversation.jpeg.asset.json";
+import katoShowcaseTeam from "@/assets/kato-showcase-team.jpeg.asset.json";
+import katoShowcaseInterview from "@/assets/kato-showcase-interview.jpeg.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -35,6 +39,13 @@ function Index() {
   const rocketPhotos = [
     { src: "https://img.youtube.com/vi/N5hfFdTtJA4/hqdefault.jpg", href: "https://www.youtube.com/watch?v=N5hfFdTtJA4", alt: "Rocketry video 1" },
     { src: "https://img.youtube.com/vi/l4UvRMBBmLQ/hqdefault.jpg", href: "https://www.youtube.com/watch?v=l4UvRMBBmLQ", alt: "Rocketry video 2" },
+  ];
+
+  const katoPhotos = [
+    { src: katoIdeaFactory.url, alt: "Adam Pouliot outside the University of Maryland IDEA Factory" },
+    { src: katoShowcaseConversation.url, alt: "Adam Pouliot speaking with students at the Kato showcase" },
+    { src: katoShowcaseTeam.url, alt: "The Kato team beside their showcase display" },
+    { src: katoShowcaseInterview.url, alt: "Adam Pouliot being interviewed at the Kato showcase" },
   ];
 
   return (
@@ -115,6 +126,24 @@ function Index() {
                 marketing. Partnered with the City of College Park. 685+ units and
                 135+ active sublets live on the platform.
               </p>
+              <div className="relative mt-6">
+                <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
+                  {katoPhotos.map((photo) => (
+                    <div
+                      key={photo.src}
+                      className="h-48 w-36 shrink-0 overflow-hidden rounded-sm border border-border sm:w-40"
+                    >
+                      <img
+                        src={photo.src}
+                        alt={photo.alt}
+                        className="h-full w-full object-cover"
+                        loading="lazy"
+                      />
+                    </div>
+                  ))}
+                </div>
+                <div className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-background to-transparent" />
+              </div>
               <div className="relative mt-6">
                 <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
                   {milestones.map((m) =>
