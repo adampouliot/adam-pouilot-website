@@ -8,6 +8,7 @@ import katoIdeaFactory from "@/assets/kato-idea-factory.jpeg.asset.json";
 import katoShowcaseConversation from "@/assets/kato-showcase-conversation.jpeg.asset.json";
 import katoShowcaseTeam from "@/assets/kato-showcase-team.jpeg.asset.json";
 import katoShowcaseInterview from "@/assets/kato-showcase-interview.jpeg.asset.json";
+import startupShellTalk from "@/assets/startup-shell-talk.jpeg.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -261,6 +262,17 @@ function Index() {
                     </div>
                     <span className="text-xs text-muted-foreground">Spring 2026 Fundraising Promo Video</span>
                   </a>
+                  <div className="shrink-0 flex flex-col gap-1">
+                    <div className="rounded-sm border border-border overflow-hidden">
+                      <img
+                        src={startupShellTalk.url}
+                        alt="Adam Pouliot speaking at a talk hosted by Startup Shell and Z-Fellows"
+                        className="h-[160px] w-auto block"
+                        loading="lazy"
+                      />
+                    </div>
+                    <span className="text-xs text-muted-foreground">Talk hosted by Shell & Z-Fellows</span>
+                  </div>
                 </div>
                 <div className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-background to-transparent" />
               </div>
