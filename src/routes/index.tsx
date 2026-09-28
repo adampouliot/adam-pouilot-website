@@ -9,6 +9,7 @@ import katoShowcaseConversation from "@/assets/kato-showcase-conversation.jpeg.a
 import katoShowcaseTeam from "@/assets/kato-showcase-team.jpeg.asset.json";
 import katoShowcaseInterview from "@/assets/kato-showcase-interview.jpeg.asset.json";
 import startupShellTalk from "@/assets/startup-shell-talk.jpeg.asset.json";
+import startupShellSponsors from "@/assets/startup-shell-sponsors.jpeg.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -272,6 +273,17 @@ function Index() {
                       />
                     </div>
                     <span className="text-xs text-muted-foreground">Talk hosted by Shell & Z-Fellows</span>
+                  </div>
+                  <div className="shrink-0 flex flex-col gap-1">
+                    <div className="rounded-sm border border-border overflow-hidden">
+                      <img
+                        src={startupShellSponsors.url}
+                        alt="Startup Shell's sponsor display wall"
+                        className="h-[160px] w-auto block"
+                        loading="lazy"
+                      />
+                    </div>
+                    <span className="text-xs text-muted-foreground">Startup Shell's Sponsor Display, May 2026</span>
                   </div>
                 </div>
                 <div className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-background to-transparent" />
