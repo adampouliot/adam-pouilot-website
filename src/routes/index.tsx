@@ -16,6 +16,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Adam Pouliot — Founder & CEO of Kato Housing and senior at the University of Maryland studying Quantitative Economics and Business." },
       { property: "og:title", content: "Adam Pouliot" },
       { property: "og:description", content: "Founder & CEO, Kato Housing · Senior, University of Maryland." },
+       { property: "og:type", content: "website" },
+       { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Index,
