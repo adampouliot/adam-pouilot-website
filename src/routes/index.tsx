@@ -161,11 +161,11 @@ function Index() {
             </button>
           </div>
 
-          <section className="mt-16 rounded-sm bg-header px-6 py-8 text-primary-foreground">
-            <p className="text-xs font-medium uppercase tracking-widest text-primary-foreground/70">
+          <section className="relative left-1/2 mt-16 w-screen -translate-x-1/2 bg-primary-foreground px-6 py-10 text-foreground">
+            <p className="text-center font-display text-sm uppercase tracking-widest text-foreground/70">
               You may have seen me on
             </p>
-            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-4">
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-4">
               {pressLogos.map((logo) => {
                 const img = (
                   <img
@@ -177,7 +177,7 @@ function Index() {
                 return (
                   <span
                     key={logo.alt}
-                    className="flex items-center rounded-sm bg-primary-foreground px-4 py-2.5"
+                    className="flex items-center rounded-sm px-2 py-2"
                   >
                     {logo.href ? (
                       <a href={logo.href} target="_blank" rel="noreferrer">
