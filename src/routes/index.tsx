@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { sendContactMessage } from "@/lib/contact.functions";
 import headshot from "@/assets/adam-pouliot-headshot.png.asset.json";
 import headshotFramed from "@/assets/adam-pouliot-headshot-framed.png";
 import katoDoGood from "@/assets/kato-do-good-accelerator.png.asset.json";
