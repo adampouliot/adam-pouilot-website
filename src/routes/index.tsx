@@ -111,7 +111,6 @@ function Index() {
         <section className="py-24 sm:py-32">
           <div className="mb-10 flex flex-col items-start gap-8 sm:flex-row sm:items-end">
             <div className="relative shrink-0 -rotate-2">
-              <div className="absolute -left-3 -top-3 h-8 w-8 rotate-12 bg-header shadow-sm" aria-hidden="true" />
               <div className="rounded-2xl border-2 border-primary-foreground/80 bg-header p-2.5 shadow-[0_10px_30px_rgba(0,0,0,0.25)]">
                 <img
                   src={headshot.url}
