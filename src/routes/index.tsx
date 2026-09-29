@@ -5,6 +5,7 @@ import headshot from "@/assets/adam-pouliot-headshot.png.asset.json";
 import headshotFramed from "@/assets/adam-pouliot-headshot-framed.png";
 import katoDoGood from "@/assets/kato-do-good-accelerator.png.asset.json";
 import spaceportCup from "@/assets/spaceport-america-cup.jpg.asset.json";
+import l1Rocket from "@/assets/l1-certification-rocket.jpg.asset.json";
 import katoPitchDingman from "@/assets/kato-pitch-dingman.jpg.asset.json";
 import collegeParkUmd from "@/assets/college-park-umd.webp.asset.json";
 import katoCtvNews from "@/assets/kato-ctv-news.png.asset.json";
@@ -78,6 +79,7 @@ function Index() {
     { src: "https://img.youtube.com/vi/N5hfFdTtJA4/hqdefault.jpg", href: "https://www.youtube.com/watch?v=N5hfFdTtJA4", alt: "Rocketry video 1" },
     { src: "https://img.youtube.com/vi/l4UvRMBBmLQ/hqdefault.jpg", href: "https://www.youtube.com/watch?v=l4UvRMBBmLQ", alt: "Rocketry video 2" },
     { src: spaceportCup.url, alt: "The launch field at Spaceport America Cup with a red rocket on the ground", caption: "Spaceport America Cup, 2024" },
+    { src: l1Rocket.url, alt: "Adam Pouliot standing beside his Level 1 certification rocket on the launch pad", caption: "Level-1 Certification Rocket" },
   ];
 
   const katoPhotos = [
