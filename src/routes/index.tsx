@@ -165,21 +165,28 @@ function Index() {
             <p className="text-xs font-medium uppercase tracking-widest text-primary-foreground/70">
               You may have seen me on
             </p>
-            <div className="mt-5 flex flex-wrap items-center gap-x-10 gap-y-5">
+            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-4">
               {pressLogos.map((logo) => {
                 const img = (
                   <img
                     src={logo.src}
                     alt={logo.alt}
-                    className="h-8 w-auto max-w-[160px] object-contain opacity-80 sm:h-10"
+                    className="h-7 w-auto max-w-[140px] object-contain sm:h-8 sm:max-w-[160px]"
                   />
                 );
-                return logo.href ? (
-                  <a key={logo.alt} href={logo.href} target="_blank" rel="noreferrer">
-                    {img}
-                  </a>
-                ) : (
-                  <span key={logo.alt}>{img}</span>
+                return (
+                  <span
+                    key={logo.alt}
+                    className="flex items-center rounded-sm bg-primary-foreground px-4 py-2.5"
+                  >
+                    {logo.href ? (
+                      <a href={logo.href} target="_blank" rel="noreferrer">
+                        {img}
+                      </a>
+                    ) : (
+                      img
+                    )}
+                  </span>
                 );
               })}
             </div>
