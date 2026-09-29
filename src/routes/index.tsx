@@ -7,6 +7,7 @@ import katoCtvNews from "@/assets/kato-ctv-news.png.asset.json";
 import collegeParkCityHall from "@/assets/college-park-city-hall.jpeg.asset.json";
 import umdGrant from "@/assets/umd-grant.jpeg.asset.json";
 import katoIdeaFactory from "@/assets/kato-idea-factory.jpeg.asset.json";
+import katoBoothDisplay from "@/assets/kato-booth-display.jpeg.asset.json";
 import katoShowcaseConversation from "@/assets/kato-showcase-conversation.jpeg.asset.json";
 import katoShowcaseTeam from "@/assets/kato-showcase-team.jpeg.asset.json";
 import katoShowcaseInterview from "@/assets/kato-showcase-interview.jpeg.asset.json";
