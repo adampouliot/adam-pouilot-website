@@ -247,14 +247,14 @@ function Index() {
             </article>
 
             <article className="rounded-sm border border-border p-8">
-              <img
-                src={startupShellLogo.url}
-                alt="Startup Shell logo"
-                className="mb-5 h-8 w-auto sm:h-9"
-              />
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center">
                 <h3 className="text-xl font-semibold tracking-tight">Startup Shell</h3>
-                <span className="text-sm text-muted-foreground">
+                <img
+                  src={startupShellLogo.url}
+                  alt="Startup Shell logo"
+                  className="h-11 w-auto sm:h-14"
+                />
+                <span className="w-full text-sm text-muted-foreground">
                   Director of Partnerships
                 </span>
               </div>
