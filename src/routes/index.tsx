@@ -68,9 +68,9 @@ function Index() {
             Adam Pouliot
           </a>
           <div className="flex items-center gap-6 text-sm text-primary-foreground/70">
-            <a href="#work" className="hover:text-foreground">Work</a>
-            <a href="#about" className="hover:text-foreground">About</a>
-            <a href="#contact" className="hover:text-foreground">Contact</a>
+            <a href="#work" className="hover:text-primary-foreground">Work</a>
+            <a href="#about" className="hover:text-primary-foreground">About</a>
+            <a href="#contact" className="hover:text-primary-foreground">Contact</a>
           </div>
         </nav>
       </header>
