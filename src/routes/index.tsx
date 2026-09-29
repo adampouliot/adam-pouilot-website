@@ -77,13 +77,13 @@ function Index() {
 
       <main id="top" className="mx-auto max-w-4xl px-6">
         <section className="py-24 sm:py-32">
-          <div className="relative mb-10 w-fit">
+          <div className="mb-10 flex flex-col items-start gap-8 sm:flex-row sm:items-end">
             <img
               src={headshot.url}
               alt="Adam Pouliot"
-              className="h-56 w-auto rounded-sm border border-border object-cover sm:h-72"
+              className="h-56 w-auto shrink-0 rounded-sm border border-border object-cover sm:h-72"
             />
-            <h1 className="absolute bottom-4 right-4 text-right font-display text-3xl font-semibold italic leading-tight drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)] sm:text-4xl">
+            <h1 className="w-full text-right font-display text-6xl font-semibold italic leading-none tracking-tight text-foreground sm:flex-1 sm:text-8xl">
               Adam
               <br />
               Pouliot
