@@ -527,6 +527,30 @@ function Index() {
               LinkedIn
             </a>
             <a
+              href="https://github.com/adampouliot"
+              target="_blank"
+              rel="noreferrer"
+              className="text-foreground underline-offset-4 hover:underline"
+            >
+              GitHub
+            </a>
+            <a
+              href="https://www.instagram.com/adam_pouliot/"
+              target="_blank"
+              rel="noreferrer"
+              className="text-foreground underline-offset-4 hover:underline"
+            >
+              Instagram
+            </a>
+            <a
+              href="https://x.com/adam_pouliot_"
+              target="_blank"
+              rel="noreferrer"
+              className="text-foreground underline-offset-4 hover:underline"
+            >
+              Twitter
+            </a>
+            <a
               href="https://katohousing.org"
               target="_blank"
               rel="noreferrer"
