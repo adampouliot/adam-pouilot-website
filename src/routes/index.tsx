@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { sendContactMessage } from "@/lib/contact.functions";
 import headshot from "@/assets/adam-pouliot-headshot.png.asset.json";
 import headshotFramed from "@/assets/adam-pouliot-headshot-framed.png";
 import katoDoGood from "@/assets/kato-do-good-accelerator.png.asset.json";
@@ -43,8 +44,10 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const [contactOpen, setContactOpen] = useState(false);
-  const [form, setForm] = useState({ name: "", subject: "", message: "" });
+  const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState(false);
 
   const stats = [
     { value: "14,870+", label: "students explored Kato" },
@@ -614,9 +617,18 @@ function Index() {
                 ) : (
                   <form
                     className="mt-5 space-y-3"
-                    onSubmit={(e) => {
+                    onSubmit={async (e) => {
                       e.preventDefault();
-                      setSent(true);
+                      setSending(true);
+                      setSendError(false);
+                      try {
+                        await sendContactMessage({ data: form });
+                        setSent(true);
+                      } catch {
+                        setSendError(true);
+                      } finally {
+                        setSending(false);
+                      }
                     }}
                   >
                     <input
@@ -625,6 +637,14 @@ function Index() {
                       placeholder="Your name"
                       value={form.name}
                       onChange={(e) => setForm({ ...form, name: e.target.value })}
+                      className="w-full rounded-sm border border-primary-foreground/25 bg-transparent px-3 py-2 text-sm placeholder:text-primary-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary-foreground/50"
+                    />
+                    <input
+                      required
+                      type="email"
+                      placeholder="Your email"
+                      value={form.email}
+                      onChange={(e) => setForm({ ...form, email: e.target.value })}
                       className="w-full rounded-sm border border-primary-foreground/25 bg-transparent px-3 py-2 text-sm placeholder:text-primary-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary-foreground/50"
                     />
                     <input
@@ -643,11 +663,17 @@ function Index() {
                       onChange={(e) => setForm({ ...form, message: e.target.value })}
                       className="w-full resize-none rounded-sm border border-primary-foreground/25 bg-transparent px-3 py-2 text-sm placeholder:text-primary-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary-foreground/50"
                     />
+                    {sendError && (
+                      <p className="text-sm text-primary-foreground/80">
+                        Something went wrong sending that — please try again.
+                      </p>
+                    )}
                     <button
                       type="submit"
-                      className="rounded-sm bg-foreground px-5 py-2.5 text-sm font-medium text-background hover:bg-foreground/90"
+                      disabled={sending}
+                      className="rounded-sm bg-foreground px-5 py-2.5 text-sm font-medium text-background hover:bg-foreground/90 disabled:opacity-60"
                     >
-                      Send message →
+                      {sending ? "Sending…" : "Send message →"}
                     </button>
                   </form>
                 )}
