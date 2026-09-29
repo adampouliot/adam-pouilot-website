@@ -62,12 +62,12 @@ function Index() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-primary-foreground/15 bg-header text-primary-foreground backdrop-blur">
         <nav className="mx-auto flex max-w-4xl items-center justify-between px-6 py-5">
           <a href="#top" className="text-sm font-medium tracking-tight">
             Adam Pouliot
           </a>
-          <div className="flex items-center gap-6 text-sm text-muted-foreground">
+          <div className="flex items-center gap-6 text-sm text-primary-foreground/70">
             <a href="#work" className="hover:text-foreground">Work</a>
             <a href="#about" className="hover:text-foreground">About</a>
             <a href="#contact" className="hover:text-foreground">Contact</a>
