@@ -77,14 +77,18 @@ function Index() {
 
       <main id="top" className="mx-auto max-w-4xl px-6">
         <section className="py-24 sm:py-32">
-          <img
-            src={headshot.url}
-            alt="Adam Pouliot"
-            className="mb-10 h-56 w-auto rounded-sm border border-border object-cover sm:h-72"
-          />
-          <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
-            Adam Pouliot
-          </h1>
+          <div className="relative mb-10 w-fit">
+            <img
+              src={headshot.url}
+              alt="Adam Pouliot"
+              className="h-56 w-auto rounded-sm border border-border object-cover sm:h-72"
+            />
+            <h1 className="absolute right-3 top-1/2 -translate-y-1/2 text-right font-display text-3xl font-semibold italic leading-tight drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)] sm:text-4xl">
+              Adam
+              <br />
+              Pouliot
+            </h1>
+          </div>
           <p className="mt-4 text-base text-muted-foreground sm:text-lg">
             Founder &amp; CEO, Kato Housing · Economics B.S., University of Maryland &apos;27
           </p>
