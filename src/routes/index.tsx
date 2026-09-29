@@ -84,12 +84,12 @@ function Index() {
             Adam Pouliot
           </h1>
           <p className="mt-4 text-base text-muted-foreground sm:text-lg">
-            Founder &amp; CEO, Kato Housing · Senior, University of Maryland.
+            Founder &amp; CEO, Kato Housing · Economics B.S., University of Maryland &apos;27
           </p>
           <p className="mt-8 max-w-2xl text-base leading-relaxed text-foreground sm:text-lg">
-            I build things that fix problems I&apos;ve faced. Kato started because
-            finding off-campus housing at UMD was a nightmare, now thousands of
-            students use it every week.
+            Finding off-campus housing at UMD was a nightmare, so I built Kato. It&apos;s now helped nearly 20,000 students find apartments, sublets, and roommates, and it&apos;s the platform property managers pay to reach them.
+            <br /><br />
+            I take early-stage products to market: customer discovery, B2B sales, and growth, with the full-stack and data skills to build what I&apos;m selling. Also Director of Partnerships at Startup Shell, UMD&apos;s student-run incubator.
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
             <a
