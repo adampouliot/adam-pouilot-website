@@ -17,6 +17,14 @@ import katoLogo from "@/assets/kato-logo.png.asset.json";
 import startupShellLogo from "@/assets/startup-shell-logo.png.asset.json";
 import startupShellTalk from "@/assets/startup-shell-talk.jpeg.asset.json";
 import startupShellSponsors from "@/assets/startup-shell-sponsors.jpeg.asset.json";
+import featuredLogo from "@/assets/featured-logo.svg.asset.json";
+import marylandTodayLogo from "@/assets/maryland-today-featured.png.asset.json";
+import pitchDingmanLogo from "@/assets/pitch-dingman-logo.png.asset.json";
+import umdLogo from "@/assets/umd-logo.png.asset.json";
+import ctvNewsLogo from "@/assets/ctv-news.png.asset.json";
+import startupShellWhite from "@/assets/startup-shell-white.png.asset.json";
+import cityOfCollegeParkLogo from "@/assets/city-of-college-park.png.asset.json";
+import doGoodLogo from "@/assets/DoGoodWhite.png.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -43,7 +51,16 @@ function Index() {
     { value: "$0", label: "paid marketing" },
   ];
 
-  const pressLogos: { src: string; alt: string; href?: string }[] = [];
+  const pressLogos: { src: string; alt: string; href?: string }[] = [
+    { src: featuredLogo.url, alt: "Robert H. Smith School of Business" },
+    { src: marylandTodayLogo.url, alt: "Maryland Today" },
+    { src: ctvNewsLogo.url, alt: "CTV News" },
+    { src: pitchDingmanLogo.url, alt: "Pitch Dingman Competition" },
+    { src: umdLogo.url, alt: "University of Maryland" },
+    { src: doGoodLogo.url, alt: "Do Good" },
+    { src: cityOfCollegeParkLogo.url, alt: "City of College Park" },
+    { src: startupShellWhite.url, alt: "Startup Shell" },
+  ];
 
   const milestones = [
     { label: "Press", title: "Featured on Maryland Today", href: "https://today.umd.edu/finding-an-off-campus-apartment-can-be-stressful-a-student-created-platform-aims-to-change-that", image: collegeParkUmd.url, imageAlt: "University of Maryland campus gate in College Park", imageLabel: "College Park, MD" },
@@ -148,21 +165,28 @@ function Index() {
             <p className="text-xs font-medium uppercase tracking-widest text-primary-foreground/70">
               You may have seen me on
             </p>
-            <div className="mt-5 flex flex-wrap items-center gap-x-10 gap-y-5">
+            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-4">
               {pressLogos.map((logo) => {
                 const img = (
                   <img
                     src={logo.src}
                     alt={logo.alt}
-                    className="h-8 w-auto max-w-[160px] object-contain opacity-80 sm:h-10"
+                    className="h-7 w-auto max-w-[140px] object-contain sm:h-8 sm:max-w-[160px]"
                   />
                 );
-                return logo.href ? (
-                  <a key={logo.alt} href={logo.href} target="_blank" rel="noreferrer">
-                    {img}
-                  </a>
-                ) : (
-                  <span key={logo.alt}>{img}</span>
+                return (
+                  <span
+                    key={logo.alt}
+                    className="flex items-center rounded-sm bg-primary-foreground px-4 py-2.5"
+                  >
+                    {logo.href ? (
+                      <a href={logo.href} target="_blank" rel="noreferrer">
+                        {img}
+                      </a>
+                    ) : (
+                      img
+                    )}
+                  </span>
                 );
               })}
             </div>
