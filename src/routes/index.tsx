@@ -641,6 +641,14 @@ function Index() {
                     />
                     <input
                       required
+                      type="email"
+                      placeholder="Your email"
+                      value={form.email}
+                      onChange={(e) => setForm({ ...form, email: e.target.value })}
+                      className="w-full rounded-sm border border-primary-foreground/25 bg-transparent px-3 py-2 text-sm placeholder:text-primary-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary-foreground/50"
+                    />
+                    <input
+                      required
                       type="text"
                       placeholder="Subject"
                       value={form.subject}
@@ -655,11 +663,17 @@ function Index() {
                       onChange={(e) => setForm({ ...form, message: e.target.value })}
                       className="w-full resize-none rounded-sm border border-primary-foreground/25 bg-transparent px-3 py-2 text-sm placeholder:text-primary-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary-foreground/50"
                     />
+                    {sendError && (
+                      <p className="text-sm text-primary-foreground/80">
+                        Something went wrong sending that — please try again.
+                      </p>
+                    )}
                     <button
                       type="submit"
-                      className="rounded-sm bg-foreground px-5 py-2.5 text-sm font-medium text-background hover:bg-foreground/90"
+                      disabled={sending}
+                      className="rounded-sm bg-foreground px-5 py-2.5 text-sm font-medium text-background hover:bg-foreground/90 disabled:opacity-60"
                     >
-                      Send message →
+                      {sending ? "Sending…" : "Send message →"}
                     </button>
                   </form>
                 )}
