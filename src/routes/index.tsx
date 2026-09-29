@@ -205,17 +205,6 @@ function Index() {
           </section>
         </section>
 
-        <section className="grid grid-cols-1 gap-px overflow-hidden rounded-sm border border-border bg-border sm:grid-cols-3">
-          {stats.map((s) => (
-            <div key={s.label} className="bg-background p-6">
-              <div className="text-2xl font-semibold tracking-tight sm:text-3xl">
-                {s.value}
-              </div>
-              <div className="mt-2 text-sm text-muted-foreground">{s.label}</div>
-            </div>
-          ))}
-        </section>
-
         <section id="work" className="py-24">
           <h2 className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
             Work
