@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import headshot from "@/assets/adam-pouliot-headshot.png.asset.json";
 import headshotFramed from "@/assets/adam-pouliot-headshot-framed.png";
@@ -32,6 +33,10 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
+  const [contactOpen, setContactOpen] = useState(false);
+  const [form, setForm] = useState({ name: "", subject: "", message: "" });
+  const [sent, setSent] = useState(false);
+
   const stats = [
     { value: "14,870+", label: "students explored Kato" },
     { value: "685+", label: "units on the platform" },
@@ -73,7 +78,13 @@ function Index() {
           <div className="flex items-center gap-6 text-sm text-primary-foreground/70">
             <a href="#work" className="hover:text-primary-foreground">Work</a>
             <a href="#about" className="hover:text-primary-foreground">About</a>
-            <a href="#contact" className="hover:text-primary-foreground">Contact</a>
+            <button
+              type="button"
+              onClick={() => setContactOpen(true)}
+              className="hover:text-primary-foreground"
+            >
+              Start a conversation
+            </button>
           </div>
         </nav>
       </header>
@@ -124,12 +135,13 @@ function Index() {
             >
               View Kato →
             </a>
-            <a
-              href="#contact"
+            <button
+              type="button"
+              onClick={() => setContactOpen(true)}
               className="inline-flex items-center rounded-sm border border-border px-5 py-2.5 text-sm font-medium text-foreground hover:bg-secondary"
             >
-              Get in touch
-            </a>
+              Start a conversation
+            </button>
           </div>
 
           <section className="mt-16 rounded-sm bg-header px-6 py-8 text-primary-foreground">
