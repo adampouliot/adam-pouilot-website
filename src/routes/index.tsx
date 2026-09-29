@@ -83,7 +83,7 @@ function Index() {
               alt="Adam Pouliot"
               className="h-56 w-auto shrink-0 rounded-sm border border-border object-cover sm:h-72"
             />
-            <h1 className="w-full text-left font-display text-6xl font-semibold italic leading-none tracking-tight text-foreground sm:flex-1 sm:text-8xl">
+            <h1 className="w-full text-left font-display text-7xl font-semibold italic leading-none tracking-tight text-foreground sm:flex-1 sm:text-9xl">
               Adam
               <br />
               Pouliot
