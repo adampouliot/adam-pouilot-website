@@ -122,7 +122,7 @@ function Index() {
                 {["GTM", "B2B SALES", "FULL-STACK"].map((tag) => (
                   <span
                     key={tag}
-                    className="rounded-full border border-primary-foreground/60 bg-header px-3 py-1 text-[10px] font-semibold tracking-wide text-primary-foreground shadow-sm"
+                    className="rounded-full border border-primary-foreground/60 bg-white px-3 py-1 text-[10px] font-semibold tracking-wide text-primary-foreground shadow-sm"
                   >
                     {tag}
                   </span>
