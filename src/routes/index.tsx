@@ -51,11 +51,6 @@ function Index() {
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState(false);
 
-  const stats = [
-    { value: "14,870+", label: "students explored Kato" },
-    { value: "685+", label: "units on the platform" },
-    { value: "$0", label: "paid marketing" },
-  ];
 
   const pressLogos: { src: string; alt: string; href?: string; big?: boolean; tall?: boolean }[] = [
     { src: featuredLogo.url, alt: "Robert H. Smith School of Business" },
@@ -203,17 +198,6 @@ function Index() {
               })}
             </div>
           </section>
-        </section>
-
-        <section className="grid grid-cols-1 gap-px overflow-hidden rounded-sm border border-border bg-border sm:grid-cols-3">
-          {stats.map((s) => (
-            <div key={s.label} className="bg-background p-6">
-              <div className="text-2xl font-semibold tracking-tight sm:text-3xl">
-                {s.value}
-              </div>
-              <div className="mt-2 text-sm text-muted-foreground">{s.label}</div>
-            </div>
-          ))}
         </section>
 
         <section id="work" className="py-24">
