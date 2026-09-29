@@ -17,8 +17,8 @@ import katoBoothDisplay from "@/assets/kato-booth-display.jpeg.asset.json";
 import katoShowcaseConversation from "@/assets/kato-showcase-conversation.jpeg.asset.json";
 import katoShowcaseTeam from "@/assets/kato-showcase-team.jpeg.asset.json";
 import katoShowcaseInterview from "@/assets/kato-showcase-interview.jpeg.asset.json";
-import katoLogo from "@/assets/kato-logo.png.asset.json";
-import startupShellLogo from "@/assets/startup-shell-logo.png.asset.json";
+import katoLogo from "@/assets/kato-logo-white.png.asset.json";
+import startupShellLogo from "@/assets/startup-shell-logo-white.png.asset.json";
 import startupShellTalk from "@/assets/startup-shell-talk.jpeg.asset.json";
 import startupShellSponsors from "@/assets/startup-shell-sponsors.jpeg.asset.json";
 import featuredLogo from "@/assets/featured-logo.svg.asset.json";
@@ -217,7 +217,7 @@ function Index() {
                 <img
                   src={katoLogo.url}
                   alt="Kato Housing logo"
-                  className="h-11 w-auto sm:h-14"
+                  className="h-14 w-auto sm:h-20"
                 />
                 <span className="w-full text-sm text-muted-foreground">Founder & CEO</span>
               </div>
@@ -333,7 +333,7 @@ function Index() {
                 <img
                   src={startupShellLogo.url}
                   alt="Startup Shell logo"
-                  className="h-11 w-auto sm:h-14"
+                  className="h-14 w-auto sm:h-20"
                 />
                 <span className="w-full text-sm text-muted-foreground">
                   Director of Partnerships
