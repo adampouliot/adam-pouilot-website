@@ -44,8 +44,10 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const [contactOpen, setContactOpen] = useState(false);
-  const [form, setForm] = useState({ name: "", subject: "", message: "" });
+  const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState(false);
 
   const stats = [
     { value: "14,870+", label: "students explored Kato" },
@@ -615,9 +617,18 @@ function Index() {
                 ) : (
                   <form
                     className="mt-5 space-y-3"
-                    onSubmit={(e) => {
+                    onSubmit={async (e) => {
                       e.preventDefault();
-                      setSent(true);
+                      setSending(true);
+                      setSendError(false);
+                      try {
+                        await sendContactMessage({ data: form });
+                        setSent(true);
+                      } catch {
+                        setSendError(true);
+                      } finally {
+                        setSending(false);
+                      }
                     }}
                   >
                     <input
