@@ -98,9 +98,9 @@ function Index() {
             <button
               type="button"
               onClick={() => setContactOpen(true)}
-              className="hover:text-primary-foreground"
+              className="rounded-full border-2 border-primary-foreground bg-primary-foreground/10 px-6 py-2.5 text-sm font-bold uppercase tracking-wide text-primary-foreground transition-none hover:bg-primary-foreground/20"
             >
-              Start a conversation
+              Start a conversation&nbsp;&nbsp;↗
             </button>
           </div>
         </nav>
