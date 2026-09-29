@@ -212,14 +212,16 @@ function Index() {
           </h2>
           <div className="mt-8 space-y-6">
             <article className="rounded-sm border-2 border-foreground/80 p-8">
-              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center">
+              <div>
                 <h3 className="text-xl font-semibold tracking-tight">Kato Housing</h3>
-                <img
-                  src={katoLogo.url}
-                  alt="Kato Housing logo"
-                  className="h-14 w-auto sm:h-20"
-                />
-                <span className="w-full text-sm text-muted-foreground">Founder & CEO</span>
+                <div className="mt-3 flex justify-center">
+                  <img
+                    src={katoLogo.url}
+                    alt="Kato Housing logo"
+                    className="h-14 w-auto sm:h-20"
+                  />
+                </div>
+                <span className="mt-3 block text-sm text-muted-foreground">Co-Founder & CEO</span>
               </div>
               <p className="mt-4 text-base leading-relaxed text-foreground">
                 Student-focused apartment search and subletting marketplace for UMD and College Park. I designed and built the product, ran customer discovery, and closed our first paying property-manager client on a per-lead pricing model. Bootstrapped to nearly 15,000 users with $0 in paid marketing through content and campus outreach. 685+ units and 135+ active sublets live on the platform. Recognized by the City of College Park, and backed by $6K in non-dilutive funding.
@@ -328,14 +330,16 @@ function Index() {
             </article>
 
             <article className="rounded-sm border border-border p-8">
-              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center">
+              <div>
                 <h3 className="text-xl font-semibold tracking-tight">Startup Shell</h3>
-                <img
-                  src={startupShellLogo.url}
-                  alt="Startup Shell logo"
-                  className="h-14 w-auto sm:h-20"
-                />
-                <span className="w-full text-sm text-muted-foreground">
+                <div className="mt-3 flex justify-center">
+                  <img
+                    src={startupShellLogo.url}
+                    alt="Startup Shell logo"
+                    className="h-14 w-auto sm:h-20"
+                  />
+                </div>
+                <span className="mt-3 block text-sm text-muted-foreground">
                   Director of Partnerships
                 </span>
               </div>
