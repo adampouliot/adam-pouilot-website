@@ -29,10 +29,11 @@ import doGoodLogo from "@/assets/DoGoodWhite.png.asset.json";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Adam Pouliot — Founder & CEO, Kato Housing" },
-      { name: "description", content: "Adam Pouliot — Founder & CEO of Kato Housing and senior at the University of Maryland studying Quantitative Economics and Business." },
+      { title: "Adam Pouliot – Founder & CEO of Kato Housing. Senior at the University of Maryland studying Quantitative Economics. GTM, B2B sales, and full-stack." },
+      { name: "description", content: "Adam Pouliot – Founder & CEO of Kato Housing. Senior at the University of Maryland studying Quantitative Economics. GTM, B2B sales, and full-stack." },
       { property: "og:title", content: "Adam Pouliot" },
-      { property: "og:description", content: "Founder & CEO, Kato Housing · Senior, University of Maryland." },
+      { property: "og:description", content: "Adam Pouliot – Founder & CEO of Kato Housing. Senior at the University of Maryland studying Quantitative Economics. GTM, B2B sales, and full-stack." },
+      { name: "twitter:description", content: "Adam Pouliot – Founder & CEO of Kato Housing. Senior at the University of Maryland studying Quantitative Economics. GTM, B2B sales, and full-stack." },
        { property: "og:type", content: "website" },
        { name: "twitter:card", content: "summary" },
     ],
@@ -68,7 +69,7 @@ function Index() {
     { label: "Award", title: "Won Best in Customer Discovery — Pitch Dingman ($3K)", image: katoPitchDingman.url, imageAlt: "Kato team accepting Best in Customer Discovery at Pitch Dingman", imageLabel: "Best in Customer Discovery — Pitch Dingman, Nov 2025" },
     { label: "Grant", title: "UMD Entrepreneurship Fund Grant ($1K)", image: umdGrant.url, imageAlt: "Kato team accepting UMD Entrepreneurship Fund Grant", imageLabel: "UMD Entrepreneurship Fund Grant" },
     { label: "Community", title: "City of College Park recognition", image: collegeParkCityHall.url, imageAlt: "City of College Park city hall building", imageLabel: "City of College Park" },
-    { label: "Accelerator", title: "Accepted into the UMD Do Good Accelerator", image: katoDoGood.url, imageAlt: "The red Do Good arches outside the Thurgood Marshall School of Public Policy building", imageLabel: "UMD Do Good Institute, School of Public Policy" },
+    { label: "Accelerator", title: "UMD Do Good Accelerator ($2K)", image: katoDoGood.url, imageAlt: "The red Do Good arches outside the Thurgood Marshall School of Public Policy building", imageLabel: "UMD Do Good Institute, School of Public Policy" },
     { label: "Milestone", title: "Nearly 15,000 students explored Kato" },
   ];
 
@@ -136,10 +137,10 @@ function Index() {
             </h1>
           </div>
           <p className="mt-4 text-base text-muted-foreground sm:text-lg">
-            Founder &amp; CEO, Kato Housing · Economics B.S., University of Maryland &apos;27
+            Founder &amp; CEO, Kato Housing · Quantitative Economics, University of Maryland &apos;27
           </p>
           <p className="mt-8 max-w-2xl text-base leading-relaxed text-foreground sm:text-lg">
-            Finding off-campus housing at UMD was a nightmare, so I built Kato. It&apos;s now helped nearly 20,000 students find apartments, sublets, and roommates, and it&apos;s the platform property managers pay to reach them.
+            Finding off-campus housing at UMD was a nightmare, so I built Kato. It&apos;s now helped nearly 15,000 students find apartments, sublets, and roommates, and it&apos;s the platform property managers pay to reach them.
             <br /><br />
             I take early-stage products to market: customer discovery, B2B sales, and growth, with the full-stack and data skills to build what I&apos;m selling. Also Director of Partnerships at Startup Shell, UMD&apos;s student-run incubator.
           </p>
@@ -163,7 +164,7 @@ function Index() {
 
           <section className="relative left-1/2 mt-16 w-screen -translate-x-1/2 bg-primary-foreground px-6 py-10 text-foreground">
             <p className="text-center font-display text-sm uppercase tracking-widest text-foreground/70">
-              You may have seen me on
+              Featured by and recognized by
             </p>
             <div className="mx-auto mt-6 grid w-full max-w-4xl grid-cols-2 items-center justify-items-center gap-x-6 gap-y-8 sm:grid-cols-4">
               {pressLogos.map((logo) => {
@@ -226,10 +227,7 @@ function Index() {
                 <span className="w-full text-sm text-muted-foreground">Founder & CEO</span>
               </div>
               <p className="mt-4 text-base leading-relaxed text-foreground">
-                Student-focused apartment search and subletting platform for UMD and
-                College Park. Bootstrapped to nearly 15,000 users with zero paid
-                marketing. Partnered with the City of College Park. 685+ units and
-                135+ active sublets live on the platform.
+                Student-focused apartment search and subletting marketplace for UMD and College Park. I designed and built the product, ran customer discovery, and closed our first paying property-manager client on a per-lead pricing model. Bootstrapped to nearly 15,000 users with $0 in paid marketing through content and campus outreach. 685+ units and 135+ active sublets live on the platform. Recognized by the City of College Park, and backed by $6K in non-dilutive funding.
               </p>
               <div className="relative mt-6">
                 <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
@@ -314,7 +312,7 @@ function Index() {
               </div>
               <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
                 <div className="flex flex-wrap gap-2">
-                  {["PropTech", "SaaS", "College Park MD"].map((t) => (
+                  {["PropTech", "Marketplace", "College Park MD"].map((t) => (
                     <span
                       key={t}
                       className="rounded-sm border border-border px-2.5 py-1 text-xs text-muted-foreground"
@@ -347,9 +345,7 @@ function Index() {
                 </span>
               </div>
               <p className="mt-4 text-base leading-relaxed text-foreground">
-                UMD&apos;s student-run startup incubator. Manage alumni, donor, and
-                corporate sponsor relationships for a community with $2B+ in
-                collective portfolio value.
+                UMD&apos;s student-run startup incubator, with $2B+ in collective portfolio value across its alumni companies. I manage alumni, donor, and corporate sponsor relationships: building the sponsor pipeline, re-engaging lapsed donors, and producing fundraising materials including the Spring 2026 fundraising video.
               </p>
               <div className="relative mt-6">
                 <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
@@ -416,10 +412,10 @@ function Index() {
             <article className="rounded-sm border border-border p-8">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 className="text-xl font-semibold tracking-tight">High-powered rocketry</h3>
-                <span className="text-sm text-muted-foreground">Personal project</span>
+                <span className="text-sm text-muted-foreground">Personal project · Terrapin Rocket Team</span>
               </div>
               <p className="mt-4 text-base leading-relaxed text-foreground">
-                Led my high school&apos;s competition rocketry club and built a custom active airbrake system that deployed mid-flight to hit a target altitude. In college I designed and flew my own rockets from scratch, earning Level 1 and Level 2 high-powered rocketry certifications. One crashed from 2,000 feet — I rebuilt it and flew it again a month later.
+                Led my high school&apos;s competition rocketry club and built a custom active airbrake system that deployed mid-flight to hit a target altitude. In college I designed and flew my own rockets from scratch, earning Level 1 and Level 2 high-powered rocketry certifications. One crashed from 2,000 feet; I rebuilt it and flew it again a month later. I now run the high-powered certification program for the Terrapin Rocket Team at UMD, guiding members through their own L1 and L2 flights.
               </p>
               <div className="relative mt-6">
                 <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
@@ -443,7 +439,7 @@ function Index() {
                 <div className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-background to-transparent" />
               </div>
               <div className="mt-6 flex flex-wrap gap-2">
-                {["Hardware", "Aerospace", "High school → college"].map((t) => (
+                {["Hardware", "Aerospace", "High school → college", "Leadership"].map((t) => (
                   <span
                     key={t}
                     className="rounded-sm border border-border px-2.5 py-1 text-xs text-muted-foreground"
@@ -460,7 +456,7 @@ function Index() {
                 <span className="text-sm text-muted-foreground">Personal project</span>
               </div>
               <p className="mt-4 text-base leading-relaxed text-foreground">
-                A UV/IR-based flame detection device that alerts homeowners within seconds of a fire — compared to minutes for standard smoke detectors. Built a working prototype, received third place at Howard County Engineering Expo, and filed a patent. Reviewed by my local fire department.
+                A UV/IR flame detection device that alerts homeowners within seconds of ignition instead of the minutes a standard smoke detector takes. In side-by-side tests it detected fires 83% faster on average. I built the working prototype in high school, placed third at the Howard County Engineering Expo, received feedback from my local fire department, and filed a patent, which is pending.
               </p>
               <div className="relative mt-6">
                 <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
@@ -501,12 +497,13 @@ function Index() {
           <h2 className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
             About
           </h2>
-          <p className="mt-8 max-w-2xl text-base leading-relaxed text-foreground sm:text-lg">
-            I&apos;m a senior at UMD studying Quantitative Economics and Business.
-            Before Kato, I built a UV-based flame detection system that could
-            detect a fire 83% faster on average. I&apos;m drawn to hard problems
-            that have a clear user at the center.
-          </p>
+          <div className="mt-8 max-w-2xl space-y-5 text-base leading-relaxed text-foreground sm:text-lg">
+            <p>I&apos;m a senior at the University of Maryland studying Quantitative Economics and Business, and the founder and CEO of Kato Housing.</p>
+            <p>I didn&apos;t start in business. I began in Mechanical Engineering at UMBC, building rockets and a fire-detection device, and transferred to UMD in 2024 because I kept caring more about whether someone would actually use the thing than about the thing itself. Most of what I know technically, full-stack development, data pipelines, hardware, I taught myself along the way.</p>
+            <p>Kato started the way most of my projects do: something was broken for me personally. Finding an apartment in College Park was miserable, so I interviewed students in dining halls and on the quad, built a first version, and kept rebuilding it. It took seven months to find the real business model. In summer 2026 I chose not to continue a project analytics internship at Whiting-Turner and went all in on Kato. Since then we&apos;ve closed our first paying property-manager client, brought on a marketing and engineering team, and been recognized by the City of College Park for our work on student housing.</p>
+            <p>Alongside Kato, I&apos;m Director of Partnerships at Startup Shell, UMD&apos;s student-run incubator, where I manage sponsor and donor relationships, and I run the high-powered rocketry certification program for the Terrapin Rocket Team.</p>
+            <p>I graduate in May 2027 and plan to be in San Francisco after that. I&apos;m drawn to early-stage problems where I can talk to the customer, build the product, and sell it myself.</p>
+          </div>
         </section>
       </main>
 
