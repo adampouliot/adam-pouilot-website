@@ -26,6 +26,8 @@ import ctvNewsLogo from "@/assets/ctv-news.png.asset.json";
 import startupShellWhite from "@/assets/startup-shell-white.png.asset.json";
 import cityOfCollegeParkLogo from "@/assets/city-of-college-park.png.asset.json";
 import doGoodLogo from "@/assets/DoGoodWhite.png.asset.json";
+import blazeblockWindow from "@/assets/blazeblock-prototype-window.jpg.asset.json";
+import blazeblockDesk from "@/assets/blazeblock-prototype-desk.jpg.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -479,6 +481,28 @@ function Index() {
                     </div>
                     <span className="text-xs text-muted-foreground">Demo video</span>
                   </a>
+                  <div className="shrink-0 flex flex-col gap-1">
+                    <div className="rounded-sm border border-border overflow-hidden">
+                      <img
+                        src={blazeblockWindow.url}
+                        alt="BlazeBlock prototype on a windowsill with its green indicator light on"
+                        className="h-[160px] w-auto block"
+                        loading="lazy"
+                      />
+                    </div>
+                    <span className="text-xs text-muted-foreground">Prototype, UV/IR sensors</span>
+                  </div>
+                  <div className="shrink-0 flex flex-col gap-1">
+                    <div className="rounded-sm border border-border overflow-hidden">
+                      <img
+                        src={blazeblockDesk.url}
+                        alt="BlazeBlock device enclosure sitting on a desk"
+                        className="h-[160px] w-auto block"
+                        loading="lazy"
+                      />
+                    </div>
+                    <span className="text-xs text-muted-foreground">Device enclosure</span>
+                  </div>
                 </div>
                 <div className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-background to-transparent" />
               </div>
