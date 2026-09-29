@@ -454,7 +454,7 @@ function Index() {
                 <span className="text-sm text-muted-foreground">Personal project</span>
               </div>
               <p className="mt-4 text-base leading-relaxed text-foreground">
-                A UV/IR flame detection device that alerts homeowners within seconds of ignition instead of the minutes a standard smoke detector takes. In side-by-side tests it detected fires 83% faster on average. I built the working prototype in high school, placed third at the Howard County Engineering Expo, received feedback from my local fire department, and filed a patent, which is pending.
+                A UV/IR flame detection device that alerts homeowners within seconds of ignition instead of the minutes a standard smoke detector takes. In side-by-side tests it detected fires 83% faster on average. I built the working prototype in high school, placed third at the Howard County Engineering Expo, received feedback from my local fire department, and filed a patent.
               </p>
               <div className="relative mt-6">
                 <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
