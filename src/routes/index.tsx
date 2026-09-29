@@ -4,6 +4,7 @@ import { sendContactMessage } from "@/lib/contact.functions";
 import headshot from "@/assets/adam-pouliot-headshot.png.asset.json";
 import headshotFramed from "@/assets/adam-pouliot-headshot-framed.png";
 import katoDoGood from "@/assets/kato-do-good-accelerator.png.asset.json";
+import spaceportCup from "@/assets/spaceport-america-cup.jpg.asset.json";
 import katoPitchDingman from "@/assets/kato-pitch-dingman.jpg.asset.json";
 import collegeParkUmd from "@/assets/college-park-umd.webp.asset.json";
 import katoCtvNews from "@/assets/kato-ctv-news.png.asset.json";
@@ -76,6 +77,7 @@ function Index() {
   const rocketPhotos = [
     { src: "https://img.youtube.com/vi/N5hfFdTtJA4/hqdefault.jpg", href: "https://www.youtube.com/watch?v=N5hfFdTtJA4", alt: "Rocketry video 1" },
     { src: "https://img.youtube.com/vi/l4UvRMBBmLQ/hqdefault.jpg", href: "https://www.youtube.com/watch?v=l4UvRMBBmLQ", alt: "Rocketry video 2" },
+    { src: spaceportCup.url, alt: "The launch field at Spaceport America Cup with a red rocket on the ground", caption: "Spaceport America Cup, 2024" },
   ];
 
   const katoPhotos = [
@@ -408,20 +410,24 @@ function Index() {
               <div className="relative mt-6">
                 <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
                   {rocketPhotos.map((photo) => (
-                    <a
-                      key={photo.src}
-                      href={photo.href}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="shrink-0 rounded-sm border border-border overflow-hidden"
-                    >
-                      <img
-                        src={photo.src}
-                        alt={photo.alt}
-                        className="h-[160px] w-auto block"
-                        loading="lazy"
-                      />
-                    </a>
+                    <div key={photo.src} className="shrink-0 flex flex-col gap-1">
+                      <a
+                        href={photo.href}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="rounded-sm border border-border overflow-hidden"
+                      >
+                        <img
+                          src={photo.src}
+                          alt={photo.alt}
+                          className="h-[160px] w-auto block"
+                          loading="lazy"
+                        />
+                      </a>
+                      {photo.caption && (
+                        <span className="text-xs text-muted-foreground">{photo.caption}</span>
+                      )}
+                    </div>
                   ))}
                 </div>
                 <div className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-background to-transparent" />
