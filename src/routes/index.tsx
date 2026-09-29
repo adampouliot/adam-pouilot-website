@@ -72,7 +72,7 @@ function Index() {
           <img
             src={headshot.url}
             alt="Adam Pouliot"
-            className="mb-8 h-24 w-24 rounded-full border border-border object-cover sm:h-28 sm:w-28"
+            className="mb-8 h-28 w-auto rounded-sm border border-border object-cover sm:h-32"
           />
           <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
             Adam Pouliot
