@@ -37,6 +37,8 @@ function Index() {
     { value: "$0", label: "paid marketing" },
   ];
 
+  const pressLogos: { src: string; alt: string; href?: string }[] = [];
+
   const milestones = [
     { label: "Press", title: "Featured on Maryland Today", href: "https://today.umd.edu/finding-an-off-campus-apartment-can-be-stressful-a-student-created-platform-aims-to-change-that", image: collegeParkUmd.url, imageAlt: "University of Maryland campus gate in College Park", imageLabel: "College Park, MD" },
     { label: "Press", title: "Featured on Prince George's Community Television", href: "https://youtu.be/8rZsTD7p6P0?si=MZjiwlSzEfN6Ljhe&t=854", image: katoCtvNews.url, imageAlt: "Adam Pouliot being interviewed on CTV News about Kato", imageLabel: "CTV News — PGCTV" },
@@ -113,6 +115,30 @@ function Index() {
               Get in touch
             </a>
           </div>
+
+          <section className="mt-16 rounded-sm bg-header px-6 py-8 text-primary-foreground">
+            <p className="text-xs font-medium uppercase tracking-widest text-primary-foreground/70">
+              You may have seen me on
+            </p>
+            <div className="mt-5 flex flex-wrap items-center gap-x-10 gap-y-5">
+              {pressLogos.map((logo) => {
+                const img = (
+                  <img
+                    src={logo.src}
+                    alt={logo.alt}
+                    className="h-8 w-auto max-w-[160px] object-contain opacity-80 sm:h-10"
+                  />
+                );
+                return logo.href ? (
+                  <a key={logo.alt} href={logo.href} target="_blank" rel="noreferrer">
+                    {img}
+                  </a>
+                ) : (
+                  <span key={logo.alt}>{img}</span>
+                );
+              })}
+            </div>
+          </section>
         </section>
 
         <section className="grid grid-cols-1 gap-px overflow-hidden rounded-sm border border-border bg-border sm:grid-cols-3">
