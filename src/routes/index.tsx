@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import headshot from "@/assets/adam-pouliot-headshot.png.asset.json";
+import katoDoGood from "@/assets/kato-do-good-accelerator.png.asset.json";
 import katoPitchDingman from "@/assets/kato-pitch-dingman.jpg.asset.json";
 import collegeParkUmd from "@/assets/college-park-umd.webp.asset.json";
 import collegeParkCityHall from "@/assets/college-park-city-hall.jpeg.asset.json";
@@ -37,6 +38,7 @@ function Index() {
     { label: "Award", title: "Won Best in Customer Discovery — Pitch Dingman ($3K)", image: katoPitchDingman.url, imageAlt: "Kato team accepting Best in Customer Discovery at Pitch Dingman", imageLabel: "Best in Customer Discovery — Pitch Dingman, Nov 2025" },
     { label: "Grant", title: "UMD Entrepreneurship Fund Grant ($1K)", image: umdGrant.url, imageAlt: "Kato team accepting UMD Entrepreneurship Fund Grant", imageLabel: "UMD Entrepreneurship Fund Grant" },
     { label: "Community", title: "City of College Park recognition", image: collegeParkCityHall.url, imageAlt: "City of College Park city hall building", imageLabel: "City of College Park" },
+    { label: "Accelerator", title: "Accepted into the UMD Do Good Accelerator", image: katoDoGood.url, imageAlt: "The red Do Good arches outside the Thurgood Marshall School of Public Policy building", imageLabel: "UMD Do Good Accelerator" },
     { label: "Milestone", title: "Nearly 15,000 students explored Kato" },
   ];
 
