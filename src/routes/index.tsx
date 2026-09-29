@@ -55,6 +55,7 @@ function Index() {
     { src: katoShowcaseConversation.url, alt: "Adam Pouliot speaking with students at the Kato showcase" },
     { src: katoShowcaseTeam.url, alt: "The Kato team beside their showcase display" },
     { src: katoShowcaseInterview.url, alt: "Adam Pouliot being interviewed at the Kato showcase" },
+    { src: katoBoothDisplay.url, alt: "Adam Pouliot and a teammate at the Kato Student Housing booth" },
   ];
 
   return (
