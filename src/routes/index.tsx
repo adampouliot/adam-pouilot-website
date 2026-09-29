@@ -51,11 +51,11 @@ function Index() {
     { value: "$0", label: "paid marketing" },
   ];
 
-  const pressLogos: { src: string; alt: string; href?: string; big?: boolean }[] = [
+  const pressLogos: { src: string; alt: string; href?: string; big?: boolean; tall?: boolean }[] = [
     { src: featuredLogo.url, alt: "Robert H. Smith School of Business" },
     { src: marylandTodayLogo.url, alt: "Maryland Today" },
     { src: ctvNewsLogo.url, alt: "CTV News" },
-    { src: pitchDingmanLogo.url, alt: "Pitch Dingman Competition" },
+    { src: pitchDingmanLogo.url, alt: "Pitch Dingman Competition", tall: true },
     { src: umdLogo.url, alt: "University of Maryland" },
     { src: doGoodLogo.url, alt: "Do Good", big: true },
     { src: cityOfCollegeParkLogo.url, alt: "City of College Park" },
