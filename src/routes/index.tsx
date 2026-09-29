@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import headshot from "@/assets/adam-pouliot-headshot-framed.png";
+import headshot from "@/assets/adam-pouliot-headshot.png.asset.json";
+import headshotFramed from "@/assets/adam-pouliot-headshot-framed.png";
 import katoDoGood from "@/assets/kato-do-good-accelerator.png.asset.json";
 import katoPitchDingman from "@/assets/kato-pitch-dingman.jpg.asset.json";
 import collegeParkUmd from "@/assets/college-park-umd.webp.asset.json";
@@ -80,15 +81,25 @@ function Index() {
       <main id="top" className="mx-auto max-w-4xl px-6">
         <section className="py-24 sm:py-32">
           <div className="mb-10 flex flex-col items-start gap-8 sm:flex-row sm:items-end">
-            <div className="shrink-0 -rotate-2 rounded-sm bg-header p-3 pb-4 shadow-[0_10px_30px_rgba(0,0,0,0.25)]">
-              <img
-                src={headshot}
-                alt="Adam Pouliot"
-                className="h-48 w-auto rounded-[2px] sm:h-60"
-              />
-              <p className="pt-3 text-center font-display text-lg italic text-primary-foreground">
-                Adam Pouliot
-              </p>
+            <div className="relative shrink-0 -rotate-2">
+              <div className="absolute -left-3 -top-3 h-8 w-8 rotate-12 bg-header shadow-sm" aria-hidden="true" />
+              <div className="rounded-2xl border-2 border-primary-foreground/80 bg-header p-2.5 shadow-[0_10px_30px_rgba(0,0,0,0.25)]">
+                <img
+                  src={headshot.url}
+                  alt="Adam Pouliot"
+                  className="h-56 w-auto rounded-xl sm:h-72"
+                />
+              </div>
+              <div className="absolute -bottom-4 left-1/2 flex -translate-x-1/2 gap-1.5 whitespace-nowrap">
+                {["GTM", "B2B SALES", "FULL-STACK"].map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-full border border-primary-foreground/60 bg-header px-3 py-1 text-[10px] font-semibold tracking-wide text-primary-foreground shadow-sm"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
             </div>
             <h1 className="w-full text-left font-display text-7xl font-semibold italic leading-none tracking-tight text-foreground sm:flex-1 sm:text-9xl">
               Adam
