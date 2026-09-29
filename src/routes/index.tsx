@@ -51,13 +51,13 @@ function Index() {
     { value: "$0", label: "paid marketing" },
   ];
 
-  const pressLogos: { src: string; alt: string; href?: string }[] = [
+  const pressLogos: { src: string; alt: string; href?: string; big?: boolean }[] = [
     { src: featuredLogo.url, alt: "Robert H. Smith School of Business" },
     { src: marylandTodayLogo.url, alt: "Maryland Today" },
     { src: ctvNewsLogo.url, alt: "CTV News" },
     { src: pitchDingmanLogo.url, alt: "Pitch Dingman Competition" },
     { src: umdLogo.url, alt: "University of Maryland" },
-    { src: doGoodLogo.url, alt: "Do Good" },
+    { src: doGoodLogo.url, alt: "Do Good", big: true },
     { src: cityOfCollegeParkLogo.url, alt: "City of College Park" },
     { src: startupShellWhite.url, alt: "Startup Shell" },
   ];
@@ -165,13 +165,17 @@ function Index() {
             <p className="text-center font-display text-sm uppercase tracking-widest text-foreground/70">
               You may have seen me on
             </p>
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-4">
+            <div className="mx-auto mt-6 grid w-full max-w-4xl grid-cols-2 items-center justify-items-center gap-x-6 gap-y-8 sm:grid-cols-4">
               {pressLogos.map((logo) => {
                 const img = (
                   <img
                     src={logo.src}
                     alt={logo.alt}
-                    className="h-7 w-auto max-w-[140px] object-contain sm:h-8 sm:max-w-[160px]"
+                    className={
+                      logo.big
+                        ? "h-12 w-auto max-w-[180px] object-contain sm:h-14 sm:max-w-[220px]"
+                        : "h-7 w-auto max-w-[140px] object-contain sm:h-8 sm:max-w-[160px]"
+                    }
                   />
                 );
                 return (
