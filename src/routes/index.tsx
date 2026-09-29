@@ -52,7 +52,7 @@ function Index() {
   ];
 
   const pressLogos: { src: string; alt: string; href?: string }[] = [
-    { src: featuredLogo.url, alt: "Featured badge" },
+    { src: featuredLogo.url, alt: "Robert H. Smith School of Business" },
     { src: marylandTodayLogo.url, alt: "Maryland Today" },
     { src: ctvNewsLogo.url, alt: "CTV News" },
     { src: pitchDingmanLogo.url, alt: "Pitch Dingman Competition" },
