@@ -500,7 +500,7 @@ function Index() {
                 <div className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-background to-transparent" />
               </div>
               <div className="mt-6 flex flex-wrap gap-2">
-                {["Hardware", "Fire safety", "Patent pending"].map((t) => (
+                {["Hardware", "Fire safety"].map((t) => (
                   <span
                     key={t}
                     className="rounded-sm border border-border px-2.5 py-1 text-xs text-muted-foreground"
