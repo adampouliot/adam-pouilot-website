@@ -3,6 +3,7 @@ import headshot from "@/assets/adam-pouliot-headshot.png.asset.json";
 import katoDoGood from "@/assets/kato-do-good-accelerator.png.asset.json";
 import katoPitchDingman from "@/assets/kato-pitch-dingman.jpg.asset.json";
 import collegeParkUmd from "@/assets/college-park-umd.webp.asset.json";
+import katoCtvNews from "@/assets/kato-ctv-news.png.asset.json";
 import collegeParkCityHall from "@/assets/college-park-city-hall.jpeg.asset.json";
 import umdGrant from "@/assets/umd-grant.jpeg.asset.json";
 import katoIdeaFactory from "@/assets/kato-idea-factory.jpeg.asset.json";
@@ -35,6 +36,7 @@ function Index() {
 
   const milestones = [
     { label: "Press", title: "Featured on Maryland Today", href: "https://today.umd.edu/finding-an-off-campus-apartment-can-be-stressful-a-student-created-platform-aims-to-change-that", image: collegeParkUmd.url, imageAlt: "University of Maryland campus gate in College Park", imageLabel: "College Park, MD" },
+    { label: "Press", title: "Featured on Prince George's Community Television", href: "https://youtu.be/8rZsTD7p6P0?si=MZjiwlSzEfN6Ljhe&t=854", image: katoCtvNews.url, imageAlt: "Adam Pouliot being interviewed on CTV News about Kato", imageLabel: "CTV News — PGCTV" },
     { label: "Award", title: "Won Best in Customer Discovery — Pitch Dingman ($3K)", image: katoPitchDingman.url, imageAlt: "Kato team accepting Best in Customer Discovery at Pitch Dingman", imageLabel: "Best in Customer Discovery — Pitch Dingman, Nov 2025" },
     { label: "Grant", title: "UMD Entrepreneurship Fund Grant ($1K)", image: umdGrant.url, imageAlt: "Kato team accepting UMD Entrepreneurship Fund Grant", imageLabel: "UMD Entrepreneurship Fund Grant" },
     { label: "Community", title: "City of College Park recognition", image: collegeParkCityHall.url, imageAlt: "City of College Park city hall building", imageLabel: "City of College Park" },
