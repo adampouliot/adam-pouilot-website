@@ -77,6 +77,7 @@ function Index() {
   const rocketPhotos = [
     { src: "https://img.youtube.com/vi/N5hfFdTtJA4/hqdefault.jpg", href: "https://www.youtube.com/watch?v=N5hfFdTtJA4", alt: "Rocketry video 1" },
     { src: "https://img.youtube.com/vi/l4UvRMBBmLQ/hqdefault.jpg", href: "https://www.youtube.com/watch?v=l4UvRMBBmLQ", alt: "Rocketry video 2" },
+    { src: spaceportCup.url, alt: "The launch field at Spaceport America Cup with a red rocket on the ground", caption: "Spaceport America Cup, 2024" },
   ];
 
   const katoPhotos = [
