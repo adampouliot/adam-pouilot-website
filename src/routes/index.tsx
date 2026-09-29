@@ -410,20 +410,24 @@ function Index() {
               <div className="relative mt-6">
                 <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
                   {rocketPhotos.map((photo) => (
-                    <a
-                      key={photo.src}
-                      href={photo.href}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="shrink-0 rounded-sm border border-border overflow-hidden"
-                    >
-                      <img
-                        src={photo.src}
-                        alt={photo.alt}
-                        className="h-[160px] w-auto block"
-                        loading="lazy"
-                      />
-                    </a>
+                    <div key={photo.src} className="shrink-0 flex flex-col gap-1">
+                      <a
+                        href={photo.href}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="rounded-sm border border-border overflow-hidden"
+                      >
+                        <img
+                          src={photo.src}
+                          alt={photo.alt}
+                          className="h-[160px] w-auto block"
+                          loading="lazy"
+                        />
+                      </a>
+                      {photo.caption && (
+                        <span className="text-xs text-muted-foreground">{photo.caption}</span>
+                      )}
+                    </div>
                   ))}
                 </div>
                 <div className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-background to-transparent" />
