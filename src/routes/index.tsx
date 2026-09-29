@@ -26,6 +26,8 @@ import ctvNewsLogo from "@/assets/ctv-news.png.asset.json";
 import startupShellWhite from "@/assets/startup-shell-white.png.asset.json";
 import cityOfCollegeParkLogo from "@/assets/city-of-college-park.png.asset.json";
 import doGoodLogo from "@/assets/DoGoodWhite.png.asset.json";
+import blazeblockWindow from "@/assets/blazeblock-prototype-window.jpg.asset.json";
+import blazeblockDesk from "@/assets/blazeblock-prototype-desk.jpg.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
