@@ -17,6 +17,14 @@ import katoLogo from "@/assets/kato-logo.png.asset.json";
 import startupShellLogo from "@/assets/startup-shell-logo.png.asset.json";
 import startupShellTalk from "@/assets/startup-shell-talk.jpeg.asset.json";
 import startupShellSponsors from "@/assets/startup-shell-sponsors.jpeg.asset.json";
+import featuredLogo from "@/assets/featured-logo.svg.asset.json";
+import marylandTodayLogo from "@/assets/maryland-today-featured.png.asset.json";
+import pitchDingmanLogo from "@/assets/pitch-dingman-logo.png.asset.json";
+import umdLogo from "@/assets/umd-logo.png.asset.json";
+import ctvNewsLogo from "@/assets/ctv-news.png.asset.json";
+import startupShellWhite from "@/assets/startup-shell-white.png.asset.json";
+import cityOfCollegeParkLogo from "@/assets/city-of-college-park.png.asset.json";
+import doGoodLogo from "@/assets/DoGoodWhite.png.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -43,7 +51,16 @@ function Index() {
     { value: "$0", label: "paid marketing" },
   ];
 
-  const pressLogos: { src: string; alt: string; href?: string }[] = [];
+  const pressLogos: { src: string; alt: string; href?: string }[] = [
+    { src: featuredLogo.url, alt: "Featured badge" },
+    { src: marylandTodayLogo.url, alt: "Maryland Today" },
+    { src: ctvNewsLogo.url, alt: "CTV News" },
+    { src: pitchDingmanLogo.url, alt: "Pitch Dingman Competition" },
+    { src: umdLogo.url, alt: "University of Maryland" },
+    { src: doGoodLogo.url, alt: "Do Good" },
+    { src: cityOfCollegeParkLogo.url, alt: "City of College Park" },
+    { src: startupShellWhite.url, alt: "Startup Shell" },
+  ];
 
   const milestones = [
     { label: "Press", title: "Featured on Maryland Today", href: "https://today.umd.edu/finding-an-off-campus-apartment-can-be-stressful-a-student-created-platform-aims-to-change-that", image: collegeParkUmd.url, imageAlt: "University of Maryland campus gate in College Park", imageLabel: "College Park, MD" },
