@@ -36,11 +36,11 @@ import blazeblockWorkbench from "@/assets/blazeblock-workbench.jpeg.asset.json";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Adam Pouliot – Founder & CEO of Kato Housing. Senior at the University of Maryland studying Quantitative Economics. GTM, B2B sales, and full-stack." },
-      { name: "description", content: "Adam Pouliot – Founder & CEO of Kato Housing. Senior at the University of Maryland studying Quantitative Economics. GTM, B2B sales, and full-stack." },
+      { title: "Adam Pouliot – Co-Founder & CEO of Kato Housing. Senior at the University of Maryland studying Quantitative Economics. GTM, B2B sales, and full-stack." },
+      { name: "description", content: "Adam Pouliot – Co-Founder & CEO of Kato Housing. Senior at the University of Maryland studying Quantitative Economics. GTM, B2B sales, and full-stack." },
       { property: "og:title", content: "Adam Pouliot" },
-      { property: "og:description", content: "Adam Pouliot – Founder & CEO of Kato Housing. Senior at the University of Maryland studying Quantitative Economics. GTM, B2B sales, and full-stack." },
-      { name: "twitter:description", content: "Adam Pouliot – Founder & CEO of Kato Housing. Senior at the University of Maryland studying Quantitative Economics. GTM, B2B sales, and full-stack." },
+      { property: "og:description", content: "Adam Pouliot – Co-Founder & CEO of Kato Housing. Senior at the University of Maryland studying Quantitative Economics. GTM, B2B sales, and full-stack." },
+      { name: "twitter:description", content: "Adam Pouliot – Co-Founder & CEO of Kato Housing. Senior at the University of Maryland studying Quantitative Economics. GTM, B2B sales, and full-stack." },
        { property: "og:type", content: "website" },
        { name: "twitter:card", content: "summary" },
     ],
