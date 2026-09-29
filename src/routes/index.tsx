@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import headshot from "@/assets/adam-pouliot-headshot.png.asset.json";
+import katoDoGood from "@/assets/kato-do-good-accelerator.png.asset.json";
 import katoPitchDingman from "@/assets/kato-pitch-dingman.jpg.asset.json";
 import collegeParkUmd from "@/assets/college-park-umd.webp.asset.json";
 import collegeParkCityHall from "@/assets/college-park-city-hall.jpeg.asset.json";
