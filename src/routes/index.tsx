@@ -4,6 +4,7 @@ import { sendContactMessage } from "@/lib/contact.functions";
 import headshot from "@/assets/adam-pouliot-headshot.png.asset.json";
 import headshotFramed from "@/assets/adam-pouliot-headshot-framed.png";
 import katoDoGood from "@/assets/kato-do-good-accelerator.png.asset.json";
+import spaceportCup from "@/assets/spaceport-america-cup.jpg.asset.json";
 import katoPitchDingman from "@/assets/kato-pitch-dingman.jpg.asset.json";
 import collegeParkUmd from "@/assets/college-park-umd.webp.asset.json";
 import katoCtvNews from "@/assets/kato-ctv-news.png.asset.json";
