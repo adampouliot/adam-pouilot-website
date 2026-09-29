@@ -27,6 +27,7 @@
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
   --color-background: var(--background);
+  --color-header: var(--header);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
@@ -65,6 +66,8 @@
   --radius: 0.25rem;
   /* Base green: #4F775F */
   --background: oklch(0.532 0.082 164);
+  /* Nav bar cream: #E7D8C0 */
+  --header: oklch(0.888 0.036 80);
   --foreground: oklch(0.97 0.012 130);
   --card: oklch(0.532 0.082 164);
   --card-foreground: oklch(0.97 0.012 130);
