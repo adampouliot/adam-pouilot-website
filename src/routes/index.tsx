@@ -497,6 +497,17 @@ function Index() {
                     </div>
                     <span className="text-xs text-muted-foreground">Device enclosure</span>
                   </div>
+                  <div className="shrink-0 flex flex-col gap-1">
+                    <div className="rounded-sm border border-border overflow-hidden">
+                      <img
+                        src={blazeblockWorkbench.url}
+                        alt="Workbench with soldering iron, multimeter, monitors and a breadboard used to build the BlazeBlock prototype"
+                        className="h-[160px] w-auto block"
+                        loading="lazy"
+                      />
+                    </div>
+                    <span className="max-w-[220px] text-xs leading-snug text-muted-foreground">My desk at the time</span>
+                  </div>
                 </div>
                 <div className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-background to-transparent" />
               </div>
