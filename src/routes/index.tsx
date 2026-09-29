@@ -530,6 +530,14 @@ function Index() {
             >
               katohousing.org
             </a>
+            <a
+              href="https://startupshell.org"
+              target="_blank"
+              rel="noreferrer"
+              className="text-foreground underline-offset-4 hover:underline"
+            >
+              startupshell.org
+            </a>
           </div>
           <p className="mt-4 text-xs text-muted-foreground">
             © {new Date().getFullYear()} Adam Pouliot
