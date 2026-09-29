@@ -429,7 +429,7 @@ function Index() {
                         />
                       </a>
                       {photo.caption && (
-                        <span className="text-xs text-muted-foreground">{photo.caption}</span>
+                        <span className="max-w-[220px] text-xs leading-snug text-muted-foreground">{photo.caption}</span>
                       )}
                     </div>
                   ))}
