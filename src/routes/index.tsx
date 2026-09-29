@@ -200,7 +200,7 @@ function Index() {
           </section>
         </section>
 
-        <section id="work" className="py-24">
+        <section id="work" className="pb-24 pt-14">
           <h2 className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
             Work
           </h2>
