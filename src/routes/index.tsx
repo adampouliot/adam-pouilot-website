@@ -407,7 +407,7 @@ function Index() {
             <article className="rounded-sm border border-border p-8">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 className="text-xl font-semibold tracking-tight">High-powered rocketry</h3>
-                <span className="text-sm text-muted-foreground">Personal project · Terrapin Rocket Team</span>
+                <span className="text-sm text-muted-foreground">Personal project · Terrapin Rocket Team · Summer 2023 – Present</span>
               </div>
               <p className="mt-4 text-base leading-relaxed text-foreground">
                 Led my high school&apos;s competition rocketry club and built a custom active airbrake system that deployed mid-flight to hit a target altitude. In college I designed and flew my own rockets from scratch, earning Level 1 and Level 2 high-powered rocketry certifications. One crashed from 2,000 feet; I rebuilt it and flew it again a month later. I now run the high-powered certification program for the Terrapin Rocket Team at UMD, guiding members through their own L1 and L2 flights.
@@ -452,7 +452,7 @@ function Index() {
             <article className="rounded-sm border border-border p-8">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 className="text-xl font-semibold tracking-tight">BlazeBlock</h3>
-                <span className="text-sm text-muted-foreground">Personal project</span>
+                <span className="text-sm text-muted-foreground">Personal project · Spring 2023 – Summer 2025</span>
               </div>
               <p className="mt-4 text-base leading-relaxed text-foreground">
                 A UV/IR flame detection device that alerts homeowners within seconds of ignition instead of the minutes a standard smoke detector takes. In side-by-side tests it detected fires 83% faster on average. I built the working prototype in high school, placed third at the Howard County Engineering Expo, received feedback from my local fire department, and filed a patent.
