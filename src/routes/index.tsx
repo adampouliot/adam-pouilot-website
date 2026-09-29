@@ -483,12 +483,13 @@ function Index() {
       <footer id="contact" className="border-t border-border">
         <div className="mx-auto max-w-4xl px-6 py-10">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
-            <a
-              href="mailto:adampouliot54@gmail.com"
+            <button
+              type="button"
+              onClick={() => setContactOpen(true)}
               className="text-foreground underline-offset-4 hover:underline"
             >
-              adampouliot54@gmail.com
-            </a>
+              Start a conversation
+            </button>
             <a
               href="https://linkedin.com/in/-adam-pouliot/"
               target="_blank"
@@ -511,6 +512,91 @@ function Index() {
           </p>
         </div>
       </footer>
+
+      {contactOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4"
+          onClick={() => setContactOpen(false)}
+        >
+          <div
+            className="relative w-full max-w-2xl rounded-sm bg-header p-6 text-primary-foreground shadow-[0_20px_60px_rgba(0,0,0,0.35)] sm:p-8"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setContactOpen(false)}
+              aria-label="Close"
+              className="absolute right-4 top-4 text-primary-foreground/60 hover:text-primary-foreground"
+            >
+              ✕
+            </button>
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
+              <div className="hidden shrink-0 -rotate-2 rounded-sm bg-background p-2 pb-3 shadow-[0_6px_20px_rgba(0,0,0,0.2)] sm:block">
+                <img
+                  src={headshotFramed}
+                  alt="Adam Pouliot"
+                  className="h-40 w-auto rounded-[2px]"
+                />
+                <p className="pt-2 text-center font-display text-sm italic text-foreground">
+                  Adam Pouliot
+                </p>
+              </div>
+              <div className="min-w-0 flex-1">
+                <h2 className="font-display text-2xl font-semibold italic">
+                  Start a conversation
+                </h2>
+                <p className="mt-1 text-sm text-primary-foreground/70">
+                  Send me a note — it lands straight in my inbox.
+                </p>
+                {sent ? (
+                  <p className="mt-6 rounded-sm border border-primary-foreground/20 px-4 py-3 text-sm">
+                    Thanks — your message is on its way. I&apos;ll get back to you soon.
+                  </p>
+                ) : (
+                  <form
+                    className="mt-5 space-y-3"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      setSent(true);
+                    }}
+                  >
+                    <input
+                      required
+                      type="text"
+                      placeholder="Your name"
+                      value={form.name}
+                      onChange={(e) => setForm({ ...form, name: e.target.value })}
+                      className="w-full rounded-sm border border-primary-foreground/25 bg-transparent px-3 py-2 text-sm placeholder:text-primary-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary-foreground/50"
+                    />
+                    <input
+                      required
+                      type="text"
+                      placeholder="Subject"
+                      value={form.subject}
+                      onChange={(e) => setForm({ ...form, subject: e.target.value })}
+                      className="w-full rounded-sm border border-primary-foreground/25 bg-transparent px-3 py-2 text-sm placeholder:text-primary-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary-foreground/50"
+                    />
+                    <textarea
+                      required
+                      placeholder="Your message"
+                      rows={4}
+                      value={form.message}
+                      onChange={(e) => setForm({ ...form, message: e.target.value })}
+                      className="w-full resize-none rounded-sm border border-primary-foreground/25 bg-transparent px-3 py-2 text-sm placeholder:text-primary-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary-foreground/50"
+                    />
+                    <button
+                      type="submit"
+                      className="rounded-sm bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+                    >
+                      Send message →
+                    </button>
+                  </form>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
