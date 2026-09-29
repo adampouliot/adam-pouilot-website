@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import headshot from "@/assets/headshot.png.asset.json";
+import headshot from "@/assets/adam-pouliot-headshot.png.asset.json";
 import katoPitchDingman from "@/assets/kato-pitch-dingman.jpg.asset.json";
 import collegeParkUmd from "@/assets/college-park-umd.webp.asset.json";
 import collegeParkCityHall from "@/assets/college-park-city-hall.jpeg.asset.json";
@@ -72,7 +72,7 @@ function Index() {
           <img
             src={headshot.url}
             alt="Adam Pouliot"
-            className="mb-8 h-24 w-24 rounded-full border border-border object-cover sm:h-28 sm:w-28"
+            className="mb-8 h-28 w-auto rounded-sm border border-border object-cover sm:h-32"
           />
           <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
             Adam Pouliot
