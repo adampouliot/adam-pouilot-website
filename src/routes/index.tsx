@@ -11,6 +11,8 @@ import katoBoothDisplay from "@/assets/kato-booth-display.jpeg.asset.json";
 import katoShowcaseConversation from "@/assets/kato-showcase-conversation.jpeg.asset.json";
 import katoShowcaseTeam from "@/assets/kato-showcase-team.jpeg.asset.json";
 import katoShowcaseInterview from "@/assets/kato-showcase-interview.jpeg.asset.json";
+import katoLogo from "@/assets/kato-logo.png.asset.json";
+import startupShellLogo from "@/assets/startup-shell-logo.png.asset.json";
 import startupShellTalk from "@/assets/startup-shell-talk.jpeg.asset.json";
 import startupShellSponsors from "@/assets/startup-shell-sponsors.jpeg.asset.json";
 
@@ -126,6 +128,11 @@ function Index() {
           </h2>
           <div className="mt-8 space-y-6">
             <article className="rounded-sm border-2 border-foreground/80 p-8">
+              <img
+                src={katoLogo.url}
+                alt="Kato Housing logo"
+                className="mb-5 h-8 w-auto sm:h-9"
+              />
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 className="text-xl font-semibold tracking-tight">Kato Housing</h3>
                 <span className="text-sm text-muted-foreground">Founder &amp; CEO</span>
@@ -240,6 +247,11 @@ function Index() {
             </article>
 
             <article className="rounded-sm border border-border p-8">
+              <img
+                src={startupShellLogo.url}
+                alt="Startup Shell logo"
+                className="mb-5 h-8 w-auto sm:h-9"
+              />
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 className="text-xl font-semibold tracking-tight">Startup Shell</h3>
                 <span className="text-sm text-muted-foreground">
