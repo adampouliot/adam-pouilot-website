@@ -10,7 +10,7 @@ const contactSchema = z.object({
 });
 
 export const sendContactMessage = createServerFn({ method: "POST" })
-  .inputValidator((data) => contactSchema.parse(data))
+  .validator((data) => contactSchema.parse(data))
   .handler(async ({ data }) => {
     const idempotencyKey = `contact-${data.email}-${data.subject}-${data.message.length}`;
     await sendTemplateEmail("contact-message", "adampouliot54@gmail.com", {
