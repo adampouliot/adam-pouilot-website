@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react"
 import { Link } from "@tanstack/react-router";
 import { ThrustCurve } from "./ThrustCurve";
 import type { Overlay } from "./ModelScene";
-import { partLabel, type Project } from "./types";
+import { partLabel, type Photo, type Project } from "./types";
 
 const ModelScene = lazy(() => import("./ModelScene"));
 
@@ -22,6 +22,10 @@ export function ModelPage({ project }: { project: Project }) {
   const [ready, setReady] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [selected, setSelected] = useState<string | null>(null);
+  const [photo, setPhoto] = useState<Photo | null>(null);
+  const photoOpen = useRef(false);
+  photoOpen.current = photo !== null;
+  const aside = useRef<HTMLElement>(null);
   const overlay = useRef<Overlay>({ markers: [], path: null });
   const c = chapters[chapter];
 
@@ -52,6 +56,7 @@ export function ModelPage({ project }: { project: Project }) {
   useEffect(() => {
     setZoom(1);
     setSelected(null);
+    aside.current?.scrollTo({ top: 0 });
   }, [chapter]);
 
   const zoomBy = useCallback((f: number) => setZoom((z) => Math.max(0.5, Math.min(8, z * f))), []);
@@ -66,6 +71,17 @@ export function ModelPage({ project }: { project: Project }) {
     let lockedUntil = 0;
     const onWheel = (e: WheelEvent) => {
       if (e.ctrlKey || !window.matchMedia("(min-width: 1024px)").matches) return; // ctrl+wheel is pinch-zoom on the model
+      if (photoOpen.current) return;
+      // Let a long chapter's text (photos and all) scroll before moving on.
+      const el = aside.current;
+      if (el && e.target instanceof Node && el.contains(e.target)) {
+        const more = e.deltaY > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0;
+        if (more) {
+          acc = 0;
+          lockedUntil = performance.now() + 400;
+          return;
+        }
+      }
       e.preventDefault();
       const now = performance.now();
       if (now < lockedUntil) return;
@@ -77,6 +93,10 @@ export function ModelPage({ project }: { project: Project }) {
       }
     };
     const onKey = (e: KeyboardEvent) => {
+      if (photoOpen.current) {
+        if (e.key === "Escape") setPhoto(null);
+        return;
+      }
       if (["ArrowDown", "ArrowRight", "PageDown"].includes(e.key)) step(1);
       if (["ArrowUp", "ArrowLeft", "PageUp"].includes(e.key)) step(-1);
       if (e.key === "Escape") resetView();
@@ -109,7 +129,7 @@ export function ModelPage({ project }: { project: Project }) {
 
       <div className="flex flex-1 flex-col-reverse lg:min-h-0 lg:flex-row">
         {/* ---------- text ---------- */}
-        <aside className="flex flex-col px-6 py-8 sm:px-10 lg:w-[400px] lg:shrink-0 lg:overflow-y-auto lg:border-r lg:border-t-0 lg:py-10">
+        <aside ref={aside} className="flex flex-col px-6 py-8 sm:px-10 lg:w-[400px] lg:shrink-0 lg:overflow-y-auto lg:border-r lg:border-t-0 lg:py-10">
           <div key={c.id} className="animate-chapter-in">
             <Mono className="text-primary">
               {pad2(chapter)} / {pad2(chapters.length - 1)} · {c.nav}
@@ -152,6 +172,17 @@ export function ModelPage({ project }: { project: Project }) {
             )}
 
             {c.curve && <ThrustCurve />}
+
+            {c.photos && (
+              <div className="mt-6 grid grid-cols-2 gap-3">
+                {c.photos.map((p) => (
+                  <button key={p.src} type="button" onClick={() => setPhoto(p)} className="group text-left">
+                    <img src={p.src} alt={p.caption} loading="lazy" className="aspect-square w-full border border-border object-cover transition-opacity group-hover:opacity-80" />
+                    <span className="mt-1.5 block text-xs leading-snug text-muted-foreground group-hover:text-foreground">{p.caption}</span>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="mt-auto flex items-center justify-between gap-4 pt-10">
@@ -309,6 +340,15 @@ export function ModelPage({ project }: { project: Project }) {
           )}
         </main>
       </div>
+      {photo && (
+        <div role="dialog" aria-modal="true" aria-label={photo.caption} onClick={() => setPhoto(null)} className="fixed inset-0 z-50 flex cursor-zoom-out flex-col items-center justify-center gap-4 bg-background/95 p-4 sm:p-10">
+          <img src={photo.src} alt={photo.caption} className="max-h-[82vh] max-w-full border border-border object-contain" />
+          <p className="max-w-2xl text-center text-sm text-muted-foreground">{photo.caption}</p>
+          <button type="button" onClick={() => setPhoto(null)} className="absolute right-4 top-4 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground sm:right-10 sm:top-8">
+            Close ✕
+          </button>
+        </div>
+      )}
     </div>
   );
 }

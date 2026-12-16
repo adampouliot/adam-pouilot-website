@@ -27,7 +27,7 @@ Set these environment variables locally in `.env` and in the Vercel project sett
 ## 3D models
 
 Each hardware project has a walkthrough built from its Fusion 360 CAD:
-`/rocket` for the L2 rocket and `/projects/<slug>` for the rest (`tarc-2022`,
+`/rocket` for the L2 rocket and `/projects/<slug>` for the rest (`l1-rocket`, `tarc-2022`,
 `abs`, `turbofan`, `blazeblock`, `blazeblock-v2`, `blazeblock-site`). To update
 a model, export the assembly from Fusion as a STEP file and run:
 
@@ -41,9 +41,14 @@ hundreds of pins become one part), `absorbBelow` folds tiny bodies into the
 part around them, `keep` exempts names from that, `drop` leaves bodies out
 and `maxTriangles` simplifies heavy parts. See `scripts/models/` for examples.
 
+The L1 rocket has CAD for only its printed parts, so
+`scripts/models/l1-rocket.ts` builds the rest of the airframe from the
+OpenRocket design and stitches the two together (`bun scripts/models/l1-rocket.ts`).
+
 Each project's chapters, labels and camera angle live in `src/projects/`,
 listed in `src/projects/index.ts`. A project can also set `motion` to animate
-a mechanism, as the airbrake does with its flaps.
+a mechanism, as the airbrake does with its flaps, and `photos` to show build
+photos (kept in `public/projects/<slug>/`) under a chapter's text.
 
 ## Deploying
 

@@ -490,15 +490,16 @@ function Index() {
           <div className="grid gap-px bg-border lg:grid-cols-2">
             {[
               {
-                title: "High-powered rocketry",
+                title: "High-powered rockets",
                 meta: "Personal project · Terrapin Rocket Team · Summer 2023 – Present",
                 body: "Led my high school's competition rocketry club and built a custom active airbrake system that deployed mid-flight to hit a target altitude. In college I designed and flew my own rockets from scratch, earning Level 1 and Level 2 high-powered rocketry certifications. One crashed from 2,000 feet; I rebuilt it and flew it again a month later. I now run the high-powered certification program for the Terrapin Rocket Team at UMD, guiding members through their own L1 and L2 flights.",
                 media: rocketMedia,
                 tags: ["Hardware", "Aerospace", "High school → college", "Leadership"],
                 models: [
                   { slug: "l2-rocket", label: "Onyx II · L2 rocket" },
-                  { slug: "tarc-2022", label: "TARC 2022 rocket" },
-                  { slug: "abs", label: "Airbrake system" },
+                  { slug: "l1-rocket", label: "L1 rocket" },
+                  { slug: "tarc-2022", label: "TARC 2022" },
+                  { slug: "abs", label: "Airbrake" },
                 ],
               },
               {
@@ -532,7 +533,7 @@ function Index() {
                     <ModelTile project={projects[p.models[0].slug]} label={p.models[0].label} />
                   </div>
                   {p.models.length > 1 && (
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className={`grid gap-3 ${p.models.length > 3 ? "grid-cols-3" : "grid-cols-2"}`}>
                       {p.models.slice(1).map((m) => (
                         <ModelTile key={m.slug} project={projects[m.slug]} label={m.label} small />
                       ))}

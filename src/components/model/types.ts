@@ -36,7 +36,11 @@ export type Chapter = {
   curve?: boolean;
   /** YouTube video shown over the model. */
   video?: { id: string; title: string; credit: string };
+  /** Photos shown under the chapter's text; click one to see it full size. */
+  photos?: Photo[];
 };
+
+export type Photo = { src: string; caption: string };
 
 export type Project = {
   slug: string;

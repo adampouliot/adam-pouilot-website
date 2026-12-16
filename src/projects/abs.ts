@@ -30,7 +30,7 @@ export const airbrake: Project = {
       id: "abs",
       nav: "Airbrake",
       title: "Airbrake",
-      body: "The active airbrake system I built for my high school team's competition rocket. Mid-flight, a servo swings three flaps out into the airflow to add drag, so the rocket coasts to the target altitude instead of past it. This is the third version, cycling open and closed the way it does on the bench.",
+      body: "The active airbrake system I built for my high school team's competition rocket. Mid-flight, a servo swings three flaps out into the airflow to add drag, so the rocket coasts to the target altitude instead of past it. This is the third version, cycling open and closed the way it does on the bench. I designed the whole thing in Fusion 360 on my laptop, on the train from Baltimore to New York City.",
       specs: [
         ["Version", "Mk3"],
         ["Diameter", "66 mm"],
@@ -41,6 +41,7 @@ export const airbrake: Project = {
       items: [],
       focus: "*",
       offsets: {},
+      photos: [{ src: "/projects/abs/designing-on-the-train.jpg", caption: "Laying out the flap gears in Fusion 360 on the train from Baltimore to New York" }],
     },
     {
       id: "flaps",
