@@ -1,36 +1,36 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { sendContactMessage } from "@/lib/contact.functions";
-import headshot from "@/assets/adam-pouliot-headshot.png.asset.json";
+import headshot from "@/assets/images/adam-pouliot-headshot.png";
 import headshotFramed from "@/assets/adam-pouliot-headshot-framed.png";
-import katoDoGood from "@/assets/kato-do-good-accelerator.png.asset.json";
-import spaceportCup from "@/assets/spaceport-america-cup.jpg.asset.json";
-import l1Rocket from "@/assets/l1-certification-rocket.jpg.asset.json";
-import g10FinLayup from "@/assets/g10-fin-layup.jpg.asset.json";
-import katoPitchDingman from "@/assets/kato-pitch-dingman.jpg.asset.json";
-import collegeParkUmd from "@/assets/college-park-umd.webp.asset.json";
-import katoCtvNews from "@/assets/kato-ctv-news.png.asset.json";
-import collegeParkCityHall from "@/assets/college-park-city-hall.jpeg.asset.json";
-import umdGrant from "@/assets/umd-grant.jpeg.asset.json";
-import katoBoothDisplay from "@/assets/kato-booth-display.jpeg.asset.json";
-import katoShowcaseConversation from "@/assets/kato-showcase-conversation.jpeg.asset.json";
-import katoShowcaseTeam from "@/assets/kato-showcase-team.jpeg.asset.json";
-import katoShowcaseInterview from "@/assets/kato-showcase-interview.jpeg.asset.json";
-import katoLogo from "@/assets/kato-logo-white.png.asset.json";
-import startupShellLogo from "@/assets/startup-shell-logo-white.png.asset.json";
-import startupShellTalk from "@/assets/startup-shell-talk.jpeg.asset.json";
-import startupShellSponsors from "@/assets/startup-shell-sponsors.jpeg.asset.json";
-import featuredLogo from "@/assets/featured-logo.svg.asset.json";
-import marylandTodayLogo from "@/assets/maryland-today-featured.png.asset.json";
-import pitchDingmanLogo from "@/assets/pitch-dingman-logo.png.asset.json";
-import umdLogo from "@/assets/umd-logo.png.asset.json";
-import ctvNewsLogo from "@/assets/ctv-news.png.asset.json";
-import startupShellWhite from "@/assets/startup-shell-white.png.asset.json";
-import cityOfCollegeParkLogo from "@/assets/city-of-college-park.png.asset.json";
-import doGoodLogo from "@/assets/DoGoodWhite.png.asset.json";
-import blazeblockWindow from "@/assets/blazeblock-prototype-window.jpg.asset.json";
-import blazeblockDesk from "@/assets/blazeblock-prototype-desk.jpg.asset.json";
-import blazeblockWorkbench from "@/assets/blazeblock-workbench.jpeg.asset.json";
+import katoDoGood from "@/assets/images/kato-do-good-accelerator.png";
+import spaceportCup from "@/assets/images/spaceport-america-cup.jpg";
+import l1Rocket from "@/assets/images/l1-certification-rocket.jpg";
+import g10FinLayup from "@/assets/images/g10-fin-layup.jpg";
+import katoPitchDingman from "@/assets/images/kato-pitch-dingman.jpg";
+import collegeParkUmd from "@/assets/images/college-park-umd.webp";
+import katoCtvNews from "@/assets/images/kato-ctv-news.webp";
+import collegeParkCityHall from "@/assets/images/college-park-city-hall.jpeg";
+import umdGrant from "@/assets/images/umd-grant.jpeg";
+import katoBoothDisplay from "@/assets/images/kato-booth-display.jpeg";
+import katoShowcaseConversation from "@/assets/images/kato-showcase-conversation.jpeg";
+import katoShowcaseTeam from "@/assets/images/kato-showcase-team.jpeg";
+import katoShowcaseInterview from "@/assets/images/kato-showcase-interview.jpeg";
+import katoLogo from "@/assets/images/kato-logo-white.png";
+import startupShellLogo from "@/assets/images/startup-shell-logo-white.png";
+import startupShellTalk from "@/assets/images/startup-shell-talk.jpeg";
+import startupShellSponsors from "@/assets/images/startup-shell-sponsors.jpeg";
+import featuredLogo from "@/assets/images/featured-logo.svg";
+import marylandTodayLogo from "@/assets/images/maryland-today-featured.png";
+import pitchDingmanLogo from "@/assets/images/pitch-dingman-logo.png";
+import umdLogo from "@/assets/images/umd-logo.png";
+import ctvNewsLogo from "@/assets/images/ctv-news.png";
+import startupShellWhite from "@/assets/images/startup-shell-white.png";
+import cityOfCollegeParkLogo from "@/assets/images/city-of-college-park.png";
+import doGoodLogo from "@/assets/images/DoGoodWhite.png";
+import blazeblockWindow from "@/assets/images/blazeblock-prototype-window.jpg";
+import blazeblockDesk from "@/assets/images/blazeblock-prototype-desk.jpg";
+import blazeblockWorkbench from "@/assets/images/blazeblock-workbench.jpeg";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -56,39 +56,39 @@ function Index() {
 
 
   const pressLogos: { src: string; alt: string; href?: string; big?: boolean; tall?: boolean }[] = [
-    { src: featuredLogo.url, alt: "Robert H. Smith School of Business" },
-    { src: marylandTodayLogo.url, alt: "Maryland Today" },
-    { src: ctvNewsLogo.url, alt: "CTV News" },
-    { src: pitchDingmanLogo.url, alt: "Pitch Dingman Competition", tall: true },
-    { src: umdLogo.url, alt: "University of Maryland" },
-    { src: doGoodLogo.url, alt: "Do Good", big: true },
-    { src: cityOfCollegeParkLogo.url, alt: "City of College Park" },
-    { src: startupShellWhite.url, alt: "Startup Shell" },
+    { src: featuredLogo, alt: "Robert H. Smith School of Business" },
+    { src: marylandTodayLogo, alt: "Maryland Today" },
+    { src: ctvNewsLogo, alt: "CTV News" },
+    { src: pitchDingmanLogo, alt: "Pitch Dingman Competition", tall: true },
+    { src: umdLogo, alt: "University of Maryland" },
+    { src: doGoodLogo, alt: "Do Good", big: true },
+    { src: cityOfCollegeParkLogo, alt: "City of College Park" },
+    { src: startupShellWhite, alt: "Startup Shell" },
   ];
 
   const milestones = [
-    { label: "Press", title: "Featured on Maryland Today", href: "https://today.umd.edu/finding-an-off-campus-apartment-can-be-stressful-a-student-created-platform-aims-to-change-that", image: collegeParkUmd.url, imageAlt: "University of Maryland campus gate in College Park", imageLabel: "College Park, MD" },
-    { label: "Press", title: "Featured on Prince George's Community Television", href: "https://youtu.be/8rZsTD7p6P0?si=MZjiwlSzEfN6Ljhe&t=854", image: katoCtvNews.url, imageAlt: "Adam Pouliot being interviewed on CTV News about Kato", imageLabel: "CTV News — PGCTV" },
-    { label: "Award", title: "Won Best in Customer Discovery — Pitch Dingman ($3K)", image: katoPitchDingman.url, imageAlt: "Kato team accepting Best in Customer Discovery at Pitch Dingman", imageLabel: "Best in Customer Discovery — Pitch Dingman, Nov 2025" },
-    { label: "Grant", title: "UMD Entrepreneurship Fund Grant ($1K)", image: umdGrant.url, imageAlt: "Kato team accepting UMD Entrepreneurship Fund Grant", imageLabel: "UMD Entrepreneurship Fund Grant" },
-    { label: "Community", title: "City of College Park recognition", image: collegeParkCityHall.url, imageAlt: "City of College Park city hall building", imageLabel: "City of College Park" },
-    { label: "Accelerator", title: "UMD Do Good Accelerator ($2K)", image: katoDoGood.url, imageAlt: "The red Do Good arches outside the Thurgood Marshall School of Public Policy building", imageLabel: "UMD Do Good Institute, School of Public Policy" },
+    { label: "Press", title: "Featured on Maryland Today", href: "https://today.umd.edu/finding-an-off-campus-apartment-can-be-stressful-a-student-created-platform-aims-to-change-that", image: collegeParkUmd, imageAlt: "University of Maryland campus gate in College Park", imageLabel: "College Park, MD" },
+    { label: "Press", title: "Featured on Prince George's Community Television", href: "https://youtu.be/8rZsTD7p6P0?si=MZjiwlSzEfN6Ljhe&t=854", image: katoCtvNews, imageAlt: "Adam Pouliot being interviewed on CTV News about Kato", imageLabel: "CTV News — PGCTV" },
+    { label: "Award", title: "Won Best in Customer Discovery — Pitch Dingman ($3K)", image: katoPitchDingman, imageAlt: "Kato team accepting Best in Customer Discovery at Pitch Dingman", imageLabel: "Best in Customer Discovery — Pitch Dingman, Nov 2025" },
+    { label: "Grant", title: "UMD Entrepreneurship Fund Grant ($1K)", image: umdGrant, imageAlt: "Kato team accepting UMD Entrepreneurship Fund Grant", imageLabel: "UMD Entrepreneurship Fund Grant" },
+    { label: "Community", title: "City of College Park recognition", image: collegeParkCityHall, imageAlt: "City of College Park city hall building", imageLabel: "City of College Park" },
+    { label: "Accelerator", title: "UMD Do Good Accelerator ($2K)", image: katoDoGood, imageAlt: "The red Do Good arches outside the Thurgood Marshall School of Public Policy building", imageLabel: "UMD Do Good Institute, School of Public Policy" },
     { label: "Milestone", title: "Nearly 15,000 students explored Kato" },
   ];
 
   const rocketPhotos = [
     { src: "https://img.youtube.com/vi/N5hfFdTtJA4/hqdefault.jpg", href: "https://www.youtube.com/watch?v=N5hfFdTtJA4", alt: "Rocketry video 1" },
     { src: "https://img.youtube.com/vi/l4UvRMBBmLQ/hqdefault.jpg", href: "https://www.youtube.com/watch?v=l4UvRMBBmLQ", alt: "Rocketry video 2" },
-    { src: spaceportCup.url, alt: "The launch field at Spaceport America Cup with a red rocket on the ground", caption: "Spaceport America Cup, 2024" },
-    { src: l1Rocket.url, alt: "Adam Pouliot standing beside his Level 1 certification rocket on the launch pad", caption: "Level-1 Certification Rocket" },
-    { src: g10FinLayup.url, alt: "A rocket airframe with tip-to-tip fiberglass layup and custom surface mounted G10 fiberglass fins on a workbench", caption: "Tip-to-Tip Fiberglass Layup, custom surface mounted G10 Fiberglass Fins" },
+    { src: spaceportCup, alt: "The launch field at Spaceport America Cup with a red rocket on the ground", caption: "Spaceport America Cup, 2024" },
+    { src: l1Rocket, alt: "Adam Pouliot standing beside his Level 1 certification rocket on the launch pad", caption: "Level-1 Certification Rocket" },
+    { src: g10FinLayup, alt: "A rocket airframe with tip-to-tip fiberglass layup and custom surface mounted G10 fiberglass fins on a workbench", caption: "Tip-to-Tip Fiberglass Layup, custom surface mounted G10 Fiberglass Fins" },
   ];
 
   const katoPhotos = [
-    { src: katoShowcaseConversation.url, alt: "Adam Pouliot speaking with students at the Kato showcase" },
-    { src: katoShowcaseTeam.url, alt: "The Kato team beside their showcase display" },
-    { src: katoShowcaseInterview.url, alt: "Adam Pouliot being interviewed at the Kato showcase" },
-    { src: katoBoothDisplay.url, alt: "Adam Pouliot and a teammate at the Kato Student Housing booth" },
+    { src: katoShowcaseConversation, alt: "Adam Pouliot speaking with students at the Kato showcase" },
+    { src: katoShowcaseTeam, alt: "The Kato team beside their showcase display" },
+    { src: katoShowcaseInterview, alt: "Adam Pouliot being interviewed at the Kato showcase" },
+    { src: katoBoothDisplay, alt: "Adam Pouliot and a teammate at the Kato Student Housing booth" },
   ];
 
   return (
@@ -118,7 +118,7 @@ function Index() {
             <div className="relative shrink-0 -rotate-2">
               <div className="rounded-2xl border-2 border-primary-foreground/80 bg-header p-2.5 shadow-[0_10px_30px_rgba(0,0,0,0.25)]">
                 <img
-                  src={headshot.url}
+                  src={headshot}
                   alt="Adam Pouliot"
                   className="h-56 w-auto rounded-xl sm:h-72"
                 />
@@ -209,7 +209,7 @@ function Index() {
                 <h3 className="text-xl font-semibold tracking-tight">Kato Housing</h3>
                 <div className="mt-3 flex justify-center">
                   <img
-                    src={katoLogo.url}
+                    src={katoLogo}
                     alt="Kato Housing logo"
                     className="h-14 w-auto sm:h-20"
                   />
@@ -327,7 +327,7 @@ function Index() {
                 <h3 className="text-xl font-semibold tracking-tight">Startup Shell</h3>
                 <div className="mt-3 flex justify-center">
                   <img
-                    src={startupShellLogo.url}
+                    src={startupShellLogo}
                     alt="Startup Shell logo"
                     className="h-14 w-auto sm:h-20"
                   />
@@ -360,7 +360,7 @@ function Index() {
                   <div className="shrink-0 flex flex-col gap-1">
                     <div className="rounded-sm border border-border overflow-hidden">
                       <img
-                        src={startupShellTalk.url}
+                        src={startupShellTalk}
                         alt="Adam Pouliot speaking at a talk hosted by Startup Shell and Z-Fellows"
                         className="h-[160px] w-auto block"
                         loading="lazy"
@@ -371,7 +371,7 @@ function Index() {
                   <div className="shrink-0 flex flex-col gap-1">
                     <div className="rounded-sm border border-border overflow-hidden">
                       <img
-                        src={startupShellSponsors.url}
+                        src={startupShellSponsors}
                         alt="Startup Shell's sponsor display wall"
                         className="h-[160px] w-auto block"
                         loading="lazy"
@@ -475,7 +475,7 @@ function Index() {
                   <div className="shrink-0 flex flex-col gap-1">
                     <div className="rounded-sm border border-border overflow-hidden">
                       <img
-                        src={blazeblockWindow.url}
+                        src={blazeblockWindow}
                         alt="BlazeBlock prototype on a windowsill with its green indicator light on"
                         className="h-[160px] w-auto block"
                         loading="lazy"
@@ -486,7 +486,7 @@ function Index() {
                   <div className="shrink-0 flex flex-col gap-1">
                     <div className="rounded-sm border border-border overflow-hidden">
                       <img
-                        src={blazeblockDesk.url}
+                        src={blazeblockDesk}
                         alt="BlazeBlock device enclosure sitting on a desk"
                         className="h-[160px] w-auto block"
                         loading="lazy"
@@ -497,7 +497,7 @@ function Index() {
                   <div className="shrink-0 flex flex-col gap-1">
                     <div className="rounded-sm border border-border overflow-hidden">
                       <img
-                        src={blazeblockWorkbench.url}
+                        src={blazeblockWorkbench}
                         alt="Workbench with soldering iron, multimeter, monitors and a breadboard used to build the BlazeBlock prototype"
                         className="h-[160px] w-auto block"
                         loading="lazy"
