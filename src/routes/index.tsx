@@ -499,6 +499,7 @@ function Index() {
                   { slug: "l2-rocket", label: "Onyx II · L2 rocket" },
                   { slug: "l1-rocket", label: "L1 rocket" },
                   { slug: "tarc-2022", label: "TARC 2022" },
+                  { slug: "tarc-2023", label: "TARC 2023" },
                   { slug: "abs", label: "Airbrake" },
                 ],
               },
@@ -533,7 +534,7 @@ function Index() {
                     <ModelTile project={projects[p.models[0].slug]} label={p.models[0].label} />
                   </div>
                   {p.models.length > 1 && (
-                    <div className={`grid gap-3 ${p.models.length > 3 ? "grid-cols-3" : "grid-cols-2"}`}>
+                    <div className={`grid gap-3 ${p.models.length === 4 ? "grid-cols-3" : "grid-cols-2"}`}>
                       {p.models.slice(1).map((m) => (
                         <ModelTile key={m.slug} project={projects[m.slug]} label={m.label} small />
                       ))}

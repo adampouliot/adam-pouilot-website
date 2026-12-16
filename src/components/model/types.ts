@@ -72,6 +72,8 @@ export type Motion = {
   period: number;
   /** Fraction of the cycle spent moving each way (the rest is spent holding open, then closed). */
   travel: number;
+  /** Chapter ids where it runs; it rests closed in the others. Omit to run in every chapter. */
+  chapters?: string[];
   /** Parts that turn, in the CAD frame: about `axis` through `pivot`, by `angle` degrees when fully open. */
   parts: { name: string; pivot: Vec3; axis: Vec3; angle: number }[];
 };
