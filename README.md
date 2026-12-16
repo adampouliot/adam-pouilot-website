@@ -29,7 +29,7 @@ Set these environment variables locally in `.env` and in the Vercel project sett
 Each hardware project has a walkthrough built from its Fusion 360 CAD:
 `/rocket` for the L2 rocket and `/projects/<slug>` for the rest (`l1-rocket`, `tarc-2022`, `tarc-2023`,
 `abs`, `turbofan`, `blazeblock`, `blazeblock-v2`, `blazeblock-site`, plus
-`college-park`). To update
+`college-park` and `idea-factory`). To update
 a model, export the assembly from Fusion as a STEP file and run:
 
 ```bash
@@ -57,6 +57,11 @@ Kato repo (`~/kato`, or set `KATO`), drops the glass, simplifies the rest and
 lays it on College Park's streets from OpenStreetMap
 (`scripts/models/college-park/osm.json`, the answer to `query.overpassql`):
 `bun scripts/models/college-park.ts`.
+
+The IDEA Factory in the Startup Shell section (`/projects/idea-factory`) is
+modelled from photos: `scripts/models/idea-factory.ts` draws it on
+OpenStreetMap's footprint at the county's LiDAR heights
+(`bun scripts/models/idea-factory.ts`).
 
 Each project's chapters, labels and camera angle live in `src/projects/`,
 listed in `src/projects/index.ts`. A project can also set `motion` to animate

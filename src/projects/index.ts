@@ -9,8 +9,9 @@ import { blazeblock } from "./blazeblock";
 import { blazeblockV2 } from "./blazeblock-v2";
 import { blazeblockSite } from "./blazeblock-site";
 import { collegePark } from "./college-park";
+import { ideaFactory } from "./idea-factory";
 
 /** Every project with a 3D walkthrough, by slug. */
 export const projects: Record<string, Project> = Object.fromEntries(
-  [l2Rocket, l1Rocket, tarc2022, tarc2023, airbrake, turbofan, blazeblock, blazeblockV2, blazeblockSite, collegePark].map((p) => [p.slug, p]),
+  [l2Rocket, l1Rocket, tarc2022, tarc2023, airbrake, turbofan, blazeblock, blazeblockV2, blazeblockSite, collegePark, ideaFactory].map((p) => [p.slug, p]),
 );
