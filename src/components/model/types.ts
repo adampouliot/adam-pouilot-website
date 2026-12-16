@@ -23,6 +23,8 @@ export type Chapter = {
   items: ChapterItem[];
   /** Parts drawn bright in this chapter; every other part is dimmed. "*" means all. */
   focus: string[] | "*";
+  /** Parts the camera fits to, when not every focused part (a map's core rather than its outskirts). */
+  frame?: string[];
   offsets: Record<string, Vec3>;
   /**
    * Push every focused part without an offset away from the middle of the

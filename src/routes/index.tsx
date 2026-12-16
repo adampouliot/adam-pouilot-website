@@ -424,8 +424,11 @@ function Index() {
                 <div className="mt-6">
                   <Tags items={["PropTech", "Marketplace", "College Park MD"]} />
                 </div>
+                <div className="mt-8">
+                  <ModelTile project={projects["college-park"]} label="College Park · Kato's 3D map" cta="Explore the map in 3D ↗" />
+                </div>
               </div>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:col-span-7 lg:grid-cols-2">
+              <div className="grid content-start grid-cols-2 gap-3 sm:grid-cols-4 lg:col-span-7 lg:grid-cols-2">
                 {katoPhotos.map((p) => (
                   <MediaTile key={p.src} item={p} className="aspect-[4/3]" />
                 ))}
@@ -474,8 +477,11 @@ function Index() {
                 <p className="mt-4 text-[15px] leading-relaxed text-foreground/90">
                   UMD&apos;s student-run startup incubator, with $2B+ in collective portfolio value across its alumni companies. I manage alumni, donor, and corporate sponsor relationships: building the sponsor pipeline, re-engaging lapsed donors, and producing fundraising materials including the Spring 2026 fundraising video.
                 </p>
+                <div className="mt-8">
+                  <ModelTile project={projects["idea-factory"]} label="The Shell's home · IDEA Factory" cta="Walk around it in 3D ↗" />
+                </div>
               </div>
-              <div className="grid gap-3 sm:grid-cols-3 lg:col-span-7">
+              <div className="grid content-start gap-3 sm:grid-cols-3 lg:col-span-7">
                 {shellMedia.map((m) => (
                   <MediaTile key={m.src} item={m} className="aspect-[4/3]" />
                 ))}
