@@ -10,7 +10,7 @@
  * The @theme inline block maps CSS custom properties to Tailwind utility
  * classes (e.g. --color-primary -> bg-primary, text-primary).
  *
- * The :root block defines the actual color values (dark theme) using oklch.
+ * The :root block defines the actual color values.
  *
  * To add a new semantic color:
  * 1. Add the variable to :root
@@ -18,7 +18,7 @@
  */
 
 @theme inline {
-  --font-sans: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
   --color-brand: var(--brand);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -65,44 +65,41 @@
 
 :root {
   --radius: 0.25rem;
-  /* Near-black with a hint of green */
-  --background: oklch(0.145 0.008 165);
-  --header: oklch(0.145 0.008 165 / 82%);
-  /* Warm cream text, from the original nav cream #E7D8C0 */
-  --foreground: oklch(0.93 0.022 85);
-  --card: oklch(0.175 0.01 165);
-  --card-foreground: oklch(0.93 0.022 85);
-  --popover: oklch(0.175 0.01 165);
-  --popover-foreground: oklch(0.93 0.022 85);
-  /* Accent green, a brighter take on the original #4F775F for use on dark */
-  --primary: oklch(0.76 0.13 158);
-  --primary-foreground: oklch(0.17 0.02 165);
-  /* Original brand green #4F775F */
-  --brand: oklch(0.532 0.082 164);
-  --secondary: oklch(0.22 0.015 165);
-  --secondary-foreground: oklch(0.93 0.022 85);
-  --muted: oklch(0.2 0.012 165);
-  --muted-foreground: oklch(0.7 0.02 110);
-  --accent: oklch(0.76 0.13 158 / 12%);
-  --accent-foreground: oklch(0.76 0.13 158);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.93 0.022 85 / 11%);
-  --input: oklch(0.93 0.022 85 / 18%);
-  --ring: oklch(0.76 0.13 158);
-  --chart-1: oklch(0.76 0.13 158);
-  --chart-2: oklch(0.532 0.082 164);
-  --chart-3: oklch(0.6 0.118 184.704);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.175 0.01 165);
-  --sidebar-foreground: oklch(0.93 0.022 85);
-  --sidebar-primary: oklch(0.76 0.13 158);
-  --sidebar-primary-foreground: oklch(0.17 0.02 165);
-  --sidebar-accent: oklch(0.22 0.015 165);
-  --sidebar-accent-foreground: oklch(0.93 0.022 85);
-  --sidebar-border: oklch(0.93 0.022 85 / 11%);
-  --sidebar-ring: oklch(0.76 0.13 158);
+  /* The plain paper and the ink from src/print/looks.ts */
+  --background: #f3ede1;
+  --header: #f3ede1;
+  --foreground: #1a1730;
+  --card: #fffaf0;
+  --card-foreground: #1a1730;
+  --popover: #fffaf0;
+  --popover-foreground: #1a1730;
+  --primary: #1a1730;
+  --primary-foreground: #fffaf0;
+  --brand: #ff5c38;
+  --secondary: #e6dfd0;
+  --secondary-foreground: #1a1730;
+  --muted: #e6dfd0;
+  --muted-foreground: #5d5a6b;
+  --accent: #e6dfd0;
+  --accent-foreground: #1a1730;
+  --destructive: #c42418;
+  --destructive-foreground: #fffaf0;
+  --border: #1a173026;
+  --input: #1a173040;
+  --ring: #1a1730;
+  --chart-1: #ff5c38;
+  --chart-2: #f8a9c6;
+  --chart-3: #8ac5f4;
+  --chart-4: #ffc72e;
+  --chart-5: #62cf9b;
+  --sidebar: #fffaf0;
+  --sidebar-foreground: #1a1730;
+  --sidebar-primary: #1a1730;
+  --sidebar-primary-foreground: #fffaf0;
+  --sidebar-accent: #e6dfd0;
+  --sidebar-accent-foreground: #1a1730;
+  --sidebar-border: #1a173026;
+  --sidebar-ring: #1a1730;
 }
 
 @layer base {
@@ -111,7 +108,7 @@
   }
 
   html {
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   body {
@@ -129,71 +126,52 @@
 }
 
 ::selection {
-  background: oklch(0.76 0.13 158 / 35%);
+  background: #ff5c38;
 }
 
 /*
- * The stage. Three things, always in this order: a picture, a sentence, a word.
- * What leaves goes at once; what arrives takes the empty place.
+ * A printed sheet. Flat paper, one dark ink; --paper, --ink and --spot come from
+ * the sheet itself (src/print/looks.ts).
  */
-.stage {
-  --arrive: cubic-bezier(0.22, 1, 0.36, 1);
+.sheet {
+  background: var(--paper);
+  color: var(--ink);
+}
+.sheet ::selection {
+  background: var(--spot);
 }
 
-/* One family does everything: set wide and enormous for the words, plain for the rest.
-   All words are one size, so that the longest just fits. */
+/* On a wide sheet all words are one size, so that the longest just fits. On a phone
+   that would leave the short ones tiny, so there each is as wide as it can be. */
 .word {
-  margin-top: max(0.6rem, 0.07em);
-  font-size: min(calc((100vw - 2.5rem) / 7.1), 26vh);
-  font-stretch: 125%;
-  font-weight: 500;
-  line-height: 0.95;
-  letter-spacing: -0.055em;
+  margin-top: 0.04em;
+  font-family: "Dela Gothic One", "Arial Black", sans-serif;
+  font-size: min(calc((100vw - 2.5rem) / min(7.75, 0.79 * var(--letters))), 23vw);
+  font-weight: 400;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
   white-space: nowrap;
-  text-indent: -0.05em;
 }
 @media (min-width: 640px) {
   .word {
-    font-size: min(calc((100vw - 4rem) / 7.1), 26vh);
+    font-size: min(calc((100vw - 4rem) / 7.75), 26vh);
   }
 }
-.word > * {
-  grid-area: 1 / 1;
-  overflow: hidden;
-  padding-left: 0.05em;
-  opacity: 0;
-  transition: opacity 0.1s;
-}
-.word > * > span {
-  display: block;
-  transform: translateY(45%);
-  transition: transform 0s 0.1s;
-}
-.word > [data-on] {
-  opacity: 1;
-  transition: opacity 0.15s 0.1s;
-}
-.word > [data-on] > span {
-  transform: none;
-  transition: transform 0.6s 0.1s var(--arrive);
-}
 
+/* Sentences take each other's place; there is never a moment with two or none */
 .say {
   grid-area: 1 / 1;
-  max-width: 29ch;
-  font-size: clamp(1.25rem, 1.75vw, 1.75rem);
+  max-width: 34ch;
+  font-size: clamp(1.1875rem, 1.7vw, 1.75rem);
   font-weight: 500;
-  line-height: 1.18;
-  letter-spacing: -0.025em;
+  line-height: 1.28;
+  letter-spacing: -0.012em;
   text-wrap: pretty;
   opacity: 0;
-  transition: opacity 0.1s;
 }
 .say[data-on] {
   opacity: 1;
-  transition: opacity 0.3s 0.1s;
 }
-/* Out of sight, out of reach */
 .say:not([data-on]) * {
   pointer-events: none;
 }
@@ -202,124 +180,53 @@
   pointer-events: auto;
   cursor: pointer;
   text-decoration: underline;
-  text-decoration-thickness: 1px;
+  text-decoration-thickness: 2px;
   text-underline-offset: 0.16em;
-  text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
-  transition: text-decoration-color 0.15s;
 }
 .go:hover {
-  text-decoration-color: currentColor;
+  background: var(--ink);
+  color: var(--paper);
+  text-decoration: none;
 }
 
-.part-name {
-  background: var(--background);
-  padding: 0.125rem 0.375rem;
-  font-size: 0.875rem;
-  font-weight: 500;
+/* A slip of paper with a name on it */
+.tag {
+  display: inline-block;
+  padding: 0.2rem 0.55rem 0.25rem;
+  background: var(--ink, #1a1730);
+  color: var(--paper, #fffaf0);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25;
   white-space: nowrap;
-  transition: opacity 0.12s;
-}
-.part-name:hover {
-  color: var(--primary);
+  cursor: pointer;
 }
 
-/* The drawing runs out before it reaches the word */
-.drawing {
-  mask-image: linear-gradient(to bottom, black 62%, rgb(0 0 0 / 12%) 80%);
-  /* Not quite 0: the browser would put off preparing it, and stutter when it first shows */
-  opacity: 0.01;
-  transition: opacity 0.1s;
-}
-.drawing[data-on] {
-  opacity: 1;
-  transition: opacity 0.3s 0.1s;
+.plain-photo {
+  mask-image: linear-gradient(to top, transparent 16rem, black 24rem);
 }
 
-/* Photos come from phones and old laptops: one grade makes them a set */
-.photo {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  background: var(--background);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.12s;
-}
-.photo[data-on] {
-  opacity: 1;
-  pointer-events: auto;
-  transition: opacity 0.35s 0.08s;
-}
-.photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: contrast(1.08) saturate(0.85);
-  transform: scale(1.05);
-  transition: transform 0s 0.12s;
-}
-.photo[data-on] img {
-  transform: none;
-  transition: transform 1.4s var(--arrive);
-}
-/* Upright, so on a wide screen it stands at the right instead of filling it */
-@media (min-width: 1024px) {
-  .photo img.portrait {
-    position: absolute;
-    right: 0;
-    width: auto;
-    mask-image: linear-gradient(to right, transparent, black 35%);
-  }
-}
-
-/* The same dark ground under the type, whatever the picture is */
-.shade {
-  background:
-    radial-gradient(ellipse 60rem 60vh at 0 85%, rgb(6 10 8 / 80%), transparent),
-    linear-gradient(
-      to top,
-      rgb(6 10 8 / 80%),
-      rgb(6 10 8 / 45%) 28%,
-      transparent 60%,
-      transparent 82%,
-      rgb(6 10 8 / 65%)
-    );
-}
-
-/* Coming to a place is not a show: nothing animates until the page has settled */
-.stage:not([data-placed]) * {
-  transition: none !important;
-}
-
-/* Opening and closing a walkthrough: the same, one page goes and then the other comes */
-::view-transition-image-pair(root) {
-  isolation: auto;
-}
-::view-transition-old(root) {
-  mix-blend-mode: normal;
-  animation: 0.09s linear both fade-away;
-}
+/* A walkthrough is another sheet: it slides up over the page, and back down */
+::view-transition-old(root),
 ::view-transition-new(root) {
+  animation: none;
   mix-blend-mode: normal;
-  animation: 0.22s 0.09s ease-out both fade-up;
 }
-@keyframes fade-away {
-  to {
-    opacity: 0;
-  }
+html:active-view-transition-type(open)::view-transition-new(root) {
+  animation: sheet-in 0.5s cubic-bezier(0.3, 0.9, 0.25, 1);
 }
-@keyframes fade-up {
+html:active-view-transition-type(close)::view-transition-old(root) {
+  z-index: 1;
+  animation: sheet-in 0.38s cubic-bezier(0.6, 0, 0.8, 0.4) reverse both;
+}
+@keyframes sheet-in {
   from {
-    opacity: 0;
+    transform: translateY(100%);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .word > * > span,
-  .photo img {
-    transform: none !important;
-  }
   ::view-transition-old(root),
   ::view-transition-new(root) {
-    animation: none;
+    animation: none !important;
   }
 }

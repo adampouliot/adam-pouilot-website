@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { looks } from "@/print/looks";
 
 const TITLE = "Adam Pouliot";
 const DESCRIPTION =
@@ -10,7 +11,7 @@ export const Route = createFileRoute("/_home/")({
     meta: [
       { title: TITLE },
       { name: "description", content: DESCRIPTION },
-      { name: "theme-color", content: "#0c110f" },
+      { name: "theme-color", content: looks.plain.paper },
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESCRIPTION },
       { name: "twitter:description", content: DESCRIPTION },

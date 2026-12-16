@@ -26,31 +26,29 @@ Set these environment variables locally in `.env` and in the Vercel project sett
 
 ## How the pages work
 
-The screen always holds the same three things, in the same order: one picture at the
-back (a drawing, or a photo covering it), one sentence, and one very large word
-(`src/components/Stage.tsx`). Scrolling only picks the beat. When the beat changes,
-what was there goes at once and everything new arrives together, so wherever the page
-stops, the screen is finished. Two pictures are never on screen at the same time.
+Drawn, then built. Each subject is a sheet of coloured paper with its drawing printed on
+it in ink. Scrolling moves through a few beats, then grows the dots of the print until
+they are a photo of the real thing. The next subject is a new sheet sliding over the last.
 
-- **Home** (`src/components/Home.tsx`): the beats, with their text and photos, are a list
-  at the top of the file. Behind them is one 3D drawing, to scale, from College Park down
-  to the airbrake inside a rocket. `src/projects/drawing.ts` places the objects (real
-  sizes, in metres) and the camera's stops, and `src/components/model/Drawing.tsx` draws
-  them and flies straight from stop to stop.
-- **Walkthroughs** (`src/components/model/Exhibit.tsx` and `ExhibitScene.tsx`): scrolling
-  takes the model apart, dragging turns it, and pointing at a part (or tapping it) names
-  it. They open over the home page, which stays as it was underneath
-  (`src/routes/_home.tsx`), so closing one changes nothing about where you were.
+- **Home** (`src/components/Home.tsx`): the sheets in order, each with one word and a list
+  of beats. A beat is a sentence, how the drawing is posed for it and maybe a photo.
+- **Walkthroughs** (`src/components/Exhibit.tsx`): one more sheet, laid over the home page,
+  which stays as it was underneath (`src/routes/_home.tsx`). Pointing at a part, or tapping
+  it, names it.
+- **Printing** (`src/print/`): `looks.ts` has the papers and inks, `types.ts` describes
+  beats and poses, `Sheet.tsx` is the layout and the scrolling, and `press.ts` draws the
+  models with one WebGL renderer shared by every sheet. It prints only when something has
+  changed.
 
-Keep it to a sentence or two a beat, with links inside the sentence rather than buttons.
-Green marks what the sentence is about.
+Nothing moves unless the page is being scrolled. Keep it to a sentence or two a beat, the
+way you would say it out loud, with links inside the sentence rather than buttons. The spot
+colour marks what the sentence is about.
 
 ## 3D models
 
 Each hardware project has a walkthrough built from its Fusion 360 CAD:
 `/rocket` for the L2 rocket and `/projects/<slug>` for the rest (`l1-rocket`, `tarc-2022`, `tarc-2023`,
-`abs`, `turbofan`, `blazeblock`, `blazeblock-v2`, `blazeblock-site`, plus
-`college-park` and `idea-factory`). To update
+`abs`, `turbofan`, `blazeblock`, `blazeblock-v2`, `blazeblock-site`). To update
 a model, export the assembly from Fusion as a STEP file and run:
 
 ```bash
@@ -71,9 +69,9 @@ builds it from photos and places the airbrake's real parts (read from
 `public/models/abs.glb`) inside, with flap slots cut where the open flaps pass
 through the tube (`bun scripts/models/tarc-2023.ts`).
 
-The College Park map on the home page is a line
-drawing of the 3D map on Kato's Explore page. `scripts/models/college-park.ts`
-reads Kato's own building models and their positions from a checkout of the
+The College Park map on the home page is drawn from the 3D map on Kato's Explore
+page. `scripts/models/college-park.ts` reads Kato's own building models and their
+positions from a checkout of the
 Kato repo (`~/kato`, or set `KATO`), drops the glass, simplifies the rest and
 lays it on College Park's streets from OpenStreetMap
 (`scripts/models/college-park/osm.json`, the answer to `query.overpassql`):
@@ -84,11 +82,11 @@ modelled from photos: `scripts/models/idea-factory.ts` draws it on
 OpenStreetMap's footprint at the county's LiDAR heights
 (`bun scripts/models/idea-factory.ts`).
 
-Each project's scenes, part names and camera angle live in `src/projects/`, listed in
-`src/projects/index.ts` in the order "Next" goes through them. A scene can fill parts
-`green`, keep only some in `focus`, pull them apart with `offsets` or `explode`, and end
-on a `photo` (kept in `public/projects/<slug>/`). A project can also set `motion` to
-animate a mechanism, as the airbrake does with its flaps.
+Each project's beats, part names and camera angle live in `src/projects/`, listed in
+`src/projects/index.ts` in the order "Next up" goes through them. A beat can fill parts
+with the `spot` colour, keep only some in `focus`, pull them apart with `offsets` or
+`explode`, and end on a `photo` (kept in `public/projects/<slug>/`). A project can also set
+`motion` for a mechanism, which a beat opens with `open`, as the airbrake does.
 
 ## Deploying
 

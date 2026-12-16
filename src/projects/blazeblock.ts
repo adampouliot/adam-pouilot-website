@@ -1,4 +1,4 @@
-import type { Project } from "@/components/model/types";
+import type { Project } from "@/print/types";
 
 /*
  * The first BlazeBlock prototype: two enclosures, one with the flame sensors
@@ -26,20 +26,22 @@ export const blazeblock: Project = {
     [0, 0, 1],
     [0, -1, 0],
   ],
-  base: [0.5, 0.45, 0],
-  idle: "turn",
-  scenes: [
+  view: [0.5, 0.45, 0],
+  beats: [
     {
-      text: "The first prototype, in two boxes. One watches for fire, the other sounds the alarm.",
+      text: "The first version was two boxes. One watches for fire and the other one makes the noise.",
     },
     {
-      text: "Four light sensors sit behind one lens.",
-      green: [...SENSORS, "Lens"],
+      text: "There are four light sensors behind that one lens.",
+      spot: [...SENSORS, "Lens"],
       explode: [0.5, 2.2, 0.8],
+      view: [0.45, -0.4, 0],
+    },
+    {
+      text: "And this was my desk at the time.",
       photo: {
         src: "/projects/blazeblock/workbench.jpg",
         alt: "A desk covered in electronics, a soldering iron and two screens",
-        text: "My desk at the time.",
       },
     },
   ],

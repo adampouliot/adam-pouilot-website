@@ -1,4 +1,4 @@
-import type { Model } from "@/components/model/types";
+import type { Model } from "@/print/types";
 
 /*
  * College Park, after the 3D map on Kato's Explore page. Built by

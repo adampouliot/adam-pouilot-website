@@ -1,4 +1,4 @@
-import type { Project } from "@/components/model/types";
+import type { Project } from "@/print/types";
 
 /* BlazeBlock for construction sites: a fire extinguisher stand with the detector on a mast. */
 
@@ -29,18 +29,18 @@ export const blazeblockSite: Project = {
     [0, 0, 1],
     [0, -1, 0],
   ],
-  base: [0.2, 0.5, 0],
-  idle: "turn",
-  scenes: [
+  view: [0.2, 0.5, 0],
+  beats: [
     {
-      text: "For construction sites, where there usually isn't a finished ceiling to put a detector on.",
-      green: HEAD,
+      text: "Construction sites usually don't have a ceiling to put a detector on yet. So this one brings its own pole, and holds the fire extinguisher too.",
+      spot: HEAD,
     },
     {
-      text: "Three flame sensors face three ways, so it sees all the way around.",
+      text: "It has three flame sensors facing three ways, so it can see all the way around.",
       focus: HEAD,
-      green: FLAME,
+      spot: FLAME,
       explode: [2.2, 2.6, 2.2],
+      view: [0.35, 1.1, 0],
     },
   ],
   labels: {

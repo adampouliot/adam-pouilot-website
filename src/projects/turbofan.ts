@@ -1,4 +1,4 @@
-import type { Project } from "@/components/model/types";
+import type { Project } from "@/print/types";
 
 /* A small ducted fan built around an old RC car motor. Fusion's y is the fan's axis. */
 
@@ -14,16 +14,15 @@ export const turbofan: Project = {
     [0, 0, 1],
     [1, 0, 0],
   ],
-  base: [0.3, 0.65, 0],
-  idle: "turn",
-  scenes: [
+  view: [0.3, 0.65, 0],
+  beats: [
     {
-      text: "One Friday night in high school, and the motor from an old RC car.",
-      green: ["Body2"],
+      text: "I had the motor from an old RC car, so one Friday night in high school I made this.",
+      spot: ["Body2"],
     },
     {
-      text: "Just five parts.",
-      green: ["Body2"],
+      text: "It's only five parts.",
+      spot: ["Body2"],
       offsets: {
         Body1: [110, 0, 0],
         "Body1 3": [70, 0, 0],

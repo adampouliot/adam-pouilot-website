@@ -1,4 +1,4 @@
-import type { Project } from "@/components/model/types";
+import type { Project } from "@/print/types";
 
 /*
  * ABS Mk3, the active airbrake system for the high school competition rocket.
@@ -20,43 +20,46 @@ export const airbrake: Project = {
     [0, 0, 1],
     [0, -1, 0],
   ],
-  base: [0.5, 0.5, 0],
-  idle: "turn",
-  scenes: [
+  view: [0.5, 0.5, 0],
+  beats: [
     {
-      text: "Three flaps swing out mid-flight to add drag, so the rocket stops at its target height instead of sailing past.",
-      green: FLAPS,
+      text: "This sits in the middle of the rocket, shut, until the rocket is going to fly too high.",
+      frame: ["Upper Disk", "Lower Disk"],
     },
     {
-      text: "One servo turns one gear, and that gear drives all three.",
-      green: ["Body1"],
+      text: "Then the flaps swing out, and the extra drag slows it down so it stops where you want it to.",
+      spot: FLAPS,
+      frame: ["Upper Disk", "Lower Disk"],
+      view: [0.75, 0.9, 0],
+      size: 0.85,
+      open: 1,
+    },
+    {
+      text: "It only needs one servo. It turns the little gear in the middle, and that one turns all three.",
+      spot: ["Body1"],
+      view: [0.6, 0.6, 0],
       focus: [...FLAPS, "Body1", "Upper Disk", "Lower Disk"],
-      offsets: { "Upper Disk": [0, 26, 0], Body1: [0, 10, 0], "Lower Disk": [0, -10, 0] },
+      offsets: { "Upper Disk": [0, 34, 0], Body1: [0, 12, 0], "Lower Disk": [0, -16, 0] },
       explode: [0.9, 0, 0.9],
     },
     {
-      text: "Every part.",
-      explode: [1.1, 1.6, 1.1],
+      text: "I designed it on the train from Baltimore to New York. This is the third version.",
       photo: {
         src: "/projects/abs/designing-on-the-train.jpg",
         alt: "The airbrake's gears in CAD on a laptop in a dark train",
-        text: "Designed on the train from Baltimore to New York.",
+        focal: [0.5, 0.35],
       },
     },
   ],
   // Measured from the CAD: each flap turns on a pin 26.4 mm out, and the
   // 12-tooth centre gear turns the other way about 1.93 times as far.
-  motion: {
-    period: 2.2,
-    travel: 0.12,
-    parts: [
-      { name: "Flap1", pivot: [26.38, 0, 0], axis: [0, 0, 1], angle: 65 },
-      { name: "Flap2", pivot: [-13.19, 22.85, 0], axis: [0, 0, 1], angle: 65 },
-      { name: "Flap3", pivot: [-13.19, -22.85, 0], axis: [0, 0, 1], angle: 65 },
-      { name: "Body1", pivot: [0, 0, 0], axis: [0, 0, 1], angle: -125 },
-      { name: "Body13", pivot: [0, 0, 0], axis: [0, 0, 1], angle: -125 },
-    ],
-  },
+  motion: [
+    { name: "Flap1", pivot: [26.38, 0, 0], axis: [0, 0, 1], angle: 65 },
+    { name: "Flap2", pivot: [-13.19, 22.85, 0], axis: [0, 0, 1], angle: 65 },
+    { name: "Flap3", pivot: [-13.19, -22.85, 0], axis: [0, 0, 1], angle: 65 },
+    { name: "Body1", pivot: [0, 0, 0], axis: [0, 0, 1], angle: -125 },
+    { name: "Body13", pivot: [0, 0, 0], axis: [0, 0, 1], angle: -125 },
+  ],
   labels: {
     Flap1: "Flap",
     Flap2: "Flap",

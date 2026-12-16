@@ -1,22 +1,18 @@
-import {
-  createContext,
-  lazy,
-  Suspense,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useEffect, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { ContactForm } from "@/components/ContactForm";
-import { DrawingBoundary } from "@/components/DrawingBoundary";
-import { Stage, useBeats, useCovered, type Beat } from "@/components/Stage";
-import type { Labels } from "@/components/model/Drawing";
-import { ProjectLink } from "@/components/model/ProjectLink";
-import { objects, stops, type StopId } from "@/projects/drawing";
-
-const Drawing = lazy(() => import("@/components/model/Drawing"));
+import { ProjectLink } from "@/components/ProjectLink";
+import { airbrake } from "@/projects/abs";
+import { blazeblockV2 } from "@/projects/blazeblock-v2";
+import { APARTMENTS, collegePark } from "@/projects/college-park";
+import { ideaFactory } from "@/projects/idea-factory";
+import { l1Rocket, UPPER } from "@/projects/l1-rocket";
+import { l2Rocket } from "@/projects/l2-rocket";
+import { tarc2022 } from "@/projects/tarc-2022";
+import { tarc2023 } from "@/projects/tarc-2023";
+import { looks } from "@/print/looks";
+import { Sheet, type Pick } from "@/print/Sheet";
+import type { Beat, Figure, Vec3 } from "@/print/types";
 
 /** Whether the home page is still there under a walkthrough. */
 export const HomeBelow = createContext(false);
@@ -28,271 +24,299 @@ function Out({ href, children }: { href: string; children: ReactNode }) {
     </a>
   );
 }
+const To = ({ id, children }: { id: string; children: ReactNode }) => (
+  <a href={`#${id}`} className="go">
+    {children}
+  </a>
+);
 
-/** A beat, and where the drawing is during it (or behind it, if it is a photo). */
-type HomeBeat = Beat & { stop: StopId };
-
-const BEATS: HomeBeat[] = [
+const HELLO: Beat[] = [
   {
-    id: "top",
-    stop: "top",
-    word: "Adam Pouliot",
     text: (
       <p>
-        I&apos;m co-founder and CEO of Kato, which helps Maryland students find apartments. I also
-        build rockets.
+        Hey, I&apos;m Adam. I co-founded <To id="kato">Kato</To>, which helps Maryland students find
+        apartments. I also help run <To id="startup-shell">Startup Shell</To>, build{" "}
+        <To id="rockets">rockets</To>, and made a <To id="blazeblock">fire detector</To> in high
+        school. <To id="contact">Say hi</To>.
       </p>
     ),
     photo: {
       src: "/projects/spaceport.jpg",
       alt: "The launch field at Spaceport America under a low sun",
+      focal: [0.5, 0.35],
     },
   },
+];
+
+const TOWN: Figure = [{ model: collegePark }];
+const KATO: Beat[] = [
   {
-    id: "kato",
-    stop: "kato",
-    word: "Kato",
-    text: (
-      <p>
-        Finding an apartment in College Park was miserable, so I built{" "}
-        <Out href="https://katohousing.org">Kato</Out>. The green buildings are on it.
-      </p>
-    ),
+    text: <p>Finding an apartment in College Park was miserable.</p>,
+    view: [1.5, 0.35, 0],
+    height: 0,
+    frame: ["Terrapin Row", "University View", "Discovery House UMD", "SECU Stadium"],
+    fill: true,
+    pen: 0.6,
   },
   {
-    stop: "kato",
-    word: "Kato",
     text: (
       <p>
-        Nearly 15,000 people have used it, and several property managers pay for it. It&apos;s been
-        in{" "}
+        So I went around asking students about it, built a first version of{" "}
+        <Out href="https://katohousing.org">Kato</Out>, and kept rebuilding it. Everything in yellow
+        is on there.
+      </p>
+    ),
+    view: [0.62, -0.5, 0],
+    spot: APARTMENTS,
+    frame: ["The Varsity", "University View", "The Hub"],
+    size: 1.25,
+    pen: 0.75,
+  },
+  {
+    text: (
+      <p>
+        Nearly 15,000 people have used it without us paying for a single ad, and several property
+        managers are paying customers now. It&apos;s been{" "}
+        <Out href="https://youtu.be/8rZsTD7p6P0?si=MZjiwlSzEfN6Ljhe&t=854">on TV</Out> and in{" "}
         <Out href="https://today.umd.edu/finding-an-off-campus-apartment-can-be-stressful-a-student-created-platform-aims-to-change-that">
           Maryland Today
-        </Out>{" "}
-        and <Out href="https://youtu.be/8rZsTD7p6P0?si=MZjiwlSzEfN6Ljhe&t=854">on TV</Out>.
+        </Out>
+        .
       </p>
     ),
     photo: {
       src: "/projects/kato/interview.jpg",
       alt: "Adam being filmed at the Kato table",
-      position: "50% 42%",
+      focal: [0.5, 0.42],
+      left: 0.2,
     },
   },
+];
+
+const BUILDING: Figure = [{ model: ideaFactory }];
+const SHELL: Beat[] = [
   {
-    id: "startup-shell",
-    stop: "startup-shell",
-    word: "Startup Shell",
     text: (
       <p>
-        Maryland&apos;s student startup incubator began in a storage closet. Now it&apos;s the green
-        end of this building.
+        Startup Shell is Maryland&apos;s student startup incubator. It began in a storage closet.
       </p>
     ),
-    // Long enough to scroll all the way around the building.
-    length: 1.6,
+    view: [0.4, 2.2, 0],
   },
   {
-    stop: "startup-shell",
-    word: "Startup Shell",
+    text: <p>Now it has this whole end of the building.</p>,
+    view: [0.42, -0.8, 0],
+    spot: ["Startup Shell"],
+    frame: ["Startup Shell", "Precast box"],
+    size: 1.1,
+  },
+  {
     text: (
       <p>
-        I&apos;m Director of Partnerships at <Out href="https://startupshell.org">the Shell</Out>. I
-        look after the people who fund it.
+        I&apos;m <Out href="https://startupshell.org">the Shell&apos;s</Out> Director of
+        Partnerships, which mostly means keeping up with our sponsors and donors.
       </p>
     ),
     photo: {
       src: "/projects/startup-shell/talk.jpg",
       alt: "A full room facing two speakers at Startup Shell",
-      position: "50% 60%",
+      focal: [0.5, 0.7],
     },
   },
+];
+
+/** On their way up, side by side. */
+const LINE_UP: Figure = [
+  { model: tarc2022, at: [700, 330, 0] },
+  { model: l2Rocket, at: [0, 0, 0] },
+  { model: l1Rocket, at: [900, -300, 0] },
+  { model: tarc2023, at: [500, -560, 0] },
+];
+const OPENS: Record<string, string> = {
+  "l2-rocket": "Onyx II",
+  "l1-rocket": "L1",
+  "tarc-2022": "TARC 2022",
+  "tarc-2023": "TARC 2023",
+};
+const rocketName = ({ slug }: Pick) => OPENS[slug];
+const rocket = (slug: string) => (
+  <ProjectLink slug={slug} className="go">
+    {OPENS[slug]}
+  </ProjectLink>
+);
+const ROCKETS: Beat[] = [
   {
-    id: "rockets",
-    stop: "rockets",
-    word: "Rockets",
     text: (
       <p>
-        I design and build these from scratch. The green one{" "}
+        I&apos;ve been building rockets since high school. Go ahead and open one up: there&apos;s{" "}
+        {rocket("l2-rocket")}, {rocket("l1-rocket")}, {rocket("tarc-2022")} and{" "}
+        {rocket("tarc-2023")}.
+      </p>
+    ),
+    view: [0.35, 0.3, 0.42],
+    spot: ["l1-rocket"],
+  },
+  {
+    text: (
+      <p>
+        This one didn&apos;t go so well. A connection came loose and it{" "}
         <ProjectLink slug="l1-rocket" className="go">
-          fell 2,000 feet
+          fell from 2,000 feet
         </ProjectLink>
         .
       </p>
     ),
+    view: [0.35, 0.3, 0.3],
+    spot: UPPER.map((name) => `l1-rocket/${name}`),
+    focus: ["l1-rocket"],
+    lift: UPPER.map((name) => `l1-rocket/${name}`),
+    liftBy: [150, 90, 0],
   },
   {
-    stop: "rockets",
-    word: "Rockets",
-    text: <p>I rebuilt it and flew it again a month later.</p>,
+    text: (
+      <p>That&apos;s the top half, on a table. I rebuilt it and flew it again a month later.</p>
+    ),
     photo: {
       src: "/projects/l1-rocket/aftermath.jpg",
       alt: "The broken rocket laid out in pieces on a table after the crash",
+      focal: [0.5, 0.3],
     },
   },
+];
+const DETECTOR: Figure = [{ model: blazeblockV2 }];
+const BLAZEBLOCK: Beat[] = [
   {
-    id: "blazeblock",
-    stop: "blazeblock",
-    word: "BlazeBlock",
     text: (
       <p>
-        A fire detector that looks for the flame instead of waiting for smoke.{" "}
+        A smoke detector has to wait for the smoke to reach it. I wanted one that just looks for the
+        fire, so I built it in high school.
+      </p>
+    ),
+    view: [0.62, 0.5, 0],
+  },
+  {
+    text: (
+      <p>
+        There&apos;s not that much to it: a flame sensor in the lid, an Arduino and a buzzer.{" "}
         <ProjectLink slug="blazeblock-v2" className="go">
-          Take it apart
+          Have a look inside
         </ProjectLink>
         .
       </p>
     ),
+    view: [0.5, -0.55, 0],
+    explode: [0.9, 3.4, 0.9],
+    spot: ["SOLID", "Lens"],
   },
   {
-    stop: "blazeblock",
-    word: "BlazeBlock",
-    text: <p>83% faster in side-by-side tests. I built it in high school and filed a patent.</p>,
+    text: <p>When I tested them side by side it was 83% faster, so I filed a patent.</p>,
     photo: {
       src: "/projects/blazeblock/on-the-windowsill.jpg",
       alt: "The BlazeBlock prototype on a windowsill with its green light on",
-      position: "50% 58%",
+      focal: [0.5, 0.84],
+      left: 0.3,
     },
   },
+];
+
+const PUCK: Figure = [{ model: airbrake }];
+const FLAPS = ["Flap1", "Flap2", "Flap3"];
+const AIRBRAKE: Beat[] = [
   {
-    id: "airbrake",
-    stop: "airbrake",
-    word: "Airbrake",
-    text: (
-      <p>
-        Inside one of those rockets, three flaps swing out mid-flight so it stops at the right
-        height.{" "}
-        <ProjectLink slug="abs" className="go">
-          Take it apart
-        </ProjectLink>
-        .
-      </p>
-    ),
+    text: <p>One contest wanted our rocket to stop at exactly 850 feet. So I gave it brakes.</p>,
+    view: [0.55, 0.4, 0],
+    frame: ["Upper Disk", "Lower Disk"],
+    size: 0.86,
   },
   {
-    stop: "airbrake",
-    word: "Airbrake",
-    text: <p>Designed on the train to New York.</p>,
+    text: (
+      <p>
+        Partway up, a servo swings these three flaps out into the wind.{" "}
+        <ProjectLink slug="abs" className="go">
+          Take it apart
+        </ProjectLink>{" "}
+        if you want to see how.
+      </p>
+    ),
+    view: [0.75, 0.9, 0],
+    frame: ["Upper Disk", "Lower Disk"],
+    size: 0.86,
+    spot: FLAPS,
+    open: 1,
+  },
+  {
+    text: <p>I drew it on my laptop, on the train from Baltimore to New York.</p>,
     photo: {
       src: "/projects/abs/designing-on-the-train.jpg",
       alt: "The airbrake's gears in CAD on a laptop in a dark train",
+      focal: [0.5, 0.35],
     },
   },
+];
+
+const BYE: Beat[] = [
   {
-    id: "contact",
-    stop: "airbrake",
-    word: "Say hello",
     text: (
       <>
         <p>
-          I&apos;m a senior at Maryland and all in on Kato. I&apos;m on{" "}
-          <Out href="https://linkedin.com/in/-adam-pouliot/">LinkedIn</Out>,{" "}
+          I&apos;m a senior at Maryland and all in on Kato. Send me a note, it goes straight to my
+          inbox. I&apos;m also on <Out href="https://linkedin.com/in/-adam-pouliot/">LinkedIn</Out>,{" "}
           <Out href="https://www.instagram.com/adam_pouliot/">Instagram</Out>,{" "}
           <Out href="https://x.com/adam_pouliot_">Twitter</Out> and{" "}
           <Out href="https://github.com/adampouliot">GitHub</Out>.
         </p>
-        <div className="pointer-events-auto mt-3">
+        <div className="pointer-events-auto mt-2">
           <ContactForm />
         </div>
       </>
     ),
-    photo: { src: "/projects/adam.jpg", alt: "Adam Pouliot", className: "portrait" },
+    photo: { src: "/projects/adam.jpg", alt: "Adam Pouliot", focal: [0.5, 0.1], left: 0.42 },
   },
 ];
 
-const stopIndex = (id: StopId) => stops.findIndex((s) => s.id === id);
-
 export function Home({ covered }: { covered: boolean }) {
   const navigate = useNavigate();
-  const state = useBeats();
-  const { beat, progress } = state;
-  const labels = useRef<Labels>({});
-  const [mounted, setMounted] = useState(false);
+  const open = ({ slug }: Pick) => {
+    const how = { resetScroll: false, viewTransition: { types: ["open"] } };
+    if (slug === "l2-rocket") navigate({ to: "/rocket", ...how });
+    else navigate({ to: "/projects/$slug", params: { slug }, ...how });
+  };
+
+  // A link to a place on the page goes there at once, before anything is drawn.
   useEffect(() => {
-    setMounted(true);
-    // Have the walkthrough ready before someone opens one.
-    const timer = setTimeout(() => void import("@/components/model/ExhibitScene"), 3000);
-    return () => clearTimeout(timer);
+    if (window.location.hash)
+      document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
   }, []);
 
-  // Behind the first photo the drawing keeps running, so it is warm when that lifts.
-  const hidden = useCovered(covered || (beat > 0 && !!BEATS[beat].photo));
-
-  const open = useCallback(
-    (slug: string) =>
-      slug === "l2-rocket"
-        ? navigate({ to: "/rocket", resetScroll: false, viewTransition: true })
-        : navigate({
-            to: "/projects/$slug",
-            params: { slug },
-            resetScroll: false,
-            viewTransition: true,
-          }),
-    [navigate],
-  );
-
-  const places = BEATS.filter((b) => b.id);
-  const here = BEATS[beat].word;
-
   return (
-    <div inert={covered} className="text-foreground antialiased">
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-30">
-        <nav
-          aria-label="Places on this page"
-          className="flex justify-between px-5 py-5 text-sm font-medium sm:px-8"
-        >
-          {places.map((p, i) => (
-            <a
-              key={p.id}
-              href={`#${p.id}`}
-              aria-current={p.word === here || undefined}
-              className={`pointer-events-auto transition-opacity hover:opacity-100 ${
-                i === 0
-                  ? "mr-auto aria-[current]:pointer-events-none aria-[current]:opacity-0"
-                  : "ml-5 opacity-60 aria-[current]:opacity-100"
-              } ${i > 0 && i < places.length - 1 ? "hidden md:block" : ""}`}
-            >
-              {p.id === "contact" ? "Contact" : p.word}
-            </a>
-          ))}
-        </nav>
-      </header>
-
-      <main>
-        <Stage
-          beats={BEATS}
-          state={state}
-          drawing={
-            mounted && (
-              <DrawingBoundary>
-                <Suspense fallback={null}>
-                  <Drawing
-                    goal={stopIndex(BEATS[beat].stop)}
-                    progress={progress}
-                    asleep={hidden}
-                    labels={labels}
-                    onOpen={open}
-                  />
-                </Suspense>
-                {objects.map(
-                  (o) =>
-                    o.label && (
-                      <ProjectLink
-                        key={o.slug}
-                        slug={o.slug}
-                        ref={(el) => {
-                          labels.current[o.slug] = el;
-                        }}
-                        className="part-name invisible absolute left-0 top-0"
-                      >
-                        {o.label.text}
-                      </ProjectLink>
-                    ),
-                )}
-              </DrawingBoundary>
-            )
-          }
-        />
-      </main>
-    </div>
+    <main inert={covered}>
+      <Sheet first id="top" look={looks.plain} word="Adam Pouliot" beats={HELLO} />
+      <Sheet id="kato" look={looks.kato} word="Kato" beats={KATO} figure={TOWN} />
+      <Sheet
+        id="startup-shell"
+        look={looks.shell}
+        word="Startup Shell"
+        beats={SHELL}
+        figure={BUILDING}
+      />
+      <Sheet
+        id="rockets"
+        look={looks.rockets}
+        word="Rockets"
+        beats={ROCKETS}
+        figure={LINE_UP}
+        nameOf={rocketName}
+        onOpen={open}
+      />
+      <Sheet
+        id="blazeblock"
+        look={looks.blazeblock}
+        word="BlazeBlock"
+        beats={BLAZEBLOCK}
+        figure={DETECTOR}
+      />
+      <Sheet id="airbrake" look={looks.airbrake} word="Airbrake" beats={AIRBRAKE} figure={PUCK} />
+      <Sheet last id="contact" look={looks.plain} word="Say hello" beats={BYE} />
+    </main>
   );
 }

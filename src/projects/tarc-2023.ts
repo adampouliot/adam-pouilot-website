@@ -1,4 +1,4 @@
-import type { Project } from "@/components/model/types";
+import type { Project } from "@/print/types";
 
 /*
  * TARC 2023 competition rocket, with the airbrake system built in. Built by
@@ -27,41 +27,41 @@ export const tarc2023: Project = {
     [0, -1, 0],
     [1, 0, 0],
   ],
-  base: [-0.42, 0.42, 0.13],
-  idle: "roll",
-  scenes: [
+  view: [0.35, 0.35, 0.2],
+  beats: [
     {
-      text: "The next year's rule: carry one raw egg to exactly 850 feet and land it whole.",
-      green: ["Egg"],
+      text: "The next year it was one egg, and the rocket had to stop at exactly 850 feet.",
+      spot: ["Airbrake band"],
     },
     {
-      text: "So I built a brake into the middle. The flaps swing out and stop it at the right height.",
+      text: "So I built brakes into the middle of it. These flaps come out through slots in the side.",
       focus: [...AIRBRAKE, "Airbrake band"],
-      green: [...FLAPS, "Centre gear"],
+      spot: [...FLAPS, "Centre gear"],
+      view: [0.4, 0.75, 0.1],
+      size: 0.85,
+      open: 1,
     },
     {
-      text: "Every part.",
+      text: "It couldn't weigh more than 650 grams. Ours came in at 639.",
       explode: [0.6, 2.2, 2.2],
+    },
+    {
+      text: "There it goes.",
       photo: {
         src: "/projects/tarc-2023/liftoff.jpg",
         alt: "The rocket leaving the pad in a field as Adam watches",
-        text: "639 grams on the pad. The limit was 650.",
-        position: "50% 75%",
+        focal: [0.5, 0.72],
+        left: 0.25,
       },
     },
   ],
   // The airbrake's own motion (pivots from its CAD), shown only in its scene.
-  motion: {
-    period: 2.2,
-    travel: 0.12,
-    scenes: [1],
-    parts: [
-      { name: "Flap 1", pivot: [26.38, 0, 0], axis: [0, 0, 1], angle: 65 },
-      { name: "Flap 2", pivot: [-13.19, 22.85, 0], axis: [0, 0, 1], angle: 65 },
-      { name: "Flap 3", pivot: [-13.19, -22.85, 0], axis: [0, 0, 1], angle: 65 },
-      { name: "Centre gear", pivot: [0, 0, 0], axis: [0, 0, 1], angle: -125 },
-    ],
-  },
+  motion: [
+    { name: "Flap 1", pivot: [26.38, 0, 0], axis: [0, 0, 1], angle: 65 },
+    { name: "Flap 2", pivot: [-13.19, 22.85, 0], axis: [0, 0, 1], angle: 65 },
+    { name: "Flap 3", pivot: [-13.19, -22.85, 0], axis: [0, 0, 1], angle: 65 },
+    { name: "Centre gear", pivot: [0, 0, 0], axis: [0, 0, 1], angle: -125 },
+  ],
   labels: {
     "Flap 1": "Airbrake flap",
     "Flap 2": "Airbrake flap",

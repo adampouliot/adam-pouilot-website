@@ -21,7 +21,7 @@ import {
   toView,
   type ScrewSpec,
 } from "./l2-rocket-hardware";
-import type { Project, Scene, Vec3 } from "@/components/model/types";
+import type { Project, Vec3 } from "@/print/types";
 
 const names = (list: { name: string }[]) => list.map((x) => x.name);
 
@@ -158,16 +158,19 @@ const finCanApart: Record<string, Vec3> = {
   ...unscrew(RETAINER_SCREWS, () => [-580, 0, 0], 40),
 };
 
-const scenes: Scene[] = [
-  { text: "Eight feet tall. I designed it part by part and flew it for my Level 2." },
+const beats: Project["beats"] = [
   {
-    text: "Two cameras ride inside. One looks out the side, the other films the rocket coming apart.",
-    focus: CAMERAS,
-    green: ["RunCam", "RunCamThumb2"],
-    offsets: shift(camerasApart, [0, 170, 0]),
+    text: "This one's about eight feet tall. I drew every part of it before building it, and flew it for my Level 2.",
   },
   {
-    text: "Every part.",
+    text: "There are two cameras in there. One looks out the side, and the other is inside to catch it coming apart.",
+    focus: CAMERAS,
+    spot: ["RunCam", "RunCamThumb2"],
+    offsets: shift(camerasApart, [0, 170, 0]),
+    view: [0.45, 0.5, 0.12],
+  },
+  {
+    text: "It's a lot of parts.",
     offsets: {
       ...shift(airframeApart, [120, 0, 0], 2.2),
       "coupler ring": [0, 0, 0],
@@ -180,12 +183,15 @@ const scenes: Scene[] = [
       ...shift(finCanApart, [-260, 0, 0]),
       [MOTOR_PART]: [-560, -170, 0],
     },
+  },
+  {
+    text: "This is it on the way down. Maryland Delaware Rocketry filmed the whole flight, in January 2025.",
     photo: {
-      src: "https://img.youtube.com/vi/yzU3Tz6TEq0/maxres2.jpg",
+      src: "/projects/l2-rocket/descent.jpg",
       alt: "Onyx II coming down under its parachutes in an empty sky",
-      text: "The whole flight, January 2025. Filmed by Maryland Delaware Rocketry.",
-      video: "yzU3Tz6TEq0",
+      focal: [0.5, 0.35],
     },
+    film: "yzU3Tz6TEq0",
   },
 ];
 
@@ -261,8 +267,7 @@ export const l2Rocket: Project = {
     [0, -1, 0],
     [1, 0, 0],
   ],
-  base: [-0.42, 0.42, 0.13],
-  idle: "roll",
-  scenes,
+  view: [0.35, 0.35, 0.2],
+  beats,
   labels,
 };

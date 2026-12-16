@@ -1,5 +1,5 @@
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
-import { Exhibit } from "@/components/model/Exhibit";
+import { Exhibit } from "@/components/Exhibit";
 import { projects } from "@/projects";
 
 /** Models that had a page of their own and are now only on the home page. */

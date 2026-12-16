@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { sendContactMessage } from "@/lib/contact.functions";
 
 const line =
-  "block w-full resize-none border-b border-input bg-transparent py-2 placeholder:text-foreground/50 focus:border-foreground focus:outline-none";
+  "block w-full resize-none border-b-2 border-[var(--ink)] bg-transparent py-1.5 placeholder:text-[color:var(--ink)]/55 focus:outline-none";
 
 /** One line to write on. Where to reply is only asked once there is something to reply to. */
 export function ContactForm() {
@@ -54,14 +54,14 @@ export function ContactForm() {
           <button
             type="submit"
             disabled={status === "sending"}
-            className="absolute bottom-2 right-0 cursor-pointer hover:text-primary disabled:opacity-60"
+            className="absolute bottom-2 right-0 cursor-pointer font-bold hover:underline disabled:opacity-60"
           >
             {status === "sending" ? "Sending" : "Send"}
           </button>
         </div>
       )}
       {status === "failed" && (
-        <p role="alert" className="mt-2 text-base text-destructive">
+        <p role="alert" className="mt-2 text-base font-semibold">
           That didn&apos;t send. Please try again.
         </p>
       )}

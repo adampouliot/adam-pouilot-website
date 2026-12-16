@@ -1,4 +1,4 @@
-import type { Project } from "@/components/model/types";
+import type { Project } from "@/print/types";
 
 /*
  * BlazeBlock V2: everything in one enclosure. scripts/models/blazeblock-v2.json
@@ -35,21 +35,24 @@ export const blazeblockV2: Project = {
     [0, 0, 1],
     [0, -1, 0],
   ],
-  base: [0.55, 0.45, 0],
-  idle: "turn",
-  scenes: [
+  view: [0.55, 0.45, 0],
+  beats: [
     {
-      text: "It looks for the ultraviolet and infrared light of a flame instead of waiting for smoke.",
+      text: "This is the second version. Everything fits in one slim box now.",
     },
     {
-      text: "The sensor looks out through a lens in the lid.",
-      green: ["SOLID", "Lens"],
-      explode: [0.9, 3, 0.9],
+      text: "The sensor looks out through a lens in the lid. If it sees the ultraviolet and infrared light of a flame, the buzzer goes off.",
+      spot: ["SOLID", "Lens"],
+      explode: [0.9, 3.2, 0.9],
+      view: [0.5, -0.5, 0],
+    },
+    {
+      text: "Here it is on a windowsill, watching for fires. The light goes red if it sees one.",
       photo: {
         src: "/projects/blazeblock/on-the-windowsill.jpg",
         alt: "BlazeBlock on a windowsill with its green light on",
-        text: "83% faster than a smoke detector in side-by-side tests.",
-        position: "50% 66%",
+        focal: [0.5, 0.84],
+        left: 0.3,
       },
     },
   ],

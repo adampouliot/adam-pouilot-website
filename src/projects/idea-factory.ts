@@ -1,4 +1,4 @@
-import type { Model } from "@/components/model/types";
+import type { Model } from "@/print/types";
 
 /*
  * The E.A. Fernandez IDEA Factory, where the Startup Shell is. Built by
