@@ -304,6 +304,7 @@ function Model({
     dragging: false,
     resetting: true,
     roll: 0,
+    opening: 0,
     center: new THREE.Vector3(),
     dist: 4000,
     first: true,
@@ -466,7 +467,7 @@ function Model({
     // How far open the mechanism is (0 closed, 1 open): move out, hold, move back, hold.
     let opening = 0;
     const motion = project.motion;
-    if (motion && !reduceMotion) {
+    if (motion && !reduceMotion && (!motion.chapters || motion.chapters.includes(chapters[chapter].id))) {
       const t = (clock.elapsedTime / motion.period) % 1;
       const ease = (x: number) => x * x * (3 - 2 * x);
       const tr = motion.travel;
@@ -474,6 +475,8 @@ function Model({
       else if (t < 0.5) opening = 1;
       else if (t < 0.5 + tr) opening = 1 - ease((t - 0.5) / tr);
     }
+    // Ease into and out of chapters where the mechanism rests closed.
+    if (motion?.chapters) opening = s.opening += (opening - s.opening) * kFast;
 
     const item = hoverItem != null ? chapters[chapter].items[hoverItem] : undefined;
     for (const p of parts) {
