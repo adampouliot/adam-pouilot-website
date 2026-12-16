@@ -137,5 +137,5 @@ export const ALL_SCREWS = [
 ];
 export const ALL_SHAPES = [...PAYLOAD_SHAPES, SHOULDER];
 
-/** CAD frame to viewer frame (x along the rocket, y up, z toward the viewer). */
+/** CAD frame to viewer frame (x along the rocket, y up, z toward the viewer); matches l2Rocket.axes. */
 export const toView = (v: V): V => [v[2], -v[1], v[0]];

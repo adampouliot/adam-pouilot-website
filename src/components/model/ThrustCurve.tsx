@@ -1,4 +1,4 @@
-import { MOTOR } from "./rocket-data";
+import { MOTOR } from "@/projects/l2-rocket";
 
 /** Thrust over time for the J270W, traced from AeroTech's datasheet chart. */
 export function ThrustCurve() {

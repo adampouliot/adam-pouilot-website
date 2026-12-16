@@ -20,33 +20,8 @@ import {
   SLED_SCREWS,
   toView,
   type ScrewSpec,
-} from "./hardware";
-
-export type Vec3 = [number, number, number];
-
-export type ChapterItem = {
-  label: string;
-  spec: string;
-  parts: string[];
-};
-
-export type Chapter = {
-  id: string;
-  nav: string;
-  title: string;
-  body: string;
-  specs?: [string, string][];
-  items: ChapterItem[];
-  /** Parts drawn bright in this chapter; every other part is dimmed. "*" means all. */
-  focus: string[] | "*";
-  offsets: Record<string, Vec3>;
-  /** Show the motor's thrust curve under the text. */
-  curve?: boolean;
-  /** YouTube video id shown over the model. */
-  video?: string;
-};
-
-export const MODEL_URL = "/models/l2-rocket.glb";
+} from "./l2-rocket-hardware";
+import type { Chapter, Project, Vec3 } from "@/components/model/types";
 
 const names = (list: { name: string }[]) => list.map((x) => x.name);
 
@@ -239,7 +214,7 @@ const motorApart: Record<string, Vec3> = {
 const LIFT = 170;
 const AIRFRAME_SCREW_PARTS = [...names(SHOULDER_SCREWS), ...names(NOSE_SCREWS)];
 
-export const chapters: Chapter[] = [
+const chapters: Chapter[] = [
   {
     id: "rocket",
     nav: "Rocket",
@@ -410,7 +385,7 @@ export const chapters: Chapter[] = [
     items: [],
     focus: "*",
     offsets: {},
-    video: "yzU3Tz6TEq0",
+    video: { id: "yzU3Tz6TEq0", title: "Onyx II Level 2 certification flight", credit: "Maryland Delaware Rocketry" },
   },
 ];
 
@@ -425,7 +400,7 @@ const SCREW_LABELS: [ScrewSpec[], string][] = [
   [RETAINER_SCREWS, "tailcone retainer"],
 ];
 
-export const PART_LABELS: Record<string, string> = {
+const labels: Record<string, string> = {
   nosecone: "Nose cone",
   "payload section": "Payload section",
   "Upper Section": "Upper section",
@@ -469,4 +444,22 @@ export const PART_LABELS: Record<string, string> = {
   ...Object.fromEntries(SCREW_LABELS.flatMap(([list, where]) => list.map((sc) => [sc.name, `Machine screw · ${where}`]))),
 };
 
-export const partLabel = (name: string) => PART_LABELS[name] ?? name;
+export const l2Rocket: Project = {
+  slug: "l2-rocket",
+  name: "Onyx II",
+  title: "L2 Rocket — Adam Pouliot",
+  kicker: "Level 2 rocket · Fusion 360 · OpenRocket",
+  description:
+    "Take apart Adam Pouliot's Level 2 high-powered rocket in 3D: airframe, avionics, cameras, fin can and an AeroTech J270W motor.",
+  modelUrl: "/models/l2-rocket.glb",
+  // Fusion's z (the rocket's axis, nose up) becomes the viewer's x.
+  axes: [
+    [0, 0, 1],
+    [0, -1, 0],
+    [1, 0, 0],
+  ],
+  base: [-0.42, 0.42, 0.13],
+  idle: "roll",
+  chapters,
+  labels,
+};

@@ -24,17 +24,26 @@ Set these environment variables locally in `.env` and in the Vercel project sett
 | `RESEND_API_KEY` | Resend API key (required) |
 | `CONTACT_FROM_EMAIL` | From address on a Resend-verified domain (optional) |
 
-## 3D rocket
+## 3D models
 
-`/rocket` is a walkthrough of the L2 rocket built from its Fusion 360 CAD. To
-update the model, export the assembly from Fusion as a STEP file and run:
+Each hardware project has a walkthrough built from its Fusion 360 CAD:
+`/rocket` for the L2 rocket and `/projects/<slug>` for the rest (`tarc-2022`,
+`abs`, `turbofan`, `blazeblock`, `blazeblock-v2`, `blazeblock-site`). To update
+a model, export the assembly from Fusion as a STEP file and run:
 
 ```bash
-bun scripts/step-to-glb.ts "path/to/Rocket.step" public/models/l2-rocket.glb
+bun scripts/step-to-glb.ts "path/to/Model.step" public/models/<slug>.glb [scripts/models/<slug>.json]
 ```
 
-Each body keeps its Fusion name. Which parts each chapter pulls apart, and the
-text beside them, live in `src/components/rocket/rocket-data.ts`.
+Each body keeps its Fusion name. The optional JSON config cleans up exports
+full of imported hardware: `groups` merges bodies by name (an Arduino's
+hundreds of pins become one part), `absorbBelow` folds tiny bodies into the
+part around them, `keep` exempts names from that, `drop` leaves bodies out
+and `maxTriangles` simplifies heavy parts. See `scripts/models/` for examples.
+
+Each project's chapters, labels and camera angle live in `src/projects/`,
+listed in `src/projects/index.ts`. A project can also set `motion` to animate
+a mechanism, as the airbrake does with its flaps.
 
 ## Deploying
 
