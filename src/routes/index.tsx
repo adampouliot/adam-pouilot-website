@@ -424,8 +424,11 @@ function Index() {
                 <div className="mt-6">
                   <Tags items={["PropTech", "Marketplace", "College Park MD"]} />
                 </div>
+                <div className="mt-8">
+                  <ModelTile project={projects["college-park"]} label="College Park · Kato's 3D map" cta="Explore the map in 3D ↗" />
+                </div>
               </div>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:col-span-7 lg:grid-cols-2">
+              <div className="grid content-start grid-cols-2 gap-3 sm:grid-cols-4 lg:col-span-7 lg:grid-cols-2">
                 {katoPhotos.map((p) => (
                   <MediaTile key={p.src} item={p} className="aspect-[4/3]" />
                 ))}

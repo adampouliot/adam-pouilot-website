@@ -5,7 +5,7 @@ import type { Project } from "./types";
 const ModelScene = lazy(() => import("./ModelScene"));
 
 /** Slowly turning line drawing of a project's model that opens its 3D walkthrough. */
-export function ModelTile({ project, label, small = false }: { project: Project; label: string; small?: boolean }) {
+export function ModelTile({ project, label, small = false, cta = "Take it apart in 3D ↗" }: { project: Project; label: string; small?: boolean; cta?: string }) {
   const ref = useRef<HTMLAnchorElement>(null);
   const [visible, setVisible] = useState(false);
   const [onScreen, setOnScreen] = useState(false);
@@ -40,7 +40,7 @@ export function ModelTile({ project, label, small = false }: { project: Project;
           </div>
         </Suspense>
       )}
-      <span className="absolute left-3 top-3 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+      <span className="absolute left-2 top-2 rounded-sm bg-card/85 px-1.5 py-1 font-mono text-[10px] uppercase leading-none tracking-[0.14em] text-muted-foreground">
         {label}
       </span>
       {small ? (
@@ -49,7 +49,7 @@ export function ModelTile({ project, label, small = false }: { project: Project;
         </span>
       ) : (
         <span className="absolute bottom-3 right-3 rounded-sm bg-primary px-2 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-primary-foreground transition-transform group-hover:-translate-y-0.5">
-          Take it apart in 3D ↗
+          {cta}
         </span>
       )}
     </Link>

@@ -324,8 +324,9 @@ function Model({
   const frame = useMemo(() => {
     const box = new THREE.Box3();
     const sel = selected ? parts.find((p) => p.name === selected) : undefined;
+    const only = project.chapters[chapter].frame;
     for (const p of sel ? [sel] : parts) {
-      if (!sel && !isFocused(project, chapter, p.name)) continue;
+      if (!sel && !(only ? only.includes(p.name) : isFocused(project, chapter, p.name))) continue;
       const o = new THREE.Vector3(...offsetOf(project, chapter, p, middle));
       box.union(p.box.clone().translate(o));
     }
