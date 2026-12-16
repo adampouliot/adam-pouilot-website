@@ -126,7 +126,7 @@ function Index() {
                 />
               </div>
               <div className="absolute -bottom-4 left-1/2 flex -translate-x-1/2 gap-1.5 whitespace-nowrap">
-                {["GTM", "B2B SALES", "FULL-STACK"].map((tag) => (
+                {["GTM", "B2B SALES", "MARKETING"].map((tag) => (
                   <span
                     key={tag}
                     className="rounded-full border border-primary-foreground/60 bg-white px-3 py-1 text-[10px] font-semibold tracking-wide text-primary-foreground shadow-sm"
