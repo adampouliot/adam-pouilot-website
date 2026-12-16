@@ -29,14 +29,16 @@ export type Figure = { model: Model; at?: Vec3; turn?: Vec3; stand?: boolean }[]
 export type Pose = {
   /** How it is turned, in radians: tilted toward you, around the vertical, then on the paper. */
   view?: Vec3;
+  /** The same on a phone, if it has to be another way round there. */
+  tallView?: Vec3;
   /** Parts in the second colour: what the text is about. */
   spot?: string[];
   /** Parts drawn solid; the others are only faint outlines. All of them if left out. */
   focus?: string[];
   /** Parts that have to fit on the sheet, when that isn't every part in focus. */
   frame?: string[];
-  /** Fill the sheet with the frame, running off the edges, instead of fitting it in. */
-  fill?: boolean;
+  /** Use the whole width of the sheet, where the drawing leaves the sentence room by itself. */
+  whole?: boolean;
   /** Drawn larger (over 1) or smaller than what just fits. */
   size?: number;
   offsets?: Record<string, Vec3>;
@@ -48,12 +50,13 @@ export type Pose = {
   /** Move these parts by `liftBy`, to set a section apart from the rest. */
   lift?: string[];
   liftBy?: Vec3;
+  /** Draw these parts larger than they are, as on a tourist map, so that they can be seen. */
+  grow?: string[];
+  growBy?: number;
   /** Weight of the lines; 1 if left out. */
   pen?: number;
   /** How far the mechanism is open, 0 to 1. */
   open?: number;
-  /** Height of everything standing up, 0 (a flat map) to 1. */
-  height?: number;
 };
 
 export type Photo = {

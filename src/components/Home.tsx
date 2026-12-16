@@ -1,18 +1,19 @@
-import { createContext, useEffect, type ReactNode } from "react";
+import { createContext, useEffect, useMemo, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { ContactForm } from "@/components/ContactForm";
 import { ProjectLink } from "@/components/ProjectLink";
 import { airbrake } from "@/projects/abs";
 import { blazeblockV2 } from "@/projects/blazeblock-v2";
-import { APARTMENTS, collegePark } from "@/projects/college-park";
+import { APARTMENTS, CAMPUS, collegePark, ROADS } from "@/projects/college-park";
 import { ideaFactory } from "@/projects/idea-factory";
 import { l1Rocket, UPPER } from "@/projects/l1-rocket";
 import { l2Rocket } from "@/projects/l2-rocket";
 import { tarc2022 } from "@/projects/tarc-2022";
 import { tarc2023 } from "@/projects/tarc-2023";
 import { looks } from "@/print/looks";
-import { Sheet, type Pick } from "@/print/Sheet";
-import type { Beat, Figure, Vec3 } from "@/print/types";
+import type { Pick, SheetProps } from "@/print/Sheet";
+import { Sheets } from "@/print/Sheets";
+import type { Beat, Figure, Pose } from "@/print/types";
 
 /** Whether the home page is still there under a walkthrough. */
 export const HomeBelow = createContext(false);
@@ -34,10 +35,10 @@ const HELLO: Beat[] = [
   {
     text: (
       <p>
-        Hey, I&apos;m Adam. I co-founded <To id="kato">Kato</To>, which helps Maryland students find
-        apartments. I also help run <To id="startup-shell">Startup Shell</To>, build{" "}
-        <To id="rockets">rockets</To>, and made a <To id="blazeblock">fire detector</To> in high
-        school. <To id="contact">Say hi</To>.
+        I&apos;m co-founder and CEO of <To id="kato">Kato</To>, which helps Maryland students find
+        apartments. I&apos;m also Director of Partnerships at{" "}
+        <To id="startup-shell">Startup Shell</To>, and I build <To id="rockets">rockets</To>.{" "}
+        <To id="contact">Say hello</To>.
       </p>
     ),
     photo: {
@@ -49,28 +50,32 @@ const HELLO: Beat[] = [
 ];
 
 const TOWN: Figure = [{ model: collegePark }];
+/** Turned so that every building Kato lists is in view, and none of them behind the text. */
+const FROM_ABOVE = {
+  view: [0.8, 1.4, 0],
+  tallView: [0.85, 0, 0],
+  frame: APARTMENTS,
+  whole: true,
+  pen: 0.4,
+} satisfies Pose;
 const KATO: Beat[] = [
   {
+    ...FROM_ABOVE,
     text: <p>Finding an apartment in College Park was miserable.</p>,
-    view: [1.5, 0.35, 0],
-    height: 0,
-    frame: ["Terrapin Row", "University View", "Discovery House UMD", "SECU Stadium"],
-    fill: true,
-    pen: 0.6,
+    focus: [...CAMPUS, ...APARTMENTS, ...ROADS],
   },
   {
+    ...FROM_ABOVE,
     text: (
       <p>
-        So I went around asking students about it, built a first version of{" "}
-        <Out href="https://katohousing.org">Kato</Out>, and kept rebuilding it. Everything in yellow
-        is on there.
+        So I talked to students and built <Out href="https://katohousing.org">Kato</Out>. The yellow
+        buildings are all on it.
       </p>
     ),
-    view: [0.62, -0.5, 0],
+    focus: [...APARTMENTS, ...ROADS],
     spot: APARTMENTS,
-    frame: ["The Varsity", "University View", "The Hub"],
-    size: 1.25,
-    pen: 0.75,
+    grow: APARTMENTS,
+    growBy: 2.2,
   },
   {
     text: (
@@ -98,13 +103,16 @@ const SHELL: Beat[] = [
   {
     text: (
       <p>
-        Startup Shell is Maryland&apos;s student startup incubator. It began in a storage closet.
+        Startup Shell is Maryland&apos;s student-run startup incubator. Its alumni have built
+        companies worth more than $2 billion.
       </p>
     ),
-    view: [0.4, 2.2, 0],
+    view: [0.42, -0.6, 0],
   },
   {
-    text: <p>Now it has this whole end of the building.</p>,
+    text: (
+      <p>It started in a storage closet. Now it has its own end of the IDEA Factory, in red.</p>
+    ),
     view: [0.42, -0.8, 0],
     spot: ["Startup Shell"],
     frame: ["Startup Shell", "Precast box"],
@@ -114,7 +122,7 @@ const SHELL: Beat[] = [
     text: (
       <p>
         I&apos;m <Out href="https://startupshell.org">the Shell&apos;s</Out> Director of
-        Partnerships, which mostly means keeping up with our sponsors and donors.
+        Partnerships. I work with the alumni, donors and sponsors who fund it.
       </p>
     ),
     photo: {
@@ -171,6 +179,7 @@ const ROCKETS: Beat[] = [
     focus: ["l1-rocket"],
     lift: UPPER.map((name) => `l1-rocket/${name}`),
     liftBy: [150, 90, 0],
+    size: 0.9,
   },
   {
     text: (
@@ -204,7 +213,7 @@ const BLAZEBLOCK: Beat[] = [
         .
       </p>
     ),
-    view: [0.5, -0.55, 0],
+    view: [0.5, 0.6, 0],
     explode: [0.9, 3.4, 0.9],
     spot: ["SOLID", "Lens"],
   },
@@ -276,11 +285,41 @@ const BYE: Beat[] = [
 
 export function Home({ covered }: { covered: boolean }) {
   const navigate = useNavigate();
-  const open = ({ slug }: Pick) => {
-    const how = { resetScroll: false, viewTransition: { types: ["open"] } };
-    if (slug === "l2-rocket") navigate({ to: "/rocket", ...how });
-    else navigate({ to: "/projects/$slug", params: { slug }, ...how });
-  };
+  const sheets = useMemo<SheetProps[]>(() => {
+    const open = ({ slug }: Pick) => {
+      if (slug === "l2-rocket") navigate({ to: "/rocket", resetScroll: false });
+      else navigate({ to: "/projects/$slug", params: { slug }, resetScroll: false });
+    };
+    return [
+      { id: "top", look: looks.plain, word: "Adam Pouliot", beats: HELLO },
+      { id: "kato", look: looks.kato, word: "Kato", beats: KATO, figure: TOWN },
+      {
+        id: "startup-shell",
+        look: looks.shell,
+        word: "Startup Shell",
+        beats: SHELL,
+        figure: BUILDING,
+      },
+      {
+        id: "rockets",
+        look: looks.rockets,
+        word: "Rockets",
+        beats: ROCKETS,
+        figure: LINE_UP,
+        nameOf: rocketName,
+        onOpen: open,
+      },
+      {
+        id: "blazeblock",
+        look: looks.blazeblock,
+        word: "BlazeBlock",
+        beats: BLAZEBLOCK,
+        figure: DETECTOR,
+      },
+      { id: "airbrake", look: looks.airbrake, word: "Airbrake", beats: AIRBRAKE, figure: PUCK },
+      { id: "contact", look: looks.plain, word: "Say hello", beats: BYE },
+    ];
+  }, [navigate]);
 
   // A link to a place on the page goes there at once, before anything is drawn.
   useEffect(() => {
@@ -290,33 +329,7 @@ export function Home({ covered }: { covered: boolean }) {
 
   return (
     <main inert={covered}>
-      <Sheet first id="top" look={looks.plain} word="Adam Pouliot" beats={HELLO} />
-      <Sheet id="kato" look={looks.kato} word="Kato" beats={KATO} figure={TOWN} />
-      <Sheet
-        id="startup-shell"
-        look={looks.shell}
-        word="Startup Shell"
-        beats={SHELL}
-        figure={BUILDING}
-      />
-      <Sheet
-        id="rockets"
-        look={looks.rockets}
-        word="Rockets"
-        beats={ROCKETS}
-        figure={LINE_UP}
-        nameOf={rocketName}
-        onOpen={open}
-      />
-      <Sheet
-        id="blazeblock"
-        look={looks.blazeblock}
-        word="BlazeBlock"
-        beats={BLAZEBLOCK}
-        figure={DETECTOR}
-      />
-      <Sheet id="airbrake" look={looks.airbrake} word="Airbrake" beats={AIRBRAKE} figure={PUCK} />
-      <Sheet last id="contact" look={looks.plain} word="Say hello" beats={BYE} />
+      <Sheets sheets={sheets} covered={covered} />
     </main>
   );
 }

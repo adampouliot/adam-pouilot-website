@@ -134,11 +134,11 @@ export type Block = {
 
 type Laid = {
   shifts: THREE.Vector3[];
+  grown: number[];
   turn: THREE.Quaternion;
   center: THREE.Vector3;
   scale: number;
   open: number;
-  height: number;
 };
 
 /** Where on the sheet the drawing goes, in CSS pixels. */
@@ -163,6 +163,13 @@ export type Job = {
   type: [number, number, number, number];
   /** How much of the drawing has been printed. */
   printed?: number;
+  /** The pose that says what is in focus and what is in the second colour. */
+  now?: Pose;
+  /** How far the second colour still has to go to its place, 1 to 0. */
+  slip?: number;
+  /** How far up the picture has given with the scroll, and at most, in CSS pixels. */
+  shift?: number;
+  give?: number;
 };
 
 const LAYER = { color: 0, ink: 1 };
@@ -215,27 +222,33 @@ function setUp() {
   );
   const picture = overlay(
     {
+      paper: { value: new THREE.Color() },
       photo: { value: null },
       photoSize: { value: new THREE.Vector2(1, 1) },
       focal: { value: new THREE.Vector2(0.5, 0.5) },
       size: { value: new THREE.Vector2() },
       left: { value: 0 },
+      give: { value: 0 },
+      shift: { value: 0 },
       type: { value: new THREE.Vector4() },
       soft: { value: 1 },
       reveal: { value: 0 },
       dpr: { value: 1 },
     },
     /* glsl */ `
+      uniform vec3 paper;
       uniform sampler2D photo;
       uniform vec2 photoSize, focal, size;
-      uniform float left, reveal, dpr;
+      uniform float left, give, shift, reveal, dpr;
       ${DOTS}
       ${CLEAR}
       vec2 cover(vec2 at) {
         vec2 room = vec2(size.x - left, size.y);
-        float k = max(room.x / photoSize.x, room.y / photoSize.y);
+        // A little taller than the sheet, for what it gives with the scroll.
+        float k = max(room.x / photoSize.x, (room.y + 2.0 * give) / photoSize.y);
         vec2 spare = photoSize * k - room;
-        return (at - vec2(left, 0.0) + spare * vec2(focal.x, 1.0 - focal.y)) / (photoSize * k);
+        vec2 from = vec2(spare.x * focal.x, mix(give, spare.y - give, 1.0 - focal.y) - shift);
+        return (at - vec2(left, 0.0) + from) / (photoSize * k);
       }
       void main() {
         vec2 c;
@@ -243,14 +256,16 @@ function setUp() {
         dot_(gl_FragCoord.xy, cell, 1.0, c);
         vec3 flat_ = textureLod(photo, cover(c), 3.0).rgb;
         float dark = 1.0 - dot(flat_, vec3(0.3, 0.59, 0.11));
-        // Dark places print first, as in a real screen.
+        // Finished, it is a photo that runs out into the paper in dots.
+        float edge = edgeAt(c) * (left > 0.0 ? smoothstep(left, left + soft * 1.4, c.x) : 1.0);
+        float share = mix(dark * edge, 1.0, edge) * step(0.001, edge);
+        vec3 raw = texture2D(photo, cover(gl_FragCoord.xy)).rgb;
+        vec3 done = mix(flat_, raw, smoothstep(0.55, 0.95, share));
+        done = mix(paper, done, dot_(gl_FragCoord.xy, cell, share, c));
+        // All of that is printed over what was there, the dark places first.
         float amount = clamp(reveal * 2.0 - 1.0 + dark * min(1.0, reveal * 2.0), 0.0, 1.0);
         amount = mix(amount, 1.0, smoothstep(0.9, 1.0, reveal));
-        float edge = edgeAt(c) * (left > 0.0 ? smoothstep(left, left + soft * 1.4, c.x) : 1.0);
-        amount *= mix(dark * edge, 1.0, edge) * step(0.001, edge);
-        float on = dot_(gl_FragCoord.xy, cell, amount, c);
-        vec3 raw = texture2D(photo, cover(gl_FragCoord.xy)).rgb;
-        gl_FragColor = vec4(mix(flat_, raw, smoothstep(0.55, 0.95, amount)), on);
+        gl_FragColor = vec4(done, dot_(gl_FragCoord.xy, cell, amount, c));
       }`,
   );
   screen.add(paper, picture);
@@ -328,7 +343,7 @@ function setUp() {
   }
 
   /** Where everything goes in a pose, fitted to the frame. */
-  function layOut(block: Block, pose: Pose, frame: Frame): Laid {
+  function layOut(block: Block, pose: Pose, frame: Frame, tall: boolean): Laid {
     const inFocus = (p: Part) => !pose.focus || has(pose.focus, p);
     const middle = new THREE.Box3();
     for (const p of block.parts) if (inFocus(p)) middle.union(p.box);
@@ -343,10 +358,10 @@ function setUp() {
       if (has(pose.lift, p)) shift.add(vec(pose.liftBy ?? [0, 0, 0]));
       return shift;
     });
+    const view = (tall && pose.tallView) || pose.view;
     const turn = new THREE.Quaternion().setFromEuler(
-      new THREE.Euler(...(pose.view ?? [0.4, 0.5, 0]), "ZXY"),
+      new THREE.Euler(...(view ?? [0.4, 0.5, 0]), "ZXY"),
     );
-    const height = pose.height ?? 1;
     const flat = new THREE.Box3();
     const v = new THREE.Vector3();
     block.parts.forEach((p, i) => {
@@ -355,18 +370,17 @@ function setUp() {
       for (let c = 0; c < 8; c++) {
         v.set(c & 1 ? max.x : min.x, c & 2 ? max.y : min.y, c & 4 ? max.z : min.z);
         v.add(shifts[i]).applyEuler(p.item.rotation).add(p.item.position);
-        v.y *= height;
         flat.expandByPoint(v.applyQuaternion(turn));
       }
     });
     const size = flat.getSize(new THREE.Vector3());
     return {
       shifts,
+      grown: block.parts.map((p) => (has(pose.grow, p) ? (pose.growBy ?? 2) : 1)),
       turn,
       center: flat.getCenter(new THREE.Vector3()).applyQuaternion(turn.clone().invert()),
-      scale: Math[pose.fill ? "max" : "min"](frame.w / size.x, frame.h / size.y) * (pose.size ?? 1),
+      scale: Math.min(frame.w / size.x, frame.h / size.y) * (pose.size ?? 1),
       open: pose.open ?? 0,
-      height,
     };
   }
 
@@ -379,6 +393,7 @@ function setUp() {
   };
   const q = new THREE.Quaternion();
   const center = new THREE.Vector3();
+  const foot = new THREE.Vector3();
 
   /** Put a block in place for a job. */
   function pose(job: Job, block: Block) {
@@ -390,13 +405,17 @@ function setUp() {
     }
     const laid = (p: Pose) => {
       let l = block.laid.get(p);
-      if (!l) block.laid.set(p, (l = layOut(block, p, frame)));
+      if (!l) block.laid.set(p, (l = layOut(block, p, frame, width < 900)));
       return l;
     };
     const [a, b] = [laid(from!), laid(to!)];
     const scale = Math.exp(Math.log(a.scale) * (1 - t) + Math.log(b.scale) * t);
     q.copy(a.turn).slerp(b.turn, t);
-    center.copy(a.center).lerp(b.center, t);
+    // Zooming toward a point keeps it on a straight line across the sheet.
+    const near = Math.abs(b.scale / a.scale - 1) < 0.01;
+    center
+      .copy(a.center)
+      .lerp(b.center, near ? t : (1 / a.scale - 1 / scale) / (1 / a.scale - 1 / b.scale));
     const { root } = block;
     root.quaternion.copy(q);
     root.scale.set(scale, scale, scale);
@@ -404,12 +423,14 @@ function setUp() {
       .copy(center)
       .multiplyScalar(-scale)
       .applyQuaternion(q)
-      .add(new THREE.Vector3(frame.x - width / 2, height / 2 - frame.y, 0));
-    const up = a.height + (b.height - a.height) * t;
+      .add(new THREE.Vector3(frame.x - width / 2, height / 2 - frame.y + (job.shift ?? 0), 0));
     const open = a.open + (b.open - a.open) * t;
     block.parts.forEach((p, i) => {
-      p.item.scale.y = 1;
       p.group.position.copy(a.shifts[i]).lerp(b.shifts[i], t);
+      // Out of the ground it stands on.
+      const grown = a.grown[i] + (b.grown[i] - a.grown[i]) * t;
+      p.group.scale.setScalar(grown);
+      p.group.position.addScaledVector(foot.copy(p.center).setY(p.box.min.y), 1 - grown);
       if (p.turn) {
         p.group.quaternion.setFromAxisAngle(p.turn.axis, p.turn.angle * open);
         p.group.position.add(
@@ -417,13 +438,11 @@ function setUp() {
         );
       }
     });
-    // Flattening happens before anything is turned.
-    root.scale.y = scale * Math.max(up, 0.001);
     root.updateMatrixWorld(true);
   }
 
   function print(sheet: HTMLCanvasElement, job: Job) {
-    const { width, height, look, block, t = 0, picked } = job;
+    const { width, height, look, block, picked } = job;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const old = renderer.getSize(new THREE.Vector2());
     if (renderer.getPixelRatio() !== dpr) renderer.setPixelRatio(dpr);
@@ -446,7 +465,8 @@ function setUp() {
     if (block && job.from && reveal < 1 && (job.printed ?? 1) > 0) {
       pose(job, block);
       // What is picked out changes with the text, all at once.
-      const now = t < 0.5 ? job.from : (job.to ?? job.from);
+      const now = job.now ?? job.from;
+      const slip = 1 + (job.slip ?? 0) * 4;
       const pen = (now.pen ?? 1) * (width < 900 ? 0.8 : 1);
       for (const p of block.parts) {
         const focus = !now.focus || has(now.focus, p);
@@ -456,7 +476,7 @@ function setUp() {
         s.ink.value.copy(colour.ink);
         s.shade.value = focus ? 1 : 0;
         s.dpr.value = dpr;
-        s.slip.value.set((SLIP[0] * 2) / width, (SLIP[1] * 2) / height);
+        s.slip.value.set((SLIP[0] * slip * 2) / width, (SLIP[1] * slip * 2) / height);
         p.outline.material.uniforms.color.value.copy(focus ? colour.ink : colour.faint);
         p.outline.material.uniforms.width.value = (focus ? 2.4 : 1.2) * pen;
         const line = p.lines.material as LineMaterial;
@@ -482,7 +502,10 @@ function setUp() {
     if (job.photo && reveal > 0) {
       const u = (picture.material as THREE.ShaderMaterial).uniforms;
       const image = job.photo.texture.image as { width: number; height: number };
+      u.paper.value.copy(colour.paper);
       u.photo.value = job.photo.texture;
+      u.give.value = (job.give ?? 0) * dpr;
+      u.shift.value = (job.shift ?? 0) * dpr;
       u.photoSize.value.set(image.width, image.height);
       u.focal.value.set(...(job.photo.focal ?? [0.5, 0.5]));
       u.size.value.set(width * dpr, height * dpr);
@@ -533,7 +556,7 @@ function setUp() {
     ray.ray.origin.set(x - width / 2, height / 2 - y, 20000);
     ray.ray.direction.set(0, 0, -1);
     ray.far = 40000;
-    const now = (job.t ?? 0) < 0.5 ? job.from : (job.to ?? job.from);
+    const now = job.now ?? job.from;
     const solid = block.parts.filter((p) => !now.focus || has(now.focus, p)).map((p) => p.solid);
     const hit = ray.intersectObjects(solid, false)[0];
     return block.parts.find((p) => p.solid === hit?.object) ?? null;

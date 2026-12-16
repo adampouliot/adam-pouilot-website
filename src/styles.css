@@ -137,6 +137,14 @@
   background: var(--paper);
   color: var(--ink);
 }
+/* One sheet is up at a time. The others are still there to be read or tabbed to. */
+.sheet:not([data-on]) {
+  z-index: -1;
+  opacity: 0;
+}
+.sheet:not([data-on]) * {
+  pointer-events: none !important;
+}
 .sheet ::selection {
   background: var(--spot);
 }
@@ -204,29 +212,4 @@
 
 .plain-photo {
   mask-image: linear-gradient(to top, transparent 16rem, black 24rem);
-}
-
-/* A walkthrough is another sheet: it slides up over the page, and back down */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-html:active-view-transition-type(open)::view-transition-new(root) {
-  animation: sheet-in 0.5s cubic-bezier(0.3, 0.9, 0.25, 1);
-}
-html:active-view-transition-type(close)::view-transition-old(root) {
-  z-index: 1;
-  animation: sheet-in 0.38s cubic-bezier(0.6, 0, 0.8, 0.4) reverse both;
-}
-@keyframes sheet-in {
-  from {
-    transform: translateY(100%);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation: none !important;
-  }
 }

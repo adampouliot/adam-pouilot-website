@@ -6,10 +6,10 @@ type Props = { slug: string } & Pick<
   "className" | "style" | "children" | "onPointerEnter" | "onPointerLeave"
 >;
 
-/** Link to a project's walkthrough, which slides up over this page.
+/** Link to a project's walkthrough, which opens on top of this page.
     The L2 rocket keeps its original, shorter address. */
 export function ProjectLink({ slug, ...rest }: Props) {
-  const shared = { resetScroll: false, viewTransition: { types: ["open"] }, ...rest };
+  const shared = { resetScroll: false, ...rest };
   return slug === "l2-rocket" ? (
     <Link to="/rocket" {...shared} />
   ) : (

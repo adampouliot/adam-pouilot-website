@@ -33,6 +33,23 @@ export const APARTMENTS = [
   "Terra Student Housing",
 ];
 
+/** The roads people find their way by. */
+export const ROADS = ["Main roads", "University Boulevard", "Campus Drive", "Route 1"];
+
+/** What everyone knows on campus. */
+export const CAMPUS = [
+  "UMD campus",
+  "SECU Stadium",
+  "McKeldin Library",
+  "Memorial Chapel",
+  "XFINITY Center",
+  "Jones-Hill House",
+  "E.A. Fernandez IDEA Factory",
+  "Brendan Iribe Center",
+  "Stanley R. Zupnik Hall",
+  "The Hotel at the University of Maryland",
+];
+
 export const collegePark: Model = {
   slug: "college-park",
   modelUrl: "/models/college-park.glb",

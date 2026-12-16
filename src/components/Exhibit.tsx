@@ -1,13 +1,14 @@
-import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { HomeBelow } from "@/components/Home";
 import { ProjectLink } from "@/components/ProjectLink";
 import { looks, sheetOf } from "@/print/looks";
-import { Sheet, type Pick } from "@/print/Sheet";
+import type { SheetProps } from "@/print/Sheet";
+import { Sheets } from "@/print/Sheets";
 import type { Project } from "@/print/types";
 import { projectAfter } from "@/projects";
 
-/** One project's walkthrough: a sheet of its own, laid over the home page. */
+/** One project's walkthrough: a sheet of its own, on top of the home page. */
 export function Exhibit({ project }: { project: Project }) {
   const scroller = useRef<HTMLDivElement>(null);
   const close = useRef<HTMLAnchorElement>(null);
@@ -26,7 +27,6 @@ export function Exhibit({ project }: { project: Project }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [film]);
 
-  const figure = useMemo(() => [{ model: project }], [project]);
   const beats = useMemo(() => {
     const next = projectAfter(project.slug);
     return project.beats.map((b, i) => ({
@@ -58,7 +58,18 @@ export function Exhibit({ project }: { project: Project }) {
       ),
     }));
   }, [project]);
-  const nameOf = useCallback((part: Pick) => project.labels[part.name] ?? part.name, [project]);
+  const sheets = useMemo<SheetProps[]>(
+    () => [
+      {
+        look: looks[sheetOf(project.slug)],
+        word: project.name,
+        beats,
+        figure: [{ model: project }],
+        nameOf: (part) => project.labels[part.name] ?? part.name,
+      },
+    ],
+    [project, beats],
+  );
 
   return (
     <div
@@ -67,16 +78,7 @@ export function Exhibit({ project }: { project: Project }) {
       className="fixed inset-0 z-40 overflow-y-auto overscroll-contain outline-none"
     >
       <main>
-        <Sheet
-          first
-          last
-          look={looks[sheetOf(project.slug)]}
-          word={project.name}
-          beats={beats}
-          figure={figure}
-          scroller={scroller}
-          nameOf={nameOf}
-        />
+        <Sheets sheets={sheets} scroller={scroller} />
       </main>
 
       {film && (
@@ -106,7 +108,6 @@ export function Exhibit({ project }: { project: Project }) {
             to="/"
             hash={homeBelow ? undefined : sheetOf(project.slug)}
             resetScroll={!homeBelow}
-            viewTransition={{ types: ["close"] }}
             className="tag"
           >
             Close

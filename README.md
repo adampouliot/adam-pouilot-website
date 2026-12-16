@@ -27,16 +27,21 @@ Set these environment variables locally in `.env` and in the Vercel project sett
 ## How the pages work
 
 Drawn, then built. Each subject is a sheet of coloured paper with its drawing printed on
-it in ink. Scrolling moves through a few beats, then grows the dots of the print until
-they are a photo of the real thing. The next subject is a new sheet sliding over the last.
+it in ink, and then a photo of the real thing printed over the drawing in dots.
+
+Scrolling clicks from beat to beat like a dial. The picture gives a little with the scroll,
+and past halfway the next beat is simply there: text at once, picture in about a sixth of a
+second. Beats are evenly spaced, so where the page is says which one is up, and it can't
+stop between two (`src/print/deck.ts`). Arrow keys and Space go one beat at a time.
 
 - **Home** (`src/components/Home.tsx`): the sheets in order, each with one word and a list
   of beats. A beat is a sentence, how the drawing is posed for it and maybe a photo.
-- **Walkthroughs** (`src/components/Exhibit.tsx`): one more sheet, laid over the home page,
+- **Walkthroughs** (`src/components/Exhibit.tsx`): one more sheet, on top of the home page,
   which stays as it was underneath (`src/routes/_home.tsx`). Pointing at a part, or tapping
   it, names it.
 - **Printing** (`src/print/`): `looks.ts` has the papers and inks, `types.ts` describes
-  beats and poses, `Sheet.tsx` is the layout and the scrolling, and `press.ts` draws the
+  beats and poses, `deck.ts` and `Sheets.tsx` do the scrolling, `Sheet.tsx` is one sheet
+  with its type and its moves, and `press.ts` draws the
   models with one WebGL renderer shared by every sheet. It prints only when something has
   changed.
 
