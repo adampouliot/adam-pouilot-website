@@ -35,10 +35,9 @@ const HELLO: Beat[] = [
   {
     text: (
       <p>
-        I&apos;m co-founder and CEO of <To id="kato">Kato</To>, which helps Maryland students find
-        apartments. I&apos;m also Director of Partnerships at{" "}
-        <To id="startup-shell">Startup Shell</To>, and I build <To id="rockets">rockets</To>.{" "}
-        <To id="contact">Say hello</To>.
+        I co-founded <To id="kato">KATO</To> to help college students find housing. I direct
+        partnerships at <To id="startup-shell">Startup Shell</To>. I also build{" "}
+        <To id="rockets">rockets</To>. <To id="contact">Say hi</To>!
       </p>
     ),
     photo: {
@@ -69,7 +68,7 @@ const KATO: Beat[] = [
     text: (
       <p>
         So I talked to students and built <Out href="https://katohousing.org">Kato</Out>. The yellow
-        buildings are all on it.
+        buildings source tenants through us.
       </p>
     ),
     focus: [...APARTMENTS, ...ROADS],
@@ -121,8 +120,8 @@ const SHELL: Beat[] = [
   {
     text: (
       <p>
-        I&apos;m <Out href="https://startupshell.org">the Shell&apos;s</Out> Director of
-        Partnerships. I work with the alumni, donors and sponsors who fund it.
+        I&apos;m <Out href="https://startupshell.org">Shell&apos;s</Out> Director of Partnerships. I
+        work with the alumni, donors and sponsors who fund it.
       </p>
     ),
     photo: {
