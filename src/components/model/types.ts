@@ -40,27 +40,31 @@ export type Photo = {
   video?: string;
 };
 
-export type Project = {
+/** A CAD model and which way up it goes. */
+export type Model = {
   slug: string;
-  /** Short name, set very large, e.g. "Onyx II". */
-  name: string;
-  /** Browser tab title. */
-  title: string;
-  description: string;
   modelUrl: string;
   /**
    * CAD frame to viewer frame, as the three rows of a rotation matrix:
    * viewer x = axes[0] · cad, viewer y = axes[1] · cad, viewer z = axes[2] · cad.
    */
   axes: [Vec3, Vec3, Vec3];
+  /** A mechanism that runs on its own, opening and closing like the real thing. */
+  motion?: Motion;
+};
+
+export type Project = Model & {
+  /** Short name, set very large, e.g. "Onyx II". */
+  name: string;
+  /** Browser tab title. */
+  title: string;
+  description: string;
   /** Resting orientation, Euler angles (x, y, z) applied in ZYX order. */
   base: Vec3;
   /** Idle motion: roll about the long axis (rockets) or turn like a turntable. */
   idle: "roll" | "turn";
   scenes: Scene[];
   labels: Record<string, string>;
-  /** A mechanism that runs on its own, opening and closing like the real thing. */
-  motion?: Motion;
 };
 
 export type Motion = {

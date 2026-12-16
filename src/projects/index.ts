@@ -1,4 +1,4 @@
-import type { Project } from "@/components/model/types";
+import type { Model, Project } from "@/components/model/types";
 import { l2Rocket } from "./l2-rocket";
 import { l1Rocket } from "./l1-rocket";
 import { tarc2022 } from "./tarc-2022";
@@ -11,10 +11,8 @@ import { blazeblockSite } from "./blazeblock-site";
 import { collegePark } from "./college-park";
 import { ideaFactory } from "./idea-factory";
 
-/** Every project with a 3D walkthrough, in the order "next" goes through them. */
+/** Every project with a walkthrough, in the order "next" goes through them. */
 const order = [
-  collegePark,
-  ideaFactory,
   l1Rocket,
   l2Rocket,
   tarc2022,
@@ -26,7 +24,13 @@ const order = [
   turbofan,
 ];
 
-export const projects: Record<string, Project> = Object.fromEntries(order.map((p) => [p.slug, p]));
+const bySlug = <T extends Model>(list: T[]): Record<string, T> =>
+  Object.fromEntries(list.map((p) => [p.slug, p]));
+
+export const projects: Record<string, Project> = bySlug(order);
+
+/** Everything the home page's drawing is made of. The town and the building are only there. */
+export const models: Record<string, Model> = bySlug<Model>([...order, collegePark, ideaFactory]);
 
 export const projectAfter = (slug: string) =>
   order[(order.findIndex((p) => p.slug === slug) + 1) % order.length];

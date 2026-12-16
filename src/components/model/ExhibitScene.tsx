@@ -1,21 +1,22 @@
 import { Suspense, useEffect, useMemo, useRef, type RefObject } from "react";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
-import { prefersStill, type Story } from "@/components/Story";
+import { prefersStill, type Progress } from "@/components/Stage";
 import { openingAt, paintPart, readInk, turnPart, useParts } from "./parts";
 import { partLabel, type Project, type Scene } from "./types";
 
-/* One project's model, taken apart by the page's scroll. Between two scenes
-   every part is part of the way from its place in one to its place in the next. */
+/* One project's model. Each scene has a place for every part; a new scene moves
+   them there from wherever they are. Pointing at a part names it. */
 
 type Props = {
   project: Project;
-  story: RefObject<Story>;
+  /** The scene to show. */
+  goal: number;
+  progress: Progress;
+  /** Nothing to see: a photo covers it. */
+  asleep: boolean;
   /** Name tag that follows the pointer. */
   tag: RefObject<HTMLElement | null>;
-  /** Part the camera has gone to. */
-  selected: string | null;
-  onSelect: (name: string | null) => void;
   onReady: () => void;
 };
 
@@ -24,7 +25,7 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** The part of the screen the model is fitted to, clear of the text and the word. */
 const windowOf = (width: number) =>
-  width >= 1024 ? { y: 0.52, w: 0.9, h: 0.6 } : { y: 0.44, w: 0.92, h: 0.34 };
+  width >= 1024 ? { x: 0.55, y: 0.39, w: 0.8, h: 0.54 } : { x: 0.5, y: 0.4, w: 0.92, h: 0.5 };
 
 type Placed = {
   name: string;
@@ -52,7 +53,7 @@ function layOut(scene: Scene, parts: Placed[]) {
   });
 }
 
-function Model({ project, story, tag, selected, onSelect, onReady }: Props) {
+function Model({ project, goal, progress, tag, onReady }: Props) {
   const { camera, size, gl } = useThree();
   const ink = useMemo(readInk, []);
   const parts = useParts(project, ink.fill);
@@ -73,7 +74,11 @@ function Model({ project, story, tag, selected, onSelect, onReady }: Props) {
     idle: 0,
     center: new THREE.Vector3(),
     distance: 0,
-    selectedAt: 0,
+    /** The scene it is in or moving to, how far along, and where it left from. */
+    goal: -1,
+    done: 1,
+    from: { places: [] as THREE.Vector3[], center: new THREE.Vector3(), distance: 0 },
+    drift: 0.5,
     hovered: null as string | null,
   });
 
@@ -125,10 +130,6 @@ function Model({ project, story, tag, selected, onSelect, onReady }: Props) {
     [project, parts, fit],
   );
 
-  useEffect(() => {
-    state.current.selectedAt = story.current.at;
-  }, [selected, story]);
-
   // Drag to spin. Up and down only with a mouse: on touch that is scrolling.
   useEffect(() => {
     const el = gl.domElement;
@@ -171,25 +172,48 @@ function Model({ project, story, tag, selected, onSelect, onReady }: Props) {
     };
   }, [gl]);
 
+  /** Name a part beside the pointer, or nothing. */
+  const name = (part: string | null, e?: ThreeEvent<MouseEvent>) => {
+    state.current.hovered = part;
+    const el = tag.current;
+    if (!el) return;
+    el.style.opacity = part ? "1" : "0";
+    if (part && e) {
+      el.textContent = partLabel(project, part);
+      const x = Math.min(e.nativeEvent.clientX + 14, window.innerWidth - el.offsetWidth - 12);
+      el.style.transform = `translate(${x}px, ${e.nativeEvent.clientY + 16}px)`;
+    }
+  };
+  /** The part under the pointer, unless it is one of the faint ones. */
+  const partAt = (e: ThreeEvent<MouseEvent>) => {
+    const part = e.object.userData.part as string | undefined;
+    return part && inFocus(scenes[goal].scene, part) ? part : undefined;
+  };
+
   const rest = useMemo(() => new THREE.Quaternion(), []);
   const want = useMemo(() => new THREE.Vector3(), []);
 
   useFrame(({ clock }, rawDt) => {
     const dt = Math.min(rawDt, 0.05);
     const s = state.current;
-    const at = Math.min(story.current.at, scenes.length - 1);
-    const first = s.distance === 0;
-    const k = first || still ? 1 : 1 - Math.exp(-dt * 6);
+    const first = s.goal < 0;
+    const k = first || still ? 1 : 1 - Math.exp(-dt * 8);
+    const { scene, places, center, distance } = scenes[goal];
 
-    const i = Math.min(Math.floor(at), Math.max(0, scenes.length - 2));
-    const a = scenes[i];
-    const b = scenes[Math.min(i + 1, scenes.length - 1)];
-    const t = at - i;
+    if (s.goal !== goal) {
+      s.from = {
+        places: parts.map((p) => p.shift.clone()),
+        center: s.center.clone(),
+        distance: s.distance,
+      };
+      s.goal = goal;
+      s.done = first || still ? 1 : 0;
+      name(null);
+    }
+    s.done = Math.min(1, s.done + dt / 0.9);
+    const t = s.done < 0.5 ? 4 * s.done ** 3 : 1 - (2 - 2 * s.done) ** 3 / 2;
 
-    // Scrolling on lets go of a part.
-    if (selected && Math.abs(at - s.selectedAt) > 0.08) onSelect(null);
-
-    // A spin coasts, then eases out on the way to the next scene.
+    // A spin coasts, then is undone on the way to the next scene.
     if (!s.dragging && s.speed.lengthSq() > 0.01) {
       rest.setFromAxisAngle(want.set(0, 1, 0), s.speed.x * 0.008);
       s.turned.premultiply(rest);
@@ -197,31 +221,19 @@ function Model({ project, story, tag, selected, onSelect, onReady }: Props) {
       s.turned.premultiply(rest).normalize();
       s.speed.multiplyScalar(Math.exp(-dt * 4));
     }
-    const between = Math.min(t, 1 - t) * 2;
-    if (!s.dragging && between > 0)
-      s.turned.slerp(rest.identity(), 1 - Math.exp(-dt * 10 * between));
-    spin.current?.quaternion.copy(s.turned);
+    if (!s.dragging && s.done < 1) s.turned.slerp(rest.identity(), k);
+    s.drift += (progress.current - s.drift) * k;
+    rest.setFromAxisAngle(want.set(0, 1, 0), still ? 0 : (s.drift - 0.5) * 0.35);
+    spin.current?.quaternion.copy(s.turned).multiply(rest);
 
     // At rest in the first scene it turns; after that it settles to the nearest whole turn.
-    if (!still && !selected && at < 0.05) s.idle += dt * 0.25;
+    if (!still && goal === 0) s.idle += dt * 0.25;
     else s.idle += (Math.round(s.idle / (Math.PI * 2)) * Math.PI * 2 - s.idle) * k;
     if (project.idle === "roll") idle.current?.rotation.set(s.idle, 0, 0);
     else idle.current?.rotation.set(0, s.idle, 0);
 
-    const part = selected ? parts.find((p) => p.name === selected) : undefined;
-    let distance = Math.exp(mix(Math.log(a.distance), Math.log(b.distance), t));
-    want.copy(a.center).lerp(b.center, t);
-    if (part) {
-      const box = part.box.clone().translate(part.shift);
-      // Don't fly so close to a tiny screw that it fills the screen.
-      const reach = box.getSize(new THREE.Vector3()).length() / 2;
-      box.expandByScalar(Math.max(reach * 0.25, 18 - reach));
-      const f = fit(box);
-      want.copy(f.center);
-      distance = f.distance;
-    }
-    s.center.lerp(want, k);
-    s.distance = first ? distance : s.distance + (distance - s.distance) * k;
+    s.center.copy(s.from.center).lerp(center, t);
+    s.distance = s.done < 1 ? s.from.distance * (distance / s.from.distance) ** t : distance;
     shift.current?.position.copy(s.center).negate();
 
     const win = windowOf(size.width);
@@ -233,43 +245,28 @@ function Model({ project, story, tag, selected, onSelect, onReady }: Props) {
     cam.setViewOffset(
       size.width,
       size.height,
-      0,
+      (0.5 - win.x) * size.width,
       (0.5 - win.y) * size.height,
       size.width,
       size.height,
     );
 
     const motion = project.motion;
-    const runs = motion && !still && (!motion.scenes || motion.scenes.includes(Math.round(at)));
+    const runs = motion && !still && (!motion.scenes || motion.scenes.includes(goal));
     const opening = runs ? openingAt(motion, clock.elapsedTime) : 0;
 
     parts.forEach((p, n) => {
-      const green = (x: Scene) => (x.green?.includes(p.name) ? 1 : 0);
-      const bright = (x: Scene) => (inFocus(x, p.name) ? 1 : 0);
-      let accent = mix(green(a.scene), green(b.scene), t);
-      let focus = mix(bright(a.scene), bright(b.scene), t);
-      if (selected) accent = focus = selected === p.name ? 1 : 0;
-      else if (s.hovered) accent = s.hovered === p.name ? 1 : 0;
-      p.accent += (accent - p.accent) * k;
-      p.focus += (focus - p.focus) * k;
-      p.shift.copy(a.places[n]).lerp(b.places[n], t);
+      // While a part is pointed at, it is the green one.
+      const accent = s.hovered ? s.hovered === p.name : scene.green?.includes(p.name);
+      p.accent += ((accent ? 1 : 0) - p.accent) * k;
+      p.focus += ((inFocus(scene, p.name) ? 1 : 0) - p.focus) * k;
+      if (s.done < 1) p.shift.copy(s.from.places[n]).lerp(places[n], t);
+      else p.shift.copy(places[n]);
       p.group.position.copy(p.shift);
       turnPart(p, opening);
       paintPart(p, ink, 1, size.width, size.height);
     });
   });
-
-  const showTag = (name: string | null, e?: ThreeEvent<PointerEvent>) => {
-    state.current.hovered = name;
-    gl.domElement.style.cursor = name ? "pointer" : "grab";
-    const el = tag.current;
-    if (!el) return;
-    el.style.opacity = name && !selected ? "1" : "0";
-    if (name && e) {
-      el.textContent = partLabel(project, name);
-      el.style.transform = `translate(${e.nativeEvent.clientX + 14}px, ${e.nativeEvent.clientY + 16}px)`;
-    }
-  };
 
   return (
     <group ref={spin}>
@@ -279,18 +276,18 @@ function Model({ project, story, tag, selected, onSelect, onReady }: Props) {
             ref={idle}
             position={pivot}
             onPointerMove={(e) => {
-              const name = e.object.userData.part as string | undefined;
-              if (!name || e.nativeEvent.pointerType === "touch" || state.current.dragging) return;
+              const part = partAt(e);
+              if (!part || e.nativeEvent.pointerType === "touch" || state.current.dragging) return;
               e.stopPropagation();
-              showTag(name, e);
+              name(part, e);
             }}
-            onPointerOut={() => showTag(null)}
+            onPointerOut={() => name(null)}
             onClick={(e) => {
-              const name = e.object.userData.part as string | undefined;
-              if (!name || state.current.moved > 6) return;
+              // There is no pointing on a touch screen, so a tap names the part.
+              const part = partAt(e);
+              if (!part || state.current.moved > 6) return;
               e.stopPropagation();
-              showTag(null);
-              onSelect(name === selected ? null : name);
+              name(part, e);
             }}
           >
             <group position={pivot.clone().negate()}>
@@ -308,7 +305,7 @@ function Model({ project, story, tag, selected, onSelect, onReady }: Props) {
 export default function ExhibitScene(props: Props) {
   return (
     <Canvas
-      onPointerMissed={() => props.onSelect(null)}
+      frameloop={props.asleep ? "never" : "always"}
       flat
       dpr={[1, 2]}
       camera={{ fov: FOV, near: 10, far: 60000, position: [0, 0, 4000] }}

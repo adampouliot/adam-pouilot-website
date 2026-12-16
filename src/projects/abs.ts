@@ -35,7 +35,7 @@ export const airbrake: Project = {
       explode: [0.9, 0, 0.9],
     },
     {
-      text: "Every part. Pick one to look closer.",
+      text: "Every part.",
       explode: [1.1, 1.6, 1.1],
       photo: {
         src: "/projects/abs/designing-on-the-train.jpg",

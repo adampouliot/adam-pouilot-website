@@ -9,86 +9,114 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as RocketRouteImport } from './routes/rocket'
-import { Route as ProjectsSlugRouteImport } from './routes/projects.$slug'
+import { Route as HomeRouteImport } from './routes/_home'
+import { Route as HomeIndexRouteImport } from './routes/_home/index'
+import { Route as HomeRocketRouteImport } from './routes/_home/rocket'
+import { Route as HomeProjectsSlugRouteImport } from './routes/_home/projects.$slug'
 
-const IndexRoute = IndexRouteImport.update({
+const HomeRoute = HomeRouteImport.update({
+  id: '/_home',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HomeIndexRoute = HomeIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => HomeRoute,
 } as any)
-const RocketRoute = RocketRouteImport.update({
+const HomeRocketRoute = HomeRocketRouteImport.update({
   id: '/rocket',
   path: '/rocket',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => HomeRoute,
 } as any)
-const ProjectsSlugRoute = ProjectsSlugRouteImport.update({
+const HomeProjectsSlugRoute = HomeProjectsSlugRouteImport.update({
   id: '/projects/$slug',
   path: '/projects/$slug',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => HomeRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/rocket': typeof RocketRoute
-  '/projects/$slug': typeof ProjectsSlugRoute
+  '/': typeof HomeIndexRoute
+  '/rocket': typeof HomeRocketRoute
+  '/projects/$slug': typeof HomeProjectsSlugRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/rocket': typeof RocketRoute
-  '/projects/$slug': typeof ProjectsSlugRoute
+  '/rocket': typeof HomeRocketRoute
+  '/': typeof HomeIndexRoute
+  '/projects/$slug': typeof HomeProjectsSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/rocket': typeof RocketRoute
-  '/projects/$slug': typeof ProjectsSlugRoute
+  '/_home': typeof HomeRouteWithChildren
+  '/_home/rocket': typeof HomeRocketRoute
+  '/_home/': typeof HomeIndexRoute
+  '/_home/projects/$slug': typeof HomeProjectsSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths: '/' | '/rocket' | '/projects/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/rocket' | '/projects/$slug'
-  id: '__root__' | '/' | '/rocket' | '/projects/$slug'
+  to: '/rocket' | '/' | '/projects/$slug'
+  id:
+    | '__root__'
+    | '/_home'
+    | '/_home/rocket'
+    | '/_home/'
+    | '/_home/projects/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  RocketRoute: typeof RocketRoute
-  ProjectsSlugRoute: typeof ProjectsSlugRoute
+  HomeRoute: typeof HomeRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_home': {
+      id: '/_home'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof HomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_home/': {
+      id: '/_home/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof HomeIndexRouteImport
+      parentRoute: typeof HomeRoute
     }
-    '/rocket': {
-      id: '/rocket'
+    '/_home/rocket': {
+      id: '/_home/rocket'
       path: '/rocket'
       fullPath: '/rocket'
-      preLoaderRoute: typeof RocketRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof HomeRocketRouteImport
+      parentRoute: typeof HomeRoute
     }
-    '/projects/$slug': {
-      id: '/projects/$slug'
+    '/_home/projects/$slug': {
+      id: '/_home/projects/$slug'
       path: '/projects/$slug'
       fullPath: '/projects/$slug'
-      preLoaderRoute: typeof ProjectsSlugRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof HomeProjectsSlugRouteImport
+      parentRoute: typeof HomeRoute
     }
   }
 }
 
+interface HomeRouteChildren {
+  HomeRocketRoute: typeof HomeRocketRoute
+  HomeIndexRoute: typeof HomeIndexRoute
+  HomeProjectsSlugRoute: typeof HomeProjectsSlugRoute
+}
+
+const HomeRouteChildren: HomeRouteChildren = {
+  HomeRocketRoute: HomeRocketRoute,
+  HomeIndexRoute: HomeIndexRoute,
+  HomeProjectsSlugRoute: HomeProjectsSlugRoute,
+}
+
+const HomeRouteWithChildren = HomeRoute._addFileChildren(HomeRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  RocketRoute: RocketRoute,
-  ProjectsSlugRoute: ProjectsSlugRoute,
+  HomeRoute: HomeRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

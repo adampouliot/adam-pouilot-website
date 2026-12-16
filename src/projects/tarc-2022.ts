@@ -31,7 +31,7 @@ export const tarc2022: Project = {
       focus: [...EGGS, "Part 5"],
       offsets: { "TARC Egg": [40, 0, 90], "TARC Egg 2": [-40, 0, 90] },
     },
-    { text: "Every part. Pick one to look closer.", explode: [0.6, 2.2, 2.2] },
+    { text: "Every part.", explode: [0.6, 2.2, 2.2] },
   ],
   labels: {
     "Part 6": "Nose cone",

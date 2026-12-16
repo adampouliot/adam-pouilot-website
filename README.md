@@ -26,19 +26,24 @@ Set these environment variables locally in `.env` and in the Vercel project sett
 
 ## How the pages work
 
-Every page is a scroll story over one drawing (`src/components/Story.tsx`). A scene
-has one sentence beside the drawing and, if it has a photo, the photo opens from a
-small window to the whole screen. A very large word sits behind the drawing. Green
-marks what the sentence is about.
+The screen always holds the same three things, in the same order: one picture at the
+back (a drawing, or a photo covering it), one sentence, and one very large word
+(`src/components/Stage.tsx`). Scrolling only picks the beat. When the beat changes,
+what was there goes at once and everything new arrives together, so wherever the page
+stops, the screen is finished. Two pictures are never on screen at the same time.
 
-- **Home:** one 3D drawing, to scale, from College Park down to the airbrake inside a
-  rocket. `src/projects/drawing.ts` places the objects (real sizes, in metres) and the
-  camera's stops, `src/components/model/Drawing.tsx` draws them, and the text and photos
-  are in `src/routes/index.tsx`.
-- **Walkthroughs:** scrolling takes the model apart, dragging turns it and clicking picks
-  a part (`src/components/model/Exhibit.tsx` and `ExhibitScene.tsx`).
+- **Home** (`src/components/Home.tsx`): the beats, with their text and photos, are a list
+  at the top of the file. Behind them is one 3D drawing, to scale, from College Park down
+  to the airbrake inside a rocket. `src/projects/drawing.ts` places the objects (real
+  sizes, in metres) and the camera's stops, and `src/components/model/Drawing.tsx` draws
+  them and flies straight from stop to stop.
+- **Walkthroughs** (`src/components/model/Exhibit.tsx` and `ExhibitScene.tsx`): scrolling
+  takes the model apart, dragging turns it, and pointing at a part (or tapping it) names
+  it. They open over the home page, which stays as it was underneath
+  (`src/routes/_home.tsx`), so closing one changes nothing about where you were.
 
-Keep it to one sentence a scene. Specs, part lists and captions were left out on purpose.
+Keep it to a sentence or two a beat, with links inside the sentence rather than buttons.
+Green marks what the sentence is about.
 
 ## 3D models
 
@@ -66,7 +71,7 @@ builds it from photos and places the airbrake's real parts (read from
 `public/models/abs.glb`) inside, with flap slots cut where the open flaps pass
 through the tube (`bun scripts/models/tarc-2023.ts`).
 
-The College Park map (`/projects/college-park`) is a line
+The College Park map on the home page is a line
 drawing of the 3D map on Kato's Explore page. `scripts/models/college-park.ts`
 reads Kato's own building models and their positions from a checkout of the
 Kato repo (`~/kato`, or set `KATO`), drops the glass, simplifies the rest and
@@ -74,7 +79,7 @@ lays it on College Park's streets from OpenStreetMap
 (`scripts/models/college-park/osm.json`, the answer to `query.overpassql`):
 `bun scripts/models/college-park.ts`.
 
-The IDEA Factory (`/projects/idea-factory`) is
+The IDEA Factory, also on the home page, is
 modelled from photos: `scripts/models/idea-factory.ts` draws it on
 OpenStreetMap's footprint at the county's LiDAR heights
 (`bun scripts/models/idea-factory.ts`).
@@ -83,9 +88,7 @@ Each project's scenes, part names and camera angle live in `src/projects/`, list
 `src/projects/index.ts` in the order "Next" goes through them. A scene can fill parts
 `green`, keep only some in `focus`, pull them apart with `offsets` or `explode`, and end
 on a `photo` (kept in `public/projects/<slug>/`). A project can also set `motion` to
-animate a mechanism, as the airbrake does with its flaps. A scene's `frame` lists the
-parts the camera fits to, when that shouldn't be every part in focus (the map's core
-rather than its outskirts).
+animate a mechanism, as the airbrake does with its flaps.
 
 ## Deploying
 

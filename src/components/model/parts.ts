@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { l2RocketExtras } from "@/projects/l2-rocket-extras";
-import type { Motion, Project } from "./types";
+import type { Motion, Model } from "./types";
 
 /* The line-drawn parts every 3D view is made of: the walkthroughs
    (ExhibitScene) and the home page's drawing (Drawing). */
@@ -25,7 +25,7 @@ export type Part = {
   group: THREE.Group;
   fill: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
   hull: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
-  lines: THREE.LineSegments<THREE.EdgesGeometry, THREE.LineBasicMaterial>;
+  lines: THREE.LineSegments<THREE.BufferGeometry, THREE.LineBasicMaterial>;
   focus: number;
   accent: number;
   /** Where the part's offset has eased to so far. */
@@ -35,7 +35,7 @@ export type Part = {
 };
 
 /** CAD frame to viewer frame for a project. */
-const toViewOf = (p: Project) => {
+const toViewOf = (p: Model) => {
   const [a, b, c] = p.axes;
   return new THREE.Matrix4().set(...a, 0, ...b, 0, ...c, 0, 0, 0, 0, 1);
 };
@@ -138,9 +138,10 @@ function splitLong(geom: THREE.BufferGeometry, maxLen: number) {
   return out;
 }
 
-function makePart(name: string, geom: THREE.BufferGeometry, fillColor: THREE.Color): Part {
-  geom.computeVertexNormals();
-  geom.computeBoundingBox();
+/** A part's shape, which the home page and its walkthrough share. */
+type Shape = { name: string; geom: THREE.BufferGeometry; edges: THREE.BufferGeometry };
+
+function makePart({ name, geom, edges }: Shape, fillColor: THREE.Color): Part {
   const box = geom.boundingBox!.clone();
   const fill = new THREE.Mesh(
     geom,
@@ -156,8 +157,8 @@ function makePart(name: string, geom: THREE.BufferGeometry, fillColor: THREE.Col
   const hull = new THREE.Mesh(geom, hullMaterial());
   hull.raycast = () => {};
   hull.renderOrder = 1;
-  const lines = new THREE.LineSegments(
-    new THREE.EdgesGeometry(geom, 30),
+  const lines: Part["lines"] = new THREE.LineSegments(
+    edges,
     new THREE.LineBasicMaterial({ transparent: true, depthWrite: false }),
   );
   lines.raycast = () => {};
@@ -178,43 +179,53 @@ function makePart(name: string, geom: THREE.BufferGeometry, fillColor: THREE.Col
   };
 }
 
-export function useParts(project: Project, fillColor: THREE.Color) {
-  const gltf = useGLTF(project.modelUrl);
+/** Shapes by model: working them out takes long enough to notice, so only do it once. */
+const cache = new Map<string, Shape[]>();
+
+function shapesOf(model: Model, scene: THREE.Object3D): Shape[] {
+  const known = cache.get(model.slug);
+  if (known) return known;
+  const TO_VIEW = toViewOf(model);
+  scene.updateMatrixWorld(true);
+  const all = new THREE.Box3();
+  const raw: [string, THREE.BufferGeometry][] = [];
+  scene.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    // Undo the GLB's position quantization and bake each part into the viewer frame.
+    const src = mesh.geometry.getAttribute("position");
+    const pos = new Float32Array(src.count * 3);
+    for (let i = 0; i < src.count; i++) {
+      pos[i * 3] = src.getX(i);
+      pos[i * 3 + 1] = src.getY(i);
+      pos[i * 3 + 2] = src.getZ(i);
+    }
+    const geom = new THREE.BufferGeometry();
+    geom.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    if (mesh.geometry.index) geom.setIndex(Array.from(mesh.geometry.index.array));
+    geom.applyMatrix4(new THREE.Matrix4().multiplyMatrices(TO_VIEW, mesh.matrixWorld));
+    geom.computeBoundingBox();
+    all.union(geom.boundingBox!);
+    raw.push([(mesh.userData.part as string | undefined) ?? mesh.name, geom]);
+  });
+  // Split sliver triangles, by the size of the whole assembly.
+  const maxLen = all.getSize(new THREE.Vector3()).length() / 25;
+  const cad = new Map(raw.map(([name, geom]) => [name, splitLong(geom, maxLen)]));
+  const shapes = [...cad, ...(EXTRAS[model.slug]?.(cad, TO_VIEW) ?? [])].map(([name, geom]) => {
+    geom.computeVertexNormals();
+    geom.computeBoundingBox();
+    return { name, geom, edges: new THREE.EdgesGeometry(geom, 30) };
+  });
+  cache.set(model.slug, shapes);
+  return shapes;
+}
+
+export function useParts(model: Model, fillColor: THREE.Color) {
+  const gltf = useGLTF(model.modelUrl);
   return useMemo(() => {
-    const TO_VIEW = toViewOf(project);
-    gltf.scene.updateMatrixWorld(true);
-    const parts: Part[] = [];
-    gltf.scene.traverse((o) => {
-      const mesh = o as THREE.Mesh;
-      if (!mesh.isMesh) return;
-      // Undo the GLB's position quantization and bake each part into the viewer frame.
-      const src = mesh.geometry.getAttribute("position");
-      const pos = new Float32Array(src.count * 3);
-      for (let i = 0; i < src.count; i++) {
-        pos[i * 3] = src.getX(i);
-        pos[i * 3 + 1] = src.getY(i);
-        pos[i * 3 + 2] = src.getZ(i);
-      }
-      const geom = new THREE.BufferGeometry();
-      geom.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-      if (mesh.geometry.index) geom.setIndex(Array.from(mesh.geometry.index.array));
-      geom.applyMatrix4(new THREE.Matrix4().multiplyMatrices(TO_VIEW, mesh.matrixWorld));
-      parts.push(
-        makePart((mesh.userData.part as string | undefined) ?? mesh.name, geom, fillColor),
-      );
-    });
-    // Size of the whole assembly, for splitting sliver triangles.
-    const all = new THREE.Box3();
-    for (const p of parts) all.union(p.box);
-    const maxLen = all.getSize(new THREE.Vector3()).length() / 25;
-    parts.forEach((p, i) => {
-      const geom = splitLong(p.fill.geometry, maxLen);
-      if (geom !== p.fill.geometry) parts[i] = makePart(p.name, geom, fillColor);
-    });
-    const cad = new Map(parts.map((p) => [p.name, p.fill.geometry]));
-    for (const [name, geom] of EXTRAS[project.slug]?.(cad, TO_VIEW) ?? [])
-      parts.push(makePart(name, geom, fillColor));
-    for (const m of project.motion?.parts ?? []) {
+    const TO_VIEW = toViewOf(model);
+    const parts = shapesOf(model, gltf.scene).map((shape) => makePart(shape, fillColor));
+    for (const m of model.motion?.parts ?? []) {
       const part = parts.find((p) => p.name === m.name);
       if (!part) continue;
       part.turn = {
@@ -224,7 +235,7 @@ export function useParts(project: Project, fillColor: THREE.Color) {
       };
     }
     return parts;
-  }, [gltf, fillColor, project]);
+  }, [gltf, fillColor, model]);
 }
 
 /** How far open a mechanism is at a time in seconds (0 closed, 1 open): move out, hold, move back, hold. */

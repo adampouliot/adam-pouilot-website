@@ -40,7 +40,7 @@ export const tarc2023: Project = {
       green: [...FLAPS, "Centre gear"],
     },
     {
-      text: "Every part. Pick one to look closer.",
+      text: "Every part.",
       explode: [0.6, 2.2, 2.2],
       photo: {
         src: "/projects/tarc-2023/liftoff.jpg",

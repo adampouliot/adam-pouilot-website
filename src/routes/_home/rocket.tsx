@@ -3,7 +3,7 @@ import { Exhibit } from "@/components/model/Exhibit";
 import { l2Rocket } from "@/projects/l2-rocket";
 
 // The L2 rocket's walkthrough keeps its original, shorter address.
-export const Route = createFileRoute("/rocket")({
+export const Route = createFileRoute("/_home/rocket")({
   head: () => ({
     meta: [
       { title: l2Rocket.title },

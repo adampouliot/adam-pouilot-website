@@ -111,7 +111,6 @@
   }
 
   html {
-    scroll-behavior: smooth;
     color-scheme: dark;
   }
 
@@ -133,90 +132,191 @@
   background: oklch(0.76 0.13 158 / 35%);
 }
 
-/* One family does everything: set wide and enormous for the words, plain for the rest */
+/*
+ * The stage. Three things, always in this order: a picture, a sentence, a word.
+ * What leaves goes at once; what arrives takes the empty place.
+ */
+.stage {
+  --arrive: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* One family does everything: set wide and enormous for the words, plain for the rest.
+   All words are one size, so that the longest just fits. */
 .word {
-  container-type: inline-size;
+  margin-top: max(0.6rem, 0.07em);
+  font-size: min(calc((100vw - 2.5rem) / 7.1), 26vh);
   font-stretch: 125%;
   font-weight: 500;
-  line-height: 0.8;
+  line-height: 0.95;
   letter-spacing: -0.055em;
   white-space: nowrap;
+  text-indent: -0.05em;
 }
+@media (min-width: 640px) {
+  .word {
+    font-size: min(calc((100vw - 4rem) / 7.1), 26vh);
+  }
+}
+.word > * {
+  grid-area: 1 / 1;
+  overflow: hidden;
+  padding-left: 0.05em;
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+.word > * > span {
+  display: block;
+  transform: translateY(45%);
+  transition: transform 0s 0.1s;
+}
+.word > [data-on] {
+  opacity: 1;
+  transition: opacity 0.15s 0.1s;
+}
+.word > [data-on] > span {
+  transform: none;
+  transition: transform 0.6s 0.1s var(--arrive);
+}
+
 .say {
-  max-width: 23ch;
+  grid-area: 1 / 1;
+  max-width: 29ch;
   font-size: clamp(1.25rem, 1.75vw, 1.75rem);
   font-weight: 500;
-  line-height: 1.15;
+  line-height: 1.18;
   letter-spacing: -0.025em;
   text-wrap: pretty;
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+.say[data-on] {
+  opacity: 1;
+  transition: opacity 0.3s 0.1s;
+}
+/* Out of sight, out of reach */
+.say:not([data-on]) * {
+  pointer-events: none;
 }
 
 .go {
   pointer-events: auto;
-  display: inline-block;
-  font-size: 0.9375rem;
-  letter-spacing: -0.01em;
-  border-bottom: 1px solid color-mix(in oklab, currentColor 35%, transparent);
   cursor: pointer;
-  transition: border-color 0.15s;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
+  text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
+  transition: text-decoration-color 0.15s;
 }
 .go:hover {
-  border-color: currentColor;
+  text-decoration-color: currentColor;
 }
 
-/* The drawing thins out under the menu and under the text */
-.drawing-fade {
-  mask-image: linear-gradient(to bottom, transparent 9rem, black 18rem);
+.part-name {
+  background: var(--background);
+  padding: 0.125rem 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: opacity 0.12s;
 }
+.part-name:hover {
+  color: var(--primary);
+}
+
+/* The drawing runs out before it reaches the word */
+.drawing {
+  mask-image: linear-gradient(to bottom, black 62%, rgb(0 0 0 / 12%) 80%);
+  /* Not quite 0: the browser would put off preparing it, and stutter when it first shows */
+  opacity: 0.01;
+  transition: opacity 0.1s;
+}
+.drawing[data-on] {
+  opacity: 1;
+  transition: opacity 0.3s 0.1s;
+}
+
+/* Photos come from phones and old laptops: one grade makes them a set */
+.photo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--background);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s;
+}
+.photo[data-on] {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.35s 0.08s;
+}
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: contrast(1.08) saturate(0.85);
+  transform: scale(1.05);
+  transition: transform 0s 0.12s;
+}
+.photo[data-on] img {
+  transform: none;
+  transition: transform 1.4s var(--arrive);
+}
+/* Upright, so on a wide screen it stands at the right instead of filling it */
 @media (min-width: 1024px) {
-  .drawing-fade {
-    mask-image:
-      linear-gradient(to bottom, transparent 1rem, black 7rem),
-      linear-gradient(to right, rgb(0 0 0 / 12%) 22%, black 42%);
-    mask-composite: intersect;
+  .photo img.portrait {
+    position: absolute;
+    right: 0;
+    width: auto;
+    mask-image: linear-gradient(to right, transparent, black 35%);
   }
 }
 
-/* In a walkthrough only the corner with the text does, so long models keep their ends */
-.corner-fade {
-  mask-image: radial-gradient(
-    ellipse 32rem 17rem at 0 max(9rem, 18dvh),
-    rgb(0 0 0 / 10%) 55%,
-    black
-  );
+/* The same dark ground under the type, whatever the picture is */
+.shade {
+  background:
+    radial-gradient(ellipse 60rem 60vh at 0 85%, rgb(6 10 8 / 80%), transparent),
+    linear-gradient(
+      to top,
+      rgb(6 10 8 / 80%),
+      rgb(6 10 8 / 45%) 28%,
+      transparent 60%,
+      transparent 82%,
+      rgb(6 10 8 / 65%)
+    );
 }
 
-/* Photos come from phones and old laptops: one grade and some grain make them a set */
-.photo {
-  isolation: isolate;
-}
-.photo img {
-  filter: contrast(1.08) saturate(0.85);
-}
-.photo-shade {
-  opacity: var(--open, 0);
-  background: linear-gradient(
-    to bottom,
-    rgb(6 10 8 / 60%),
-    rgb(6 10 8 / 10%) 42%,
-    rgb(6 10 8 / 10%) 58%,
-    rgb(6 10 8 / 50%)
-  );
-}
-.photo-grain {
-  mix-blend-mode: overlay;
-  opacity: 0.5;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+/* Coming to a place is not a show: nothing animates until the page has settled */
+.stage:not([data-placed]) * {
+  transition: none !important;
 }
 
-/* Opening a walkthrough crossfades from the home page */
-::view-transition-old(root),
+/* Opening and closing a walkthrough: the same, one page goes and then the other comes */
+::view-transition-image-pair(root) {
+  isolation: auto;
+}
+::view-transition-old(root) {
+  mix-blend-mode: normal;
+  animation: 0.09s linear both fade-away;
+}
 ::view-transition-new(root) {
-  animation-duration: 0.45s;
+  mix-blend-mode: normal;
+  animation: 0.22s 0.09s ease-out both fade-up;
+}
+@keyframes fade-away {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+  .word > * > span,
+  .photo img {
+    transform: none !important;
   }
   ::view-transition-old(root),
   ::view-transition-new(root) {

@@ -167,7 +167,7 @@ const scenes: Scene[] = [
     offsets: shift(camerasApart, [0, 170, 0]),
   },
   {
-    text: "Every part. Pick one to look closer.",
+    text: "Every part.",
     offsets: {
       ...shift(airframeApart, [120, 0, 0], 2.2),
       "coupler ring": [0, 0, 0],

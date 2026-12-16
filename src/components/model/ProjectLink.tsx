@@ -14,11 +14,18 @@ export function ProjectLink({
   ref?: Ref<HTMLAnchorElement>;
 }) {
   return slug === "l2-rocket" ? (
-    <Link ref={ref} to="/rocket" viewTransition className={className}>
+    <Link ref={ref} to="/rocket" resetScroll={false} viewTransition className={className}>
       {children}
     </Link>
   ) : (
-    <Link ref={ref} to="/projects/$slug" params={{ slug }} viewTransition className={className}>
+    <Link
+      ref={ref}
+      to="/projects/$slug"
+      params={{ slug }}
+      resetScroll={false}
+      viewTransition
+      className={className}
+    >
       {children}
     </Link>
   );

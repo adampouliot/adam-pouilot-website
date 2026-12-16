@@ -9,9 +9,9 @@ import {
 } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { projects } from "@/projects";
-import { objects, stops, type DrawnObject } from "@/projects/drawing";
-import type { Story } from "@/components/Story";
+import { models } from "@/projects";
+import { objects, stops, type DrawnObject, type Stop } from "@/projects/drawing";
+import { prefersStill, type Progress } from "@/components/Stage";
 import { openingAt, paintPart, readInk, turnPart, useParts } from "./parts";
 
 /* The home page's drawing. The camera stays put: the world is scaled and moved
@@ -20,14 +20,21 @@ import { openingAt, paintPart, readInk, turnPart, useParts } from "./parts";
 /** Name tags the drawing moves every frame, by project. */
 export type Labels = Record<string, HTMLElement | null>;
 
-type View = {
-  /** Position along the stops, from the page's story. */
-  at: number;
+/** A place for the camera. */
+type Pose = {
+  target: THREE.Vector3;
   /** Height of the picture in metres. */
   height: number;
   /** The same for a wide screen, so that what is drawn doesn't depend on the screen's shape. */
   depth: number;
-  spin: number;
+  yaw: number;
+  pitch: number;
+};
+
+type View = Pose & {
+  /** The stop it is at or flying to, and how much of the flight is done. */
+  goal: number;
+  done: number;
 };
 
 const FOV = 26;
@@ -40,7 +47,7 @@ const between = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** The part of the screen the subject is fitted to, clear of the text and the word. */
 const windowOf = (width: number) =>
-  width >= WIDE ? { x: 0.51, y: 0.5, w: 0.48, h: 0.64 } : { x: 0.5, y: 0.45, w: 0.88, h: 0.32 };
+  width >= WIDE ? { x: 0.58, y: 0.39, w: 0.56, h: 0.6 } : { x: 0.5, y: 0.4, w: 0.88, h: 0.5 };
 
 /** How much of an object is drawn when the picture is `height` metres tall. */
 function presence([gone, full, fullTo, goneAfter]: DrawnObject["shown"], height: number) {
@@ -63,13 +70,13 @@ function ObjectLines({
   onReady: () => void;
   onOpen: (slug: string) => void;
 }) {
-  const project = projects[object.slug];
+  const model = models[object.slug];
   const ink = useMemo(readInk, []);
-  const parts = useParts(project, ink.fill);
+  const parts = useParts(model, ink.fill);
   const ref = useRef<THREE.Group>(null);
   const { camera, size } = useThree();
   const hover = useRef(false);
-  const still = useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
+  const still = useMemo(prefersStill, []);
 
   // Stand the object on its spot, and find the box it fills (for its label and for clicks).
   const placed = useMemo(() => {
@@ -105,19 +112,19 @@ function ObjectLines({
   useFrame(({ clock }, rawDt) => {
     const group = ref.current;
     if (!group) return;
-    const { at, depth } = view.current;
-    const stop = stops[Math.round(at)].id;
+    const { goal, done, depth } = view.current;
+    const stop = stops[goal].id;
     const k = 1 - Math.exp(-Math.min(rawDt, 0.05) * 6);
     const shown = presence(object.shown, depth);
     group.visible = shown > 0.01;
 
     const label = labels.current[object.slug];
     if (label) {
-      const i = stops.findIndex((s) => object.label?.stops.includes(s.id));
-      const opacity = group.visible ? clamp01(1 - Math.abs(at - i) * 4) : 0;
-      label.style.opacity = opacity.toFixed(2);
-      label.style.visibility = opacity > 0.05 ? "visible" : "hidden";
-      if (opacity > 0.05 && group.parent) {
+      // Names come in once the camera has nearly landed, and go as soon as it leaves.
+      const on = group.visible && done > 0.8 && !!object.label?.stops.includes(stop);
+      label.style.visibility = on ? "visible" : "hidden";
+      label.style.opacity = on ? "1" : "0";
+      if (on && group.parent) {
         const { box } = placed;
         anchor.set((box.min.x + box.max.x) / 2, box.max.y, (box.min.z + box.max.z) / 2);
         group.parent.localToWorld(anchor).project(camera);
@@ -132,8 +139,8 @@ function ObjectLines({
     const green = object.green?.[stop];
     const ghost = object.ghostAt?.includes(stop);
     const opening =
-      project.motion && !still && stop === "airbrake"
-        ? openingAt(project.motion, clock.elapsedTime)
+      model.motion && !still && stop === "airbrake"
+        ? openingAt(model.motion, clock.elapsedTime)
         : 0;
     const replacedBy = object.replaced && objects.find((o) => o.slug === object.replaced?.by);
 
@@ -164,7 +171,7 @@ function ObjectLines({
           position={own.getCenter(new THREE.Vector3())}
           scale={own.getSize(new THREE.Vector3())}
           onPointerOver={(e) => {
-            if (!object.label?.stops.includes(stops[Math.round(view.current.at)].id)) return;
+            if (!object.label?.stops.includes(stops[view.current.goal].id)) return;
             e.stopPropagation();
             hover.current = true;
             document.body.style.cursor = "pointer";
@@ -175,7 +182,7 @@ function ObjectLines({
           }}
           onClick={(e) => {
             if (e.delta > 6) return;
-            if (!object.label?.stops.includes(stops[Math.round(view.current.at)].id)) return;
+            if (!object.label?.stops.includes(stops[view.current.goal].id)) return;
             e.stopPropagation();
             document.body.style.cursor = "";
             onOpen(object.slug);
@@ -190,18 +197,35 @@ function ObjectLines({
 }
 
 type Props = {
-  story: RefObject<Story>;
+  /** The stop to be at. */
+  goal: number;
+  progress: Progress;
+  /** Nothing to see: something covers the drawing. */
+  asleep: boolean;
   labels: RefObject<Labels>;
   onOpen: (slug: string) => void;
 };
 
-function World({ story, labels, onOpen }: Props) {
+function World({ goal, progress, labels, onOpen }: Props) {
   const { camera, size, gl } = useThree();
-  const view = useRef<View>({ at: 0, height: stops[0].fit[1], depth: stops[0].fit[1], spin: 0 });
+  const view = useRef<View>({
+    target: new THREE.Vector3(...stops[goal].target),
+    height: stops[goal].fit[1],
+    depth: stops[goal].fit[1],
+    yaw: stops[goal].yaw,
+    pitch: stops[goal].pitch,
+    goal,
+    done: 1,
+  });
+  /** Where the current flight left from. */
+  const from = useRef<Pose>(view.current);
+  /** Turned by hand, and by scrolling through the beat. */
+  const spin = useRef(0);
+  const turned = useRef(0.5);
   const tilt = useRef<THREE.Group>(null);
   const scale = useRef<THREE.Group>(null);
   const shift = useRef<THREE.Group>(null);
-  const still = useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
+  const still = useMemo(prefersStill, []);
 
   // One object at a time, so the town is on screen before the small parts load.
   const [count, setCount] = useState(1);
@@ -216,7 +240,7 @@ function World({ story, labels, onOpen }: Props) {
     };
     const move = (e: PointerEvent) => {
       if (last === null) return;
-      view.current.spin += (e.clientX - last) * 0.006;
+      spin.current += (e.clientX - last) * 0.006;
       last = e.clientX;
     };
     const up = () => {
@@ -238,42 +262,46 @@ function World({ story, labels, onOpen }: Props) {
   useFrame(({ clock }, rawDt) => {
     const v = view.current;
     const dt = Math.min(rawDt, 0.05);
-    v.at = story.current.at;
-
-    const i = Math.min(Math.floor(v.at), stops.length - 2);
-    const t = v.at - i;
-    const [a, b] = [stops[i], stops[i + 1]];
-    // A turn made by hand eases out on the way to the next stop.
-    v.spin *= Math.exp(-dt * 8 * Math.min(t, 1 - t) * 2);
-
     const win = windowOf(size.width);
     const aspect = size.width / Math.max(size.height, 1);
-    const heightOf = (s: (typeof stops)[number]) =>
-      Math.max(s.fit[1] / win.h, s.fit[0] / (win.w * aspect));
-    const [ha, hb] = [heightOf(a), heightOf(b)];
+    const heightOf = (s: Stop) => Math.max(s.fit[1] / win.h, s.fit[0] / (win.w * aspect));
+
+    // Fly straight to a new stop from wherever the camera is, however far the page jumped.
+    if (v.goal !== goal) {
+      from.current = { ...v, target: v.target.clone() };
+      const turn = v.yaw - stops[goal].yaw;
+      from.current.yaw = stops[goal].yaw + turn - Math.round(turn / (2 * Math.PI)) * 2 * Math.PI;
+      v.goal = goal;
+      v.done = still ? 1 : 0;
+      spin.current = 0;
+      turned.current = progress.current;
+    }
+    const a = from.current;
+    const b = stops[goal];
+    const [ha, hb] = [a.height, heightOf(b)];
+    const zoom = Math.abs(Math.log(hb / ha));
+    v.done = Math.min(1, v.done + dt / Math.min(1.5, 0.8 + 0.12 * zoom));
+    const t = v.done < 0.5 ? 4 * v.done ** 3 : 1 - (2 - 2 * v.done) ** 3 / 2;
+
     v.height = Math.exp(between(Math.log(ha), Math.log(hb), t));
-    v.depth = Math.exp(between(Math.log(a.fit[1] / 0.8), Math.log(b.fit[1] / 0.8), t));
+    v.depth = Math.exp(between(Math.log(a.depth), Math.log(b.fit[1] / 0.8), t));
     // Zoom about a fixed point of the picture: travel in step with the change in
     // size, so the next thing stays in view instead of flying past.
-    const alike = Math.abs(Math.log(hb / ha)) < 0.2;
-    const u = alike ? t : (v.height - ha) / (hb - ha);
+    const u = zoom < 0.2 ? t : (v.height - ha) / (hb - ha);
+    const end = new THREE.Vector3(...b.target);
+    v.target.copy(a.target).lerp(end, u);
     // If that point is outside the picture, step back on the way so both ends fit.
-    const apart = Math.hypot(...a.target.map((n, axis) => n - b.target[axis]));
-    const outside = apart / Math.max(Math.abs(ha - hb), 0.2 * Math.max(ha, hb));
+    const outside = a.target.distanceTo(end) / Math.max(Math.abs(ha - hb), 0.2 * Math.max(ha, hb));
     v.height *= Math.exp(Math.max(0, Math.log(outside / 0.6)) * 4 * t * (1 - t));
 
+    turned.current += (progress.current - turned.current) * (1 - Math.exp(-dt * 8));
     const sway = still ? 0 : Math.sin(clock.elapsedTime * 0.2) * 0.05;
-    tilt.current?.rotation.set(
-      between(a.pitch, b.pitch, t),
-      between(a.yaw, b.yaw, t) + v.spin + sway,
-      0,
-    );
+    const drift = (turned.current - 0.5) * (still ? 0 : (b.turn ?? 0.3));
+    v.yaw = between(a.yaw, b.yaw + drift + sway + spin.current, t);
+    v.pitch = between(a.pitch, b.pitch, t);
+    tilt.current?.rotation.set(v.pitch, v.yaw, 0);
     scale.current?.scale.setScalar(1 / v.height);
-    shift.current?.position.set(
-      -between(a.target[0], b.target[0], u),
-      -between(a.target[1], b.target[1], u),
-      -between(a.target[2], b.target[2], u),
-    );
+    shift.current?.position.copy(v.target).negate();
 
     const cam = camera as THREE.PerspectiveCamera;
     cam.position.set(0, 0, DIST);
@@ -316,6 +344,7 @@ function World({ story, labels, onOpen }: Props) {
 export default function Drawing(props: Props) {
   return (
     <Canvas
+      frameloop={props.asleep ? "never" : "always"}
       flat
       dpr={[1, 2]}
       camera={{ fov: FOV, position: [0, 0, DIST] }}

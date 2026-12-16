@@ -9,8 +9,7 @@ import { APARTMENTS } from "./college-park";
  * Metres; x east, y up, z south, origin at the IDEA Factory's.
  */
 
-export type StopId =
-  "top" | "kato" | "startup-shell" | "rockets" | "blazeblock" | "airbrake" | "contact";
+export type StopId = "top" | "kato" | "startup-shell" | "rockets" | "blazeblock" | "airbrake";
 
 export type Stop = {
   id: StopId;
@@ -21,6 +20,8 @@ export type Stop = {
   /** Camera direction in radians: turn about the vertical, then tilt down. */
   yaw: number;
   pitch: number;
+  /** Radians it turns by while its beat is scrolled through. A little if left out. */
+  turn?: number;
 };
 
 export type DrawnObject = {
@@ -72,7 +73,7 @@ export const objects: DrawnObject[] = [
     unit: 1,
     at: onMap(0, 0),
     shown: [62, 170, FOREVER, FOREVER],
-    green: { top: APARTMENTS, kato: APARTMENTS, contact: APARTMENTS },
+    green: { top: APARTMENTS, kato: APARTMENTS },
     replaced: { part: "E.A. Fernandez IDEA Factory", by: "idea-factory" },
   },
   {
@@ -161,7 +162,7 @@ export const objects: DrawnObject[] = [
 export const stops: Stop[] = [
   { id: "top", target: onMap(430, -150), fit: [1900, 1700], yaw: -0.35, pitch: 0.85 },
   { id: "kato", target: onMap(900, 360, 10), fit: [640, 520], yaw: -0.5, pitch: 0.6 },
-  { id: "startup-shell", target: [-4, 11, 0], fit: [74, 46], yaw: -0.75, pitch: 0.32 },
+  { id: "startup-shell", target: [-4, 11, 0], fit: [74, 46], yaw: -0.75, pitch: 0.32, turn: 3.6 },
   { id: "rockets", target: onLine(0.12, 1.22, 0), fit: [2.1, 2.9], yaw: LINE_YAW, pitch: 0.12 },
   {
     id: "blazeblock",
@@ -177,13 +178,10 @@ export const stops: Stop[] = [
     yaw: LINE_YAW + 0.5,
     pitch: 0.5,
   },
-  { id: "contact", target: onMap(430, -150), fit: [2300, 2000], yaw: -0.35, pitch: 0.85 },
 ];
 
 /** The stop on the home page a project's walkthrough goes back to. */
 export function stopFor(slug: string): StopId {
-  if (slug === "college-park") return "kato";
-  if (slug === "idea-factory") return "startup-shell";
   if (slug === "abs") return "airbrake";
   if (slug.startsWith("blazeblock") || slug === "turbofan") return "blazeblock";
   return "rockets";
