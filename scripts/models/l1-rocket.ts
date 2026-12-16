@@ -129,19 +129,12 @@ add("Lower tube", tube(RI, R, LOWER[0], LOWER[1]));
 add("Coupler", tube(COUPLER.r[0], COUPLER.r[1], COUPLER.z[0], COUPLER.z[1]));
 add("Bulkhead", tube(0, COUPLER.r[0], 457.2, 469.2));
 
-// ---- Fins: four, through the wall with tabs glued to the motor tube between the rings.
+// ---- Fins: four, surface mounted (glued to the outside of the lower tube).
 for (let k = 0; k < 4; k++) {
   const root = 138.8;
   const s = new THREE.Shape();
-  // In the shape, x is radius and y is height along the rocket.
-  const outline: [number, number][] = [
-    ...FIN_POINTS.map(([aft, span]) => [R + span, root - aft] as [number, number]),
-    [R, 0],
-    [R, RING_T],
-    [MOTOR_TUBE.r[1], RING_T],
-    [MOTOR_TUBE.r[1], 130],
-    [R, 130],
-  ];
+  // In the shape, x is radius and y is height along the rocket; the root runs along the tube's outside.
+  const outline: [number, number][] = FIN_POINTS.map(([aft, span]) => [R + span, root - aft] as [number, number]);
   // Start at the root leading edge and run clockwise in (r, z); reverse to keep the face outward.
   outline.reverse().forEach(([r, z], i) => (i ? s.lineTo(r, z) : s.moveTo(r, z)));
   const g = new THREE.ExtrudeGeometry(s, { depth: FIN_T, bevelEnabled: false }).translate(0, 0, -FIN_T / 2);
