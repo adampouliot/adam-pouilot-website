@@ -1,12 +1,11 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ThrustCurve } from "./ThrustCurve";
+import { stopFor } from "@/projects/drawing";
 import type { Overlay } from "./ModelScene";
 import { partLabel, type Photo, type Project } from "./types";
 
 const ModelScene = lazy(() => import("./ModelScene"));
-
-const pad2 = (n: number) => String(n).padStart(2, "0");
 
 function Mono({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return <span className={`font-mono text-[11px] uppercase tracking-[0.14em] ${className}`}>{children}</span>;
@@ -117,12 +116,12 @@ export function ModelPage({ project }: { project: Project }) {
   return (
     <div className="flex min-h-[100dvh] flex-col bg-background text-foreground antialiased lg:h-[100dvh] lg:overflow-hidden">
       <header className="flex items-center justify-between border-b border-border px-6 py-3.5 sm:px-10">
-        <Link to="/" hash="projects" className="flex items-center gap-2.5">
+        <Link to="/" hash={stopFor(project.slug)} className="flex items-center gap-2.5">
           <span className="h-2 w-2 rounded-full bg-primary" />
           <Mono className="text-foreground">Adam Pouliot</Mono>
         </Link>
         <Mono className="hidden text-muted-foreground sm:block">{project.kicker}</Mono>
-        <Link to="/" hash="projects" className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-primary">
+        <Link to="/" hash={stopFor(project.slug)} className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-primary">
           ← Back
         </Link>
       </header>
@@ -132,7 +131,7 @@ export function ModelPage({ project }: { project: Project }) {
         <aside ref={aside} className="flex flex-col px-6 py-8 sm:px-10 lg:w-[400px] lg:shrink-0 lg:overflow-y-auto lg:border-r lg:border-t-0 lg:py-10">
           <div key={c.id} className="animate-chapter-in">
             <Mono className="text-primary">
-              {pad2(chapter)} / {pad2(chapters.length - 1)} · {c.nav}
+              {c.nav}
             </Mono>
             <h1 className="mt-4 font-display text-5xl uppercase leading-[0.9] tracking-[-0.03em] sm:text-6xl">{c.title}</h1>
             <p className="mt-5 text-[15px] leading-relaxed text-foreground/90">{c.body}</p>
@@ -282,7 +281,7 @@ export function ModelPage({ project }: { project: Project }) {
           )}
 
           {/* chapter nav */}
-          <nav className="absolute right-4 top-4 z-20 flex gap-1 overflow-x-auto sm:right-6 sm:top-6 lg:flex-col lg:gap-1.5">
+          <nav className="no-scrollbar absolute left-4 right-4 top-4 z-20 flex gap-1 overflow-x-auto sm:left-6 sm:right-6 sm:top-6 lg:left-auto lg:flex-col lg:gap-1.5">
             {chapters.map((ch, i) => (
               <button
                 key={ch.id}
@@ -293,8 +292,7 @@ export function ModelPage({ project }: { project: Project }) {
                 }`}
               >
                 <span className={`hidden h-3 w-px lg:block ${i === chapter ? "bg-primary" : "bg-transparent"}`} />
-                <span className={i === chapter ? "text-primary" : ""}>{pad2(i)}</span>
-                <span className="hidden lg:inline">{ch.nav}</span>
+                {ch.nav}
               </button>
             ))}
           </nav>

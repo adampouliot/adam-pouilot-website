@@ -134,6 +134,24 @@
   background: oklch(0.76 0.13 158 / 35%);
 }
 
+/* The home page's drawing fades out under the menu and under the text: below it
+   on small screens, to its left on large ones */
+.drawing-fade {
+  mask-image: linear-gradient(to bottom, transparent 2rem, black 6rem);
+}
+@media (min-width: 1024px) {
+  .drawing-fade {
+    mask-image:
+      linear-gradient(to bottom, transparent 2rem, black 7rem),
+      linear-gradient(
+        to right,
+        transparent calc(max(0px, 50vw - 40rem) + 24rem),
+        black calc(max(0px, 50vw - 40rem) + 38rem)
+      );
+    mask-composite: intersect;
+  }
+}
+
 /* Chapter text and callouts fade up when the rocket walkthrough changes chapter */
 @keyframes chapter-in {
   from {

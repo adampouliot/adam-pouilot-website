@@ -6,7 +6,7 @@ import type { Project } from "@/components/model/types";
  * streets. Metres; x east, y north, z up.
  */
 
-const APARTMENTS = [
+export const APARTMENTS = [
   "The Varsity",
   "University View",
   "Terrapin Row",

@@ -164,7 +164,7 @@ export const l1Rocket: Project = {
       id: "certified",
       nav: "Certified",
       title: "Certified",
-      body: "A couple of months later I flew it again. This time it came back in one piece, and I earned my Level 1 high-power certification.",
+      body: "A month later I flew it again. This time it came back in one piece, and I earned my Level 1 high-power certification.",
       specs: [["Certification", "Level 1 · high power"]],
       items: [],
       focus: "*",

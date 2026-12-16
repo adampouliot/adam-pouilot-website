@@ -1,6 +1,6 @@
 # Adam Pouliot
 
-Personal website for Adam Pouliot, Founder & CEO of Kato Housing.
+Personal website for Adam Pouliot, Co-Founder & CEO of Kato Housing.
 
 Built with React, TanStack Start, Tailwind CSS, and Vite. Hosted on Vercel.
 
@@ -16,13 +16,23 @@ bun run dev
 
 ## Contact form
 
-The "Start a conversation" form sends email through [Resend](https://resend.com).
+The contact form sends email through [Resend](https://resend.com).
 Set these environment variables locally in `.env` and in the Vercel project settings:
 
 | Variable | Purpose |
 | --- | --- |
 | `RESEND_API_KEY` | Resend API key (required) |
 | `CONTACT_FROM_EMAIL` | From address on a Resend-verified domain (optional) |
+
+## The home page
+
+The home page is one 3D drawing, to scale. Scrolling zooms from College Park down to
+the airbrake inside a rocket, stopping at each thing the page talks about. Green
+marks what the text at that stop is about, and labels open the walkthroughs.
+
+`src/projects/drawing.ts` places the objects (real sizes, in metres) and the camera's
+stops; `src/components/model/Drawing.tsx` draws them; the text for each stop is in
+`src/routes/index.tsx`.
 
 ## 3D models
 
@@ -50,7 +60,7 @@ builds it from photos and places the airbrake's real parts (read from
 `public/models/abs.glb`) inside, with flap slots cut where the open flaps pass
 through the tube (`bun scripts/models/tarc-2023.ts`).
 
-The College Park map in the Kato section (`/projects/college-park`) is a line
+The College Park map (`/projects/college-park`) is a line
 drawing of the 3D map on Kato's Explore page. `scripts/models/college-park.ts`
 reads Kato's own building models and their positions from a checkout of the
 Kato repo (`~/kato`, or set `KATO`), drops the glass, simplifies the rest and
@@ -58,7 +68,7 @@ lays it on College Park's streets from OpenStreetMap
 (`scripts/models/college-park/osm.json`, the answer to `query.overpassql`):
 `bun scripts/models/college-park.ts`.
 
-The IDEA Factory in the Startup Shell section (`/projects/idea-factory`) is
+The IDEA Factory (`/projects/idea-factory`) is
 modelled from photos: `scripts/models/idea-factory.ts` draws it on
 OpenStreetMap's footprint at the county's LiDAR heights
 (`bun scripts/models/idea-factory.ts`).
