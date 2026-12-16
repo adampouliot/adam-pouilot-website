@@ -74,10 +74,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Adam Pouliot" },
-      { name: "description", content: "Adam Pouliot — Co-Founder & CEO of Kato Housing and student at the University of Maryland." },
+      {
+        name: "description",
+        content:
+          "Adam Pouliot — Co-Founder & CEO of Kato Housing and student at the University of Maryland.",
+      },
       { name: "author", content: "Adam Pouliot" },
       { property: "og:title", content: "Adam Pouliot" },
-      { property: "og:description", content: "Adam Pouliot — Co-Founder & CEO of Kato Housing and student at the University of Maryland." },
+      {
+        property: "og:description",
+        content:
+          "Adam Pouliot — Co-Founder & CEO of Kato Housing and student at the University of Maryland.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -93,7 +101,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..600&display=swap",
       },
       {
         rel: "icon",

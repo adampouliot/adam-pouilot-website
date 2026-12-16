@@ -5,7 +5,7 @@ import { l2RocketExtras } from "@/projects/l2-rocket-extras";
 import type { Motion, Project } from "./types";
 
 /* The line-drawn parts every 3D view is made of: the walkthroughs
-   (ModelScene) and the home page's drawing (Drawing). */
+   (ExhibitScene) and the home page's drawing (Drawing). */
 
 /** Parts a project adds on top of its CAD export, built in the viewer frame. */
 const EXTRAS: Record<
@@ -248,4 +248,31 @@ export function turnPart(p: Part, opening: number) {
   tq.setFromAxisAngle(p.turn.axis, p.turn.angle * opening);
   p.group.quaternion.copy(tq);
   p.group.position.add(tv.copy(p.turn.pivot).sub(tw.copy(p.turn.pivot).applyQuaternion(tq)));
+}
+
+export type Ink = { fill: THREE.Color; line: THREE.Color; green: THREE.Color };
+
+export const readInk = (): Ink => ({
+  fill: cssColor("--background", "#111"),
+  line: cssColor("--foreground", "#eee"),
+  green: cssColor("--primary", "#5c9"),
+});
+
+/**
+ * Colour a part for this frame from its `focus` (0 leaves only faint edges) and
+ * `accent` (1 fills it green). `shown` fades it in and out. Fills stay solid
+ * while it does, or the outlines behind them would show through.
+ */
+export function paintPart(p: Part, ink: Ink, shown: number, width: number, height: number) {
+  p.group.visible = shown > 0.02;
+  p.fill.visible = p.hull.visible = p.focus > 0.02;
+  p.fill.material.color.copy(ink.fill).lerp(ink.green, p.accent * shown);
+  p.fill.material.opacity = p.focus;
+  p.fill.material.depthWrite = p.focus > 0.5;
+  p.lines.material.color.copy(ink.line).lerp(ink.fill, p.accent);
+  p.lines.material.opacity = (0.14 + 0.66 * p.focus) * shown;
+  const u = p.hull.material.uniforms;
+  u.color.value.copy(ink.line).lerp(ink.green, p.accent);
+  u.opacity.value = 0.9 * p.focus * shown;
+  u.resolution.value.set(width, height);
 }

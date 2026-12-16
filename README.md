@@ -24,15 +24,21 @@ Set these environment variables locally in `.env` and in the Vercel project sett
 | `RESEND_API_KEY` | Resend API key (required) |
 | `CONTACT_FROM_EMAIL` | From address on a Resend-verified domain (optional) |
 
-## The home page
+## How the pages work
 
-The home page is one 3D drawing, to scale. Scrolling zooms from College Park down to
-the airbrake inside a rocket, stopping at each thing the page talks about. Green
-marks what the text at that stop is about, and labels open the walkthroughs.
+Every page is a scroll story over one drawing (`src/components/Story.tsx`). A scene
+has one sentence beside the drawing and, if it has a photo, the photo opens from a
+small window to the whole screen. A very large word sits behind the drawing. Green
+marks what the sentence is about.
 
-`src/projects/drawing.ts` places the objects (real sizes, in metres) and the camera's
-stops; `src/components/model/Drawing.tsx` draws them; the text for each stop is in
-`src/routes/index.tsx`.
+- **Home:** one 3D drawing, to scale, from College Park down to the airbrake inside a
+  rocket. `src/projects/drawing.ts` places the objects (real sizes, in metres) and the
+  camera's stops, `src/components/model/Drawing.tsx` draws them, and the text and photos
+  are in `src/routes/index.tsx`.
+- **Walkthroughs:** scrolling takes the model apart, dragging turns it and clicking picks
+  a part (`src/components/model/Exhibit.tsx` and `ExhibitScene.tsx`).
+
+Keep it to one sentence a scene. Specs, part lists and captions were left out on purpose.
 
 ## 3D models
 
@@ -73,11 +79,13 @@ modelled from photos: `scripts/models/idea-factory.ts` draws it on
 OpenStreetMap's footprint at the county's LiDAR heights
 (`bun scripts/models/idea-factory.ts`).
 
-Each project's chapters, labels and camera angle live in `src/projects/`,
-listed in `src/projects/index.ts`. A project can also set `motion` to animate
-a mechanism, as the airbrake does with its flaps (its `chapters` limits it to some chapters), and `photos` to show build
-photos (kept in `public/projects/<slug>/`) under a chapter's text. A chapter's `frame` lists the parts the camera fits to, when that
-shouldn't be every part it highlights (the map's core rather than its outskirts).
+Each project's scenes, part names and camera angle live in `src/projects/`, listed in
+`src/projects/index.ts` in the order "Next" goes through them. A scene can fill parts
+`green`, keep only some in `focus`, pull them apart with `offsets` or `explode`, and end
+on a `photo` (kept in `public/projects/<slug>/`). A project can also set `motion` to
+animate a mechanism, as the airbrake does with its flaps. A scene's `frame` lists the
+parts the camera fits to, when that shouldn't be every part in focus (the map's core
+rather than its outskirts).
 
 ## Deploying
 

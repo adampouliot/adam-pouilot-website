@@ -81,7 +81,6 @@ export const objects: DrawnObject[] = [
     at: [0, 0, 0],
     shown: [5, 16, 260, 600],
     green: { "startup-shell": ["Startup Shell"] },
-    label: { text: "IDEA Factory", stops: ["startup-shell"] },
   },
   {
     slug: "l1-rocket",

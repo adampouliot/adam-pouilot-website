@@ -18,8 +18,7 @@
  */
 
 @theme inline {
-  --font-display: "Lora", Georgia, serif;
-  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --font-sans: "Archivo", "Helvetica Neue", Arial, sans-serif;
   --color-brand: var(--brand);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -134,40 +133,93 @@
   background: oklch(0.76 0.13 158 / 35%);
 }
 
-/* The home page's drawing fades out under the menu and under the text: below it
-   on small screens, to its left on large ones */
+/* One family does everything: set wide and enormous for the words, plain for the rest */
+.word {
+  container-type: inline-size;
+  font-stretch: 125%;
+  font-weight: 500;
+  line-height: 0.8;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+}
+.say {
+  max-width: 23ch;
+  font-size: clamp(1.25rem, 1.75vw, 1.75rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  text-wrap: pretty;
+}
+
+.go {
+  pointer-events: auto;
+  display: inline-block;
+  font-size: 0.9375rem;
+  letter-spacing: -0.01em;
+  border-bottom: 1px solid color-mix(in oklab, currentColor 35%, transparent);
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.go:hover {
+  border-color: currentColor;
+}
+
+/* The drawing thins out under the menu and under the text */
 .drawing-fade {
-  mask-image: linear-gradient(to bottom, transparent 2rem, black 6rem);
+  mask-image: linear-gradient(to bottom, transparent 9rem, black 18rem);
 }
 @media (min-width: 1024px) {
   .drawing-fade {
     mask-image:
-      linear-gradient(to bottom, transparent 2rem, black 7rem),
-      linear-gradient(
-        to right,
-        transparent calc(max(0px, 50vw - 40rem) + 24rem),
-        black calc(max(0px, 50vw - 40rem) + 38rem)
-      );
+      linear-gradient(to bottom, transparent 1rem, black 7rem),
+      linear-gradient(to right, rgb(0 0 0 / 12%) 22%, black 42%);
     mask-composite: intersect;
   }
 }
 
-/* Chapter text and callouts fade up when the rocket walkthrough changes chapter */
-@keyframes chapter-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+/* In a walkthrough only the corner with the text does, so long models keep their ends */
+.corner-fade {
+  mask-image: radial-gradient(
+    ellipse 32rem 17rem at 0 max(9rem, 18dvh),
+    rgb(0 0 0 / 10%) 55%,
+    black
+  );
 }
-.animate-chapter-in {
-  animation: chapter-in 0.5s ease-out both;
+
+/* Photos come from phones and old laptops: one grade and some grain make them a set */
+.photo {
+  isolation: isolate;
+}
+.photo img {
+  filter: contrast(1.08) saturate(0.85);
+}
+.photo-shade {
+  opacity: var(--open, 0);
+  background: linear-gradient(
+    to bottom,
+    rgb(6 10 8 / 60%),
+    rgb(6 10 8 / 10%) 42%,
+    rgb(6 10 8 / 10%) 58%,
+    rgb(6 10 8 / 50%)
+  );
+}
+.photo-grain {
+  mix-blend-mode: overlay;
+  opacity: 0.5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Opening a walkthrough crossfades from the home page */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.45s;
 }
 @media (prefers-reduced-motion: reduce) {
-  .animate-chapter-in {
+  html {
+    scroll-behavior: auto;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
     animation: none;
   }
 }

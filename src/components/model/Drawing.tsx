@@ -1,25 +1,27 @@
-import { Suspense, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
+import {
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MutableRefObject,
+  type RefObject,
+} from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { projects } from "@/projects";
 import { objects, stops, type DrawnObject } from "@/projects/drawing";
-import { cssColor, openingAt, turnPart, useParts } from "./parts";
+import type { Story } from "@/components/Story";
+import { openingAt, paintPart, readInk, turnPart, useParts } from "./parts";
 
 /* The home page's drawing. The camera stays put: the world is scaled and moved
    in front of it, so the same numbers stay precise from 2 km across to 13 cm. */
 
-/** Elements the drawing reads its position from and moves every frame. */
-export type Hud = {
-  sections: (HTMLElement | null)[];
-  texts: (HTMLElement | null)[];
-  links: (HTMLElement | null)[];
-  labels: Record<string, HTMLElement | null>;
-  bar: HTMLElement | null;
-  barText: HTMLElement | null;
-};
+/** Name tags the drawing moves every frame, by project. */
+export type Labels = Record<string, HTMLElement | null>;
 
 type View = {
-  /** Position along the stops: 1.5 is halfway from the second to the third. */
+  /** Position along the stops, from the page's story. */
   at: number;
   /** Height of the picture in metres. */
   height: number;
@@ -36,9 +38,9 @@ const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 const smooth = (x: number) => x * x * (3 - 2 * x);
 const between = (a: number, b: number, t: number) => a + (b - a) * t;
 
-/** Share of the canvas left for the picture, beside the text (wide) or above it (narrow). */
+/** The part of the screen the subject is fitted to, clear of the text and the word. */
 const windowOf = (width: number) =>
-  width >= WIDE ? { x: 0.68, y: 0.5, w: 0.56, h: 0.8 } : { x: 0.5, y: 0.32, w: 0.88, h: 0.36 };
+  width >= WIDE ? { x: 0.51, y: 0.5, w: 0.48, h: 0.64 } : { x: 0.5, y: 0.45, w: 0.88, h: 0.32 };
 
 /** How much of an object is drawn when the picture is `height` metres tall. */
 function presence([gone, full, fullTo, goneAfter]: DrawnObject["shown"], height: number) {
@@ -48,46 +50,22 @@ function presence([gone, full, fullTo, goneAfter]: DrawnObject["shown"], height:
   return near * (1 - (height <= fullTo ? 0 : ramp(fullTo, goneAfter)));
 }
 
-/** Where the page is scrolled to, resting at each stop while its text is being read. */
-function scrollPosition(sections: (HTMLElement | null)[]) {
-  const middle = window.innerHeight / 2;
-  const centers = sections.map((el) => {
-    if (!el) return 0;
-    const r = el.getBoundingClientRect();
-    return r.top + r.height / 2 - middle;
-  });
-  if (centers[0] >= 0) return 0;
-  for (let i = 0; i < centers.length - 1; i++) {
-    if (centers[i + 1] < 0) continue;
-    const t = -centers[i] / (centers[i + 1] - centers[i]);
-    return i + smooth(clamp01((t - 0.2) / 0.6));
-  }
-  return centers.length - 1;
-}
-
 function ObjectLines({
   object,
   view,
-  hud,
+  labels,
   onReady,
   onOpen,
 }: {
   object: DrawnObject;
   view: MutableRefObject<View>;
-  hud: MutableRefObject<Hud>;
+  labels: RefObject<Labels>;
   onReady: () => void;
   onOpen: (slug: string) => void;
 }) {
   const project = projects[object.slug];
-  const colors = useMemo(
-    () => ({
-      fill: cssColor("--background", "#111"),
-      line: cssColor("--foreground", "#eee"),
-      green: cssColor("--primary", "#5c9"),
-    }),
-    [],
-  );
-  const parts = useParts(project, colors.fill);
+  const ink = useMemo(readInk, []);
+  const parts = useParts(project, ink.fill);
   const ref = useRef<THREE.Group>(null);
   const { camera, size } = useThree();
   const hover = useRef(false);
@@ -123,7 +101,6 @@ function ObjectLines({
   useEffect(() => onReady(), [onReady]);
 
   const anchor = useMemo(() => new THREE.Vector3(), []);
-  const color = useMemo(() => new THREE.Color(), []);
 
   useFrame(({ clock }, rawDt) => {
     const group = ref.current;
@@ -134,7 +111,7 @@ function ObjectLines({
     const shown = presence(object.shown, depth);
     group.visible = shown > 0.01;
 
-    const label = hud.current.labels[object.slug];
+    const label = labels.current[object.slug];
     if (label) {
       const i = stops.findIndex((s) => object.label?.stops.includes(s.id));
       const opacity = group.visible ? clamp01(1 - Math.abs(at - i) * 4) : 0;
@@ -171,19 +148,7 @@ function ObjectLines({
       p.group.position.set(0, 0, 0);
       turnPart(p, opening);
 
-      // Fills stay solid while an object fades, or the outlines behind them would show through.
-      const solid = p.focus * here;
-      p.group.visible = here > 0.02;
-      p.fill.visible = p.hull.visible = p.focus > 0.02;
-      p.fill.material.opacity = p.focus;
-      p.fill.material.depthWrite = p.focus > 0.5;
-      color.copy(colors.line).lerp(colors.green, p.accent);
-      p.lines.material.color.copy(color);
-      p.lines.material.opacity = (0.14 + 0.66 * p.focus) * here;
-      const u = p.hull.material.uniforms;
-      u.color.value.copy(color);
-      u.opacity.value = 0.9 * solid;
-      u.resolution.value.set(size.width, size.height);
+      paintPart(p, ink, here, size.width, size.height);
     }
   });
 
@@ -224,13 +189,18 @@ function ObjectLines({
   );
 }
 
-function World({ hud, onOpen }: { hud: MutableRefObject<Hud>; onOpen: (slug: string) => void }) {
+type Props = {
+  story: RefObject<Story>;
+  labels: RefObject<Labels>;
+  onOpen: (slug: string) => void;
+};
+
+function World({ story, labels, onOpen }: Props) {
   const { camera, size, gl } = useThree();
   const view = useRef<View>({ at: 0, height: stops[0].fit[1], depth: stops[0].fit[1], spin: 0 });
   const tilt = useRef<THREE.Group>(null);
   const scale = useRef<THREE.Group>(null);
   const shift = useRef<THREE.Group>(null);
-  const first = useRef(true);
   const still = useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
 
   // One object at a time, so the town is on screen before the small parts load.
@@ -268,11 +238,7 @@ function World({ hud, onOpen }: { hud: MutableRefObject<Hud>; onOpen: (slug: str
   useFrame(({ clock }, rawDt) => {
     const v = view.current;
     const dt = Math.min(rawDt, 0.05);
-    let goal = scrollPosition(hud.current.sections);
-    if (still) goal = Math.round(goal);
-    v.at += (goal - v.at) * (first.current || still ? 1 : 1 - Math.exp(-dt * 7));
-    if (Math.abs(goal - v.at) < 1e-4) v.at = goal;
-    first.current = false;
+    v.at = story.current.at;
 
     const i = Math.min(Math.floor(v.at), stops.length - 2);
     const t = v.at - i;
@@ -323,31 +289,6 @@ function World({ hud, onOpen }: { hud: MutableRefObject<Hud>; onOpen: (slug: str
     );
     cam.updateMatrixWorld();
     tilt.current?.updateMatrixWorld(true);
-
-    // The text, the menu and the scale bar follow.
-    const here = Math.round(v.at);
-    hud.current.texts.forEach((el, n) => {
-      if (el) el.style.opacity = clamp01(1.6 - Math.abs(goal - n) * 3.2).toFixed(2);
-    });
-    hud.current.links.forEach((el, n) => {
-      if (!el) return;
-      if (n === here) el.setAttribute("aria-current", "true");
-      else el.removeAttribute("aria-current");
-    });
-    const { bar, barText } = hud.current;
-    if (bar && barText) {
-      const room = (120 / size.height) * v.height; // metres in 120 px
-      const ten = 10 ** Math.floor(Math.log10(room));
-      const length = [5, 2, 1].map((n) => n * ten).find((n) => n <= room) ?? ten;
-      bar.style.width = `${((length / v.height) * size.height).toFixed(1)}px`;
-      const text =
-        length >= 1000
-          ? `${length / 1000} km`
-          : length >= 1
-            ? `${length} m`
-            : `${Math.round(length * 100)} cm`;
-      if (barText.textContent !== text) barText.textContent = text;
-    }
   }, -1);
 
   // A negative priority keeps R3F rendering by itself after every frame callback.
@@ -357,7 +298,13 @@ function World({ hud, onOpen }: { hud: MutableRefObject<Hud>; onOpen: (slug: str
         <group ref={shift}>
           {objects.slice(0, count).map((o, i) => (
             <Suspense key={o.slug} fallback={null}>
-              <ObjectLines object={o} view={view} hud={hud} onReady={ready[i]} onOpen={onOpen} />
+              <ObjectLines
+                object={o}
+                view={view}
+                labels={labels}
+                onReady={ready[i]}
+                onOpen={onOpen}
+              />
             </Suspense>
           ))}
         </group>
@@ -366,10 +313,7 @@ function World({ hud, onOpen }: { hud: MutableRefObject<Hud>; onOpen: (slug: str
   );
 }
 
-export default function Drawing(props: {
-  hud: MutableRefObject<Hud>;
-  onOpen: (slug: string) => void;
-}) {
+export default function Drawing(props: Props) {
   return (
     <Canvas
       flat

@@ -11,7 +11,22 @@ import { blazeblockSite } from "./blazeblock-site";
 import { collegePark } from "./college-park";
 import { ideaFactory } from "./idea-factory";
 
-/** Every project with a 3D walkthrough, by slug. */
-export const projects: Record<string, Project> = Object.fromEntries(
-  [l2Rocket, l1Rocket, tarc2022, tarc2023, airbrake, turbofan, blazeblock, blazeblockV2, blazeblockSite, collegePark, ideaFactory].map((p) => [p.slug, p]),
-);
+/** Every project with a 3D walkthrough, in the order "next" goes through them. */
+const order = [
+  collegePark,
+  ideaFactory,
+  l1Rocket,
+  l2Rocket,
+  tarc2022,
+  tarc2023,
+  airbrake,
+  blazeblockV2,
+  blazeblock,
+  blazeblockSite,
+  turbofan,
+];
+
+export const projects: Record<string, Project> = Object.fromEntries(order.map((p) => [p.slug, p]));
+
+export const projectAfter = (slug: string) =>
+  order[(order.findIndex((p) => p.slug === slug) + 1) % order.length];

@@ -1,5 +1,5 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { ModelPage } from "@/components/model/ModelPage";
+import { Exhibit } from "@/components/model/Exhibit";
 import { projects } from "@/projects";
 
 export const Route = createFileRoute("/projects/$slug")({
@@ -22,5 +22,7 @@ export const Route = createFileRoute("/projects/$slug")({
 });
 
 function ProjectModel() {
-  return <ModelPage project={Route.useLoaderData()} />;
+  const project = Route.useLoaderData();
+  // A new project starts from its first scene.
+  return <Exhibit key={project.slug} project={project} />;
 }
