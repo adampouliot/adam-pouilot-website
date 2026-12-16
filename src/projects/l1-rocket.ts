@@ -52,9 +52,9 @@ export const l1Rocket: Project = {
       id: "fins",
       nav: "Fin can",
       title: "Fin can",
-      body: "Four fins slot through the wall of the lower tube and are glued to the motor tube inside. After filleting them I laid carbon fiber tip to tip, one continuous layup running from each fin's tip across the tube to the next. For a rocket this size it was way overengineered, but I wanted real experience with composite materials while I was still in high school.",
+      body: "Four fins are surface mounted, glued straight onto the outside of the lower tube. After filleting them I laid carbon fiber tip to tip, one continuous layup running from each fin's tip across the tube to the next. For a rocket this size it was way overengineered, but I wanted real experience with composite materials while I was still in high school.",
       items: [
-        { label: "Fins", spec: "×4 · through the wall", parts: FINS },
+        { label: "Fins", spec: "×4 · surface mounted", parts: FINS },
         { label: "Lower tube", spec: "3 × 18 in", parts: ["Lower tube"] },
         { label: "Motor tube", spec: "29 mm", parts: ["Motor tube"] },
       ],
