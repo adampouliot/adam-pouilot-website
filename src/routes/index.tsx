@@ -531,7 +531,6 @@ function Index() {
             <p>I didn&apos;t start in business. I began in Mechanical Engineering at UMBC, building rockets and a fire-detection device, and transferred to UMD in 2024 because I kept caring more about whether someone would actually use the thing than about the thing itself. Most of what I know technically, full-stack development, data pipelines, hardware, I taught myself along the way.</p>
             <p>Kato started the way most of my projects do: something was broken for me personally. Finding an apartment in College Park was miserable, so I interviewed students in dining halls and on the quad, built a first version, and kept rebuilding it. It took seven months to find the real business model. In summer 2026 I chose not to continue my internship and went all in on Kato. Since then we&apos;ve closed our first paying property-manager clients, been recognized by the City of College Park for our work on student housing, and are bringing on a marketing and engineering team.</p>
             <p>Alongside Kato, I&apos;m Director of Partnerships at Startup Shell, UMD&apos;s student-run incubator, where I manage sponsor and donor relationships, and I run the high-powered rocketry certification program for the Terrapin Rocket Team.</p>
-            <p>I graduate in May 2027 and plan to be in San Francisco after that. I&apos;m drawn to early-stage problems where I can talk to the customer, build the product, and sell it myself.</p>
           </div>
         </section>
       </main>
