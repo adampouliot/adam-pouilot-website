@@ -2,11 +2,15 @@ import { Suspense, useEffect, useMemo, useRef, type MutableRefObject } from "rea
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
-import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { chapters, MODEL_URL, MOTOR, MOTOR_PART, type Vec3 } from "./rocket-data";
-import { ALL_SCREWS, ALL_SHAPES, BAY_MIRROR_Z, MIRRORED, type ScrewSpec, type ShapeSpec } from "./hardware";
+import { l2RocketExtras } from "@/projects/l2-rocket-extras";
+import type { Project, Vec3 } from "./types";
 
-/* Line-drawing renderer for the rocket: every part gets a flat fill in the page
+/** Parts a project adds on top of its CAD export, built in the viewer frame. */
+const EXTRAS: Record<string, (cad: Map<string, THREE.BufferGeometry>, toView: THREE.Matrix4) => [string, THREE.BufferGeometry][]> = {
+  "l2-rocket": l2RocketExtras,
+};
+
+/* Line-drawing renderer for the project models: every part gets a flat fill in the page
    colour (so it hides what is behind it), a screen-space outline for its
    silhouette, and its hard CAD edges. Dimmed parts keep only faint edges. */
 
@@ -16,6 +20,7 @@ export type Overlay = {
 };
 
 type Props = {
+  project: Project;
   chapter: number;
   /** Highlight the parts of this list item (index into the chapter's items). */
   hoverItem?: number | null;
@@ -24,6 +29,8 @@ type Props = {
   overlay?: MutableRefObject<Overlay>;
   /** Small autoplaying version for the home page. */
   preview?: boolean;
+  /** Stop drawing (the canvas is off screen). */
+  paused?: boolean;
   /** CSS colour variable used for the fills (the surface the canvas sits on). */
   surfaceVar?: string;
   /** Zoom on top of the chapter's framing (1 = fit). */
@@ -45,12 +52,19 @@ type Part = {
   lines: THREE.LineSegments<THREE.EdgesGeometry, THREE.LineBasicMaterial>;
   focus: number;
   accent: number;
+  /** Where the part's offset has eased to so far. */
+  shift: THREE.Vector3;
+  /** Set when the part belongs to the project's moving mechanism (viewer frame). */
+  turn?: { pivot: THREE.Vector3; axis: THREE.Vector3; angle: number };
 };
 
-const BASE = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.42, 0.42, 0.13, "ZYX"));
 const FOV = 26;
-// Fusion/STEP frame (z = rocket axis) to the viewer frame (x = rocket axis, nose +x).
-const TO_VIEW = new THREE.Matrix4().set(0, 0, 1, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1);
+
+/** CAD frame to viewer frame for a project. */
+const toViewOf = (p: Project) => {
+  const [a, b, c] = p.axes;
+  return new THREE.Matrix4().set(...a, 0, ...b, 0, ...c, 0, 0, 0, 0, 1);
+};
 
 function cssColor(name: string, fallback: string) {
   const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
@@ -90,109 +104,63 @@ const hullMaterial = () =>
       void main() { gl_FragColor = vec4(color, opacity); }`,
   });
 
-function motorGeometry() {
-  // A simple lathe of a 38 mm DMS motor: nozzle at the aft end, a plain case
-  // with two shallow grooves, and the forward closure.
-  const r = MOTOR.diameter / 2;
-  const L = MOTOR.length;
-  const g2 = r - 0.8;
-  const profile = [
-    [0, -6],
-    [5, -6],
-    [9, -16],
-    [12.5, -16],
-    [14, -4],
-    [r - 2, -4],
-    [r, 0],
-    [r, 60],
-    [g2, 61],
-    [g2, 64],
-    [r, 65],
-    [r, L - 60],
-    [g2, L - 59],
-    [g2, L - 56],
-    [r, L - 55],
-    [r, L],
-    [r - 3, L],
-    [r - 3, L + 4],
-    [7, L + 4],
-    [7, L + 9],
-    [0, L + 9],
-  ].map(([x, y]) => new THREE.Vector2(x, y));
-  const g = new THREE.LatheGeometry(profile, 48);
-  g.rotateZ(-Math.PI / 2);
-  g.translate(MOTOR.aftX, 0, 0);
-  return g;
-}
-
-const Y_UP = new THREE.Vector3(0, 1, 0);
-
-function screwGeometry(sc: ScrewSpec) {
-  const r = sc.d / 2;
-  const hr = sc.head / 2;
-  const h = sc.headH;
-  const profile = [
-    [0, -h],
-    [hr * 0.75, -h],
-    [hr, -h * 0.45],
-    [hr, 0],
-    [r, 0],
-    [r, sc.len - 0.6],
-    [r * 0.7, sc.len],
-    [0, sc.len],
-  ].map(([x, y]) => new THREE.Vector2(x, y));
-  const g = new THREE.LatheGeometry(profile, 18);
-  g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(Y_UP, new THREE.Vector3(...sc.dir).normalize()));
-  g.translate(...sc.at);
-  return g;
-}
-
-function shapeGeometry(sh: ShapeSpec) {
-  if (sh.kind === "box") {
-    const g = new THREE.BoxGeometry(...sh.size);
-    g.translate(...sh.center);
-    return g;
+/**
+ * Split triangles until no edge is longer than maxLen. CAD tessellation draws a
+ * long tube with sliver triangles that run its whole length, and those break up
+ * the outline into dashes.
+ */
+function splitLong(geom: THREE.BufferGeometry, maxLen: number) {
+  const pos = geom.getAttribute("position");
+  const index = geom.index ? Array.from(geom.index.array) : [...Array(pos.count).keys()];
+  const verts: number[] = Array.from(pos.array as Float32Array);
+  const mid = new Map<string, number>();
+  const v = (i: number) => new THREE.Vector3(verts[i * 3], verts[i * 3 + 1], verts[i * 3 + 2]);
+  const midpoint = (a: number, b: number) => {
+    const key = a < b ? `${a}_${b}` : `${b}_${a}`;
+    let m = mid.get(key);
+    if (m === undefined) {
+      const p = v(a).add(v(b)).multiplyScalar(0.5);
+      m = verts.length / 3;
+      verts.push(p.x, p.y, p.z);
+      mid.set(key, m);
+    }
+    return m;
+  };
+  let tris = index;
+  let changed = true;
+  for (let pass = 0; changed && pass < 8; pass++) {
+    changed = false;
+    const next: number[] = [];
+    for (let t = 0; t < tris.length; t += 3) {
+      const [a, b, c] = [tris[t], tris[t + 1], tris[t + 2]];
+      const ab = v(a).distanceTo(v(b));
+      const bc = v(b).distanceTo(v(c));
+      const ca = v(c).distanceTo(v(a));
+      const longest = Math.max(ab, bc, ca);
+      if (longest <= maxLen) {
+        next.push(a, b, c);
+        continue;
+      }
+      changed = true;
+      // Halve the longest edge (keeps neighbours crack-free, since they split the same edge).
+      if (longest === ab) {
+        const m = midpoint(a, b);
+        next.push(a, m, c, m, b, c);
+      } else if (longest === bc) {
+        const m = midpoint(b, c);
+        next.push(a, b, m, a, m, c);
+      } else {
+        const m = midpoint(c, a);
+        next.push(a, b, m, m, b, c);
+      }
+    }
+    tris = next;
   }
-  if (sh.kind === "cyl") {
-    const a = new THREE.Vector3(...sh.from);
-    const b = new THREE.Vector3(...sh.to);
-    const g = new THREE.CylinderGeometry(sh.r, sh.r, a.distanceTo(b), 40);
-    g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(Y_UP, b.clone().sub(a).normalize()));
-    g.translate(...a.add(b).multiplyScalar(0.5).toArray());
-    return g;
-  }
-  const profile = [
-    [sh.rIn, sh.z0],
-    [sh.rOut, sh.z0],
-    [sh.rOut, sh.z1],
-    [sh.rIn, sh.z1],
-    [sh.rIn, sh.z0],
-  ].map(([x, y]) => new THREE.Vector2(x, y));
-  const g = new THREE.LatheGeometry(profile, 72);
-  g.rotateX(Math.PI / 2);
-  return g;
-}
-
-/** Built geometries arrive with split vertices; merge them so outlines and normals are smooth. */
-function cadFrame(g: THREE.BufferGeometry) {
-  g.deleteAttribute("normal");
-  g.deleteAttribute("uv");
-  const merged = mergeVertices(g, 1e-3);
-  merged.applyMatrix4(TO_VIEW);
-  return merged;
-}
-
-function mirrored(src: THREE.BufferGeometry) {
-  // Mirror across the bay (viewer x = CAD z), then flip the winding so faces still point out.
-  const g = src.clone();
-  g.applyMatrix4(new THREE.Matrix4().makeTranslation(BAY_MIRROR_Z, 0, 0).multiply(new THREE.Matrix4().makeScale(-1, 1, 1)));
-  const idx = g.index!;
-  for (let i = 0; i < idx.count; i += 3) {
-    const b = idx.getX(i + 1);
-    idx.setX(i + 1, idx.getX(i + 2));
-    idx.setX(i + 2, b);
-  }
-  return g;
+  if (tris === index) return geom;
+  const out = new THREE.BufferGeometry();
+  out.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
+  out.setIndex(tris);
+  return out;
 }
 
 function makePart(name: string, geom: THREE.BufferGeometry, fillColor: THREE.Color): Part {
@@ -221,12 +189,13 @@ function makePart(name: string, geom: THREE.BufferGeometry, fillColor: THREE.Col
   lines.renderOrder = 2;
   const group = new THREE.Group();
   group.add(fill, hull, lines);
-  return { name, center: box.getCenter(new THREE.Vector3()), box, group, fill, hull, lines, focus: 1, accent: 0 };
+  return { name, center: box.getCenter(new THREE.Vector3()), box, group, fill, hull, lines, focus: 1, accent: 0, shift: new THREE.Vector3() };
 }
 
-function useParts(fillColor: THREE.Color) {
-  const gltf = useGLTF(MODEL_URL);
+function useParts(project: Project, fillColor: THREE.Color) {
+  const gltf = useGLTF(project.modelUrl);
   return useMemo(() => {
+    const TO_VIEW = toViewOf(project);
     gltf.scene.updateMatrixWorld(true);
     const parts: Part[] = [];
     gltf.scene.traverse((o) => {
@@ -246,25 +215,50 @@ function useParts(fillColor: THREE.Color) {
       geom.applyMatrix4(new THREE.Matrix4().multiplyMatrices(TO_VIEW, mesh.matrixWorld));
       parts.push(makePart((mesh.userData.part as string | undefined) ?? mesh.name, geom, fillColor));
     });
-    parts.push(makePart(MOTOR_PART, motorGeometry(), fillColor));
+    // Size of the whole assembly, for splitting sliver triangles.
+    const all = new THREE.Box3();
+    for (const p of parts) all.union(p.box);
+    const maxLen = all.getSize(new THREE.Vector3()).length() / 25;
+    parts.forEach((p, i) => {
+      const geom = splitLong(p.fill.geometry, maxLen);
+      if (geom !== p.fill.geometry) parts[i] = makePart(p.name, geom, fillColor);
+    });
     const cad = new Map(parts.map((p) => [p.name, p.fill.geometry]));
-    for (const m of MIRRORED) {
-      const src = cad.get(m.from);
-      if (src) parts.push(makePart(m.name, mirrored(src), fillColor));
+    for (const [name, geom] of EXTRAS[project.slug]?.(cad, TO_VIEW) ?? []) parts.push(makePart(name, geom, fillColor));
+    for (const m of project.motion?.parts ?? []) {
+      const part = parts.find((p) => p.name === m.name);
+      if (!part) continue;
+      part.turn = {
+        pivot: new THREE.Vector3(...m.pivot).applyMatrix4(TO_VIEW),
+        axis: new THREE.Vector3(...m.axis).transformDirection(TO_VIEW),
+        angle: THREE.MathUtils.degToRad(m.angle),
+      };
     }
-    for (const sh of ALL_SHAPES) parts.push(makePart(sh.name, cadFrame(shapeGeometry(sh)), fillColor));
-    for (const sc of ALL_SCREWS) parts.push(makePart(sc.name, cadFrame(screwGeometry(sc)), fillColor));
     return parts;
-  }, [gltf, fillColor]);
+  }, [gltf, fillColor, project]);
 }
 
-const isFocused = (chapterIndex: number, name: string) => {
-  const f = chapters[chapterIndex].focus;
+const isFocused = (project: Project, chapterIndex: number, name: string) => {
+  const f = project.chapters[chapterIndex].focus;
   return f === "*" || f.includes(name);
 };
-const offsetOf = (chapterIndex: number, name: string): Vec3 => chapters[chapterIndex].offsets[name] ?? [0, 0, 0];
+/** Where a part sits in a chapter: its set offset, or its automatic explode, plus the chapter's lift. */
+const offsetOf = (project: Project, chapterIndex: number, part: { name: string; center: THREE.Vector3 }, middle: THREE.Vector3): Vec3 => {
+  const ch = project.chapters[chapterIndex];
+  const focused = ch.focus === "*" || ch.focus.includes(part.name);
+  const set = ch.offsets[part.name];
+  let o: Vec3 = [0, 0, 0];
+  if (set) o = set;
+  else if (ch.explode && focused) {
+    const e = typeof ch.explode === "number" ? [ch.explode, ch.explode, ch.explode] : ch.explode;
+    o = [(part.center.x - middle.x) * e[0], (part.center.y - middle.y) * e[1], (part.center.z - middle.z) * e[2]];
+  }
+  if (ch.lift && focused) o = [o[0] + ch.lift[0], o[1] + ch.lift[1], o[2] + ch.lift[2]];
+  return o;
+};
 
-function Rocket({
+function Model({
+  project,
   chapter,
   hoverItem,
   onHoverPart,
@@ -287,12 +281,21 @@ function Rocket({
     }),
     [surfaceVar],
   );
-  const parts = useParts(colors.fill);
+  const parts = useParts(project, colors.fill);
+  const BASE = useMemo(() => new THREE.Quaternion().setFromEuler(new THREE.Euler(...project.base, "ZYX")), [project]);
+  const { chapters } = project;
   const byName = useMemo(() => new Map(parts.map((p) => [p.name, p])), [parts]);
 
   const spin = useRef<THREE.Group>(null);
   const shift = useRef<THREE.Group>(null);
   const roll = useRef<THREE.Group>(null);
+  const inner = useRef<THREE.Group>(null);
+  // The idle motion turns the model about the middle of the whole assembly.
+  const pivot = useMemo(() => {
+    const box = new THREE.Box3();
+    for (const p of parts) box.union(p.box);
+    return box.getCenter(new THREE.Vector3());
+  }, [parts]);
   const hovered = useRef<string | null>(null);
   const missed = missedRef;
   const state = useRef({
@@ -310,12 +313,19 @@ function Rocket({
   useEffect(() => onReady?.(), [onReady]);
 
   // Frame the focused parts (with their offsets) to fill the canvas.
+  // Middle of the chapter's focused parts, which its automatic explode pushes away from.
+  const middle = useMemo(() => {
+    const box = new THREE.Box3();
+    for (const p of parts) if (isFocused(project, chapter, p.name)) box.union(p.box);
+    return box.isEmpty() ? pivot.clone() : box.getCenter(new THREE.Vector3());
+  }, [parts, project, chapter, pivot]);
+
   const frame = useMemo(() => {
     const box = new THREE.Box3();
     const sel = selected ? parts.find((p) => p.name === selected) : undefined;
     for (const p of sel ? [sel] : parts) {
-      if (!sel && !isFocused(chapter, p.name)) continue;
-      const o = new THREE.Vector3(...offsetOf(chapter, p.name));
+      if (!sel && !isFocused(project, chapter, p.name)) continue;
+      const o = new THREE.Vector3(...offsetOf(project, chapter, p, middle));
       box.union(p.box.clone().translate(o));
     }
     // Don't fly so close to a tiny screw that it fills the screen.
@@ -334,7 +344,7 @@ function Rocket({
     const pad = preview ? 1.08 : sel ? 1.9 : 1.22;
     const dist = Math.max(ext.y / t, ext.x / (t * aspect)) * pad + ext.z;
     return { center, dist };
-  }, [parts, chapter, size.width, size.height, preview, selected]);
+  }, [parts, chapter, size.width, size.height, preview, selected, project, BASE, middle]);
 
   useEffect(() => {
     state.current.resetting = true;
@@ -413,7 +423,12 @@ function Rocket({
   const tmp = useMemo(() => new THREE.Vector3(), []);
   const tmpColor = useMemo(() => new THREE.Color(), []);
 
-  useFrame((_, rawDt) => {
+  const tq = useMemo(() => new THREE.Quaternion(), []);
+  const tv = useMemo(() => new THREE.Vector3(), []);
+  const tw = useMemo(() => new THREE.Vector3(), []);
+  const reduceMotion = useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
+
+  useFrame(({ clock }, rawDt) => {
     const dt = Math.min(rawDt, 0.05);
     const s = state.current;
     const k = s.first ? 1 : 1 - Math.exp(-dt * 5);
@@ -428,11 +443,14 @@ function Rocket({
     if (s.resetting && !s.dragging) s.userQ.slerp(qa.identity(), k);
     spin.current?.quaternion.copy(s.userQ);
 
-    // Idle roll around the rocket's long axis on the overview.
+    // Idle motion on the overview: rockets roll about their long axis, everything else turns like a turntable.
     const idle = preview || chapter === 0;
     if (idle) s.roll += dt * (preview ? 0.45 : 0.25);
     else s.roll += (Math.round(s.roll / (Math.PI * 2)) * Math.PI * 2 - s.roll) * k;
-    if (roll.current) roll.current.rotation.x = s.roll;
+    if (roll.current) {
+      if (project.idle === "roll") roll.current.rotation.set(s.roll, 0, 0);
+      else roll.current.rotation.set(0, s.roll, 0);
+    }
 
     s.center.lerp(frame.center, k);
     s.dist += (frame.dist / zoom - s.dist) * k;
@@ -445,15 +463,34 @@ function Rocket({
     cam.far = s.dist * 3 + 3000;
     cam.updateProjectionMatrix();
 
+    // How far open the mechanism is (0 closed, 1 open): move out, hold, move back, hold.
+    let opening = 0;
+    const motion = project.motion;
+    if (motion && !reduceMotion) {
+      const t = (clock.elapsedTime / motion.period) % 1;
+      const ease = (x: number) => x * x * (3 - 2 * x);
+      const tr = motion.travel;
+      if (t < tr) opening = ease(t / tr);
+      else if (t < 0.5) opening = 1;
+      else if (t < 0.5 + tr) opening = 1 - ease((t - 0.5) / tr);
+    }
+
     const item = hoverItem != null ? chapters[chapter].items[hoverItem] : undefined;
     for (const p of parts) {
-      const focus = isFocused(chapter, p.name) ? 1 : 0;
+      const focus = isFocused(project, chapter, p.name) ? 1 : 0;
       const accent =
         (item?.parts.includes(p.name) || hovered.current === p.name || selected === p.name) && focus ? 1 : 0;
       p.focus += (focus - p.focus) * k;
       p.accent += (accent - p.accent) * kFast;
-      tmp.set(...offsetOf(chapter, p.name));
-      p.group.position.lerp(tmp, k);
+      tmp.set(...offsetOf(project, chapter, p, middle));
+      p.shift.lerp(tmp, k);
+      p.group.position.copy(p.shift);
+      if (p.turn) {
+        // Turn about the part's own pivot: rotate, then move the pivot back where it was.
+        tq.setFromAxisAngle(p.turn.axis, p.turn.angle * opening);
+        p.group.quaternion.copy(tq);
+        p.group.position.add(tv.copy(p.turn.pivot).sub(tw.copy(p.turn.pivot).applyQuaternion(tq)));
+      }
 
       p.fill.material.opacity = p.focus;
       p.fill.material.depthWrite = p.focus > 0.5;
@@ -470,7 +507,7 @@ function Rocket({
 
     // Numbered markers and the line joining them, projected onto the canvas.
     const ov = overlay?.current;
-    if (ov && roll.current) {
+    if (ov && inner.current) {
       const pts: string[] = [];
       chapters[chapter].items.forEach((it, i) => {
         const el = ov.markers[i];
@@ -480,7 +517,7 @@ function Rocket({
         const p = byName.get(it.parts[0]);
         if (!p) return;
         const anchor = new THREE.Vector3().copy(p.center).add(p.group.position);
-        roll.current!.localToWorld(anchor).project(camera);
+        inner.current!.localToWorld(anchor).project(camera);
         const x = (anchor.x * 0.5 + 0.5) * size.width;
         const y = (-anchor.y * 0.5 + 0.5) * size.height;
         el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
@@ -519,13 +556,16 @@ function Rocket({
         <group ref={shift}>
           <group
             ref={roll}
+            position={pivot}
             onPointerMove={preview ? undefined : onOver}
             onPointerOut={preview ? undefined : onOut}
             onClick={preview ? undefined : onClick}
           >
-            {parts.map((p) => (
-              <primitive key={p.name} object={p.group} />
-            ))}
+            <group ref={inner} position={pivot.clone().negate()}>
+              {parts.map((p) => (
+                <primitive key={p.name} object={p.group} />
+              ))}
+            </group>
           </group>
         </group>
       </group>
@@ -533,12 +573,13 @@ function Rocket({
   );
 }
 
-export default function RocketScene(props: Props) {
-  // Clicks on empty space arrive on the Canvas; the Rocket decides what they mean.
+export default function ModelScene(props: Props) {
+  // Clicks on empty space arrive on the Canvas; the Model decides what they mean.
   const missed = useRef<() => void>(() => {});
   return (
     <Canvas
       onPointerMissed={() => missed.current()}
+      frameloop={props.paused ? "never" : "always"}
       flat
       dpr={[1, 2]}
       camera={{ fov: FOV, near: 10, far: 60000, position: [0, 0, 4000] }}
@@ -546,10 +587,8 @@ export default function RocketScene(props: Props) {
       style={{ touchAction: props.preview ? "auto" : "pan-y", cursor: props.preview ? "pointer" : "grab" }}
     >
       <Suspense fallback={null}>
-        <Rocket {...props} missedRef={missed} />
+        <Model key={props.project.slug} {...props} missedRef={missed} />
       </Suspense>
     </Canvas>
   );
 }
-
-useGLTF.preload(MODEL_URL);

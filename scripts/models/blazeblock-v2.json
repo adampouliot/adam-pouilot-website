@@ -1,0 +1,23 @@
+{
+  "groups": [
+    {
+      "name": "Arduino Nano",
+      "match": "nano|atmega|ftdi|smt_resistor|mini ?usb|header|reset|crystal|cap106|capc|^integrado",
+      "anchor": "^nano-board"
+    },
+    {
+      "name": "Sensor",
+      "match": "^(can|seal|negative_cover|main_cover)",
+      "anchor": "^can"
+    },
+    {
+      "name": "Voltage regulator",
+      "match": "^(ht30|fillet|chamfer)"
+    }
+  ],
+  "absorbBelow": 15,
+  "maxTriangles": 3000,
+  "keep": [
+    "^(?!part \\d)(?!body\\d)"
+  ]
+}

@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { sendContactMessage } from "@/lib/contact.functions";
-import { RocketTile } from "@/components/rocket/RocketTile";
+import { ModelTile } from "@/components/model/ModelTile";
+import { projects } from "@/projects";
 import headshot from "@/assets/images/adam-pouliot-headshot.png";
 import headshotFramed from "@/assets/adam-pouliot-headshot-framed.png";
 import katoDoGood from "@/assets/images/kato-do-good-accelerator.png";
@@ -494,7 +495,11 @@ function Index() {
                 body: "Led my high school's competition rocketry club and built a custom active airbrake system that deployed mid-flight to hit a target altitude. In college I designed and flew my own rockets from scratch, earning Level 1 and Level 2 high-powered rocketry certifications. One crashed from 2,000 feet; I rebuilt it and flew it again a month later. I now run the high-powered certification program for the Terrapin Rocket Team at UMD, guiding members through their own L1 and L2 flights.",
                 media: rocketMedia,
                 tags: ["Hardware", "Aerospace", "High school → college", "Leadership"],
-                model: true,
+                models: [
+                  { slug: "l2-rocket", label: "Onyx II · L2 rocket" },
+                  { slug: "tarc-2022", label: "TARC 2022 rocket" },
+                  { slug: "abs", label: "Airbrake system" },
+                ],
               },
               {
                 title: "BlazeBlock",
@@ -502,16 +507,38 @@ function Index() {
                 body: "A UV/IR flame detection device that alerts homeowners within seconds of ignition instead of the minutes a standard smoke detector takes. In side-by-side tests it detected fires 83% faster on average. I built the working prototype in high school, placed third at the Howard County Engineering Expo, received feedback from my local fire department, and filed a patent.",
                 media: blazeMedia,
                 tags: ["Hardware", "Fire safety"],
+                models: [
+                  { slug: "blazeblock-v2", label: "BlazeBlock V2" },
+                  { slug: "blazeblock", label: "V1 prototype" },
+                  { slug: "blazeblock-site", label: "Construction site" },
+                ],
+              },
+              {
+                title: "RC turbofan",
+                meta: "Weekend build · High school",
+                body: "A small turbofan I designed and built in one Friday night in high school, around the motor from an old RC car: a bladed fan up front, the motor right behind it, and a casing that tapers into a nozzle.",
+                tags: ["Hardware", "Weekend build"],
+                models: [{ slug: "turbofan", label: "RC turbofan" }],
+                wide: true,
               },
             ].map((p) => (
-              <article key={p.title} className="flex min-w-0 flex-col bg-card">
+              <article key={p.title} className={`flex min-w-0 flex-col bg-card ${"wide" in p ? "lg:col-span-2" : ""}`}>
                 <div className="flex items-center justify-between gap-4 border-b border-border px-6 py-5 sm:px-10">
                   <h3 className="font-display text-2xl uppercase tracking-[-0.03em] sm:text-3xl">{p.title}</h3>
-                  {p.media[0].href && <OpenLink href={p.media[0].href}>Watch</OpenLink>}
+                  {p.media?.[0].href && <OpenLink href={p.media[0].href}>Watch</OpenLink>}
                 </div>
-                <div className="flex min-w-0 flex-1 flex-col gap-6 px-6 py-8 sm:px-10">
-                  {"model" in p && p.model && <RocketTile />}
-                  <MediaStrip items={p.media} />
+                <div className={`flex min-w-0 flex-1 flex-col gap-6 px-6 py-8 sm:px-10 ${"wide" in p ? "lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-10" : ""}`}>
+                  <div className={"wide" in p ? "lg:row-span-4" : "contents"}>
+                    <ModelTile project={projects[p.models[0].slug]} label={p.models[0].label} />
+                  </div>
+                  {p.models.length > 1 && (
+                    <div className="grid grid-cols-2 gap-3">
+                      {p.models.slice(1).map((m) => (
+                        <ModelTile key={m.slug} project={projects[m.slug]} label={m.label} small />
+                      ))}
+                    </div>
+                  )}
+                  {p.media && <MediaStrip items={p.media} />}
                   <Mono className="text-primary">{p.meta}</Mono>
                   <p className="text-[15px] leading-relaxed text-foreground/90">{p.body}</p>
                   <div className="mt-auto pt-2">
