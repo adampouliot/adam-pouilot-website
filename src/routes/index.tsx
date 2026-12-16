@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { sendContactMessage } from "@/lib/contact.functions";
+import { RocketTile } from "@/components/rocket/RocketTile";
 import headshot from "@/assets/images/adam-pouliot-headshot.png";
 import headshotFramed from "@/assets/adam-pouliot-headshot-framed.png";
 import katoDoGood from "@/assets/images/kato-do-good-accelerator.png";
@@ -493,6 +494,7 @@ function Index() {
                 body: "Led my high school's competition rocketry club and built a custom active airbrake system that deployed mid-flight to hit a target altitude. In college I designed and flew my own rockets from scratch, earning Level 1 and Level 2 high-powered rocketry certifications. One crashed from 2,000 feet; I rebuilt it and flew it again a month later. I now run the high-powered certification program for the Terrapin Rocket Team at UMD, guiding members through their own L1 and L2 flights.",
                 media: rocketMedia,
                 tags: ["Hardware", "Aerospace", "High school → college", "Leadership"],
+                model: true,
               },
               {
                 title: "BlazeBlock",
@@ -508,6 +510,7 @@ function Index() {
                   {p.media[0].href && <OpenLink href={p.media[0].href}>Watch</OpenLink>}
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col gap-6 px-6 py-8 sm:px-10">
+                  {"model" in p && p.model && <RocketTile />}
                   <MediaStrip items={p.media} />
                   <Mono className="text-primary">{p.meta}</Mono>
                   <p className="text-[15px] leading-relaxed text-foreground/90">{p.body}</p>
