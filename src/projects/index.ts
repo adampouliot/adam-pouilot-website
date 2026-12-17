@@ -9,8 +9,8 @@ import { blazeblock } from "./blazeblock";
 import { blazeblockV2 } from "./blazeblock-v2";
 import { blazeblockSite } from "./blazeblock-site";
 
-/** Every project with a walkthrough, in the order "next" goes through them. */
-const order = [
+/** Every project with a walkthrough. */
+const all = [
   l1Rocket,
   l2Rocket,
   tarc2022,
@@ -22,7 +22,4 @@ const order = [
   turbofan,
 ];
 
-export const projects: Record<string, Project> = Object.fromEntries(order.map((p) => [p.slug, p]));
-
-export const projectAfter = (slug: string) =>
-  order[(order.findIndex((p) => p.slug === slug) + 1) % order.length];
+export const projects: Record<string, Project> = Object.fromEntries(all.map((p) => [p.slug, p]));

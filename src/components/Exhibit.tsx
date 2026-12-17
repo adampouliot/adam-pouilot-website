@@ -6,7 +6,21 @@ import { looks, sheetOf } from "@/print/looks";
 import type { SheetProps } from "@/print/Sheet";
 import { Sheets } from "@/print/Sheets";
 import type { Project } from "@/print/types";
-import { projectAfter } from "@/projects";
+
+/** A text with some of its words opening other projects. */
+const linked = (text: string, links: Record<string, string> = {}) => {
+  const words = Object.keys(links);
+  if (!words.length) return text;
+  return text.split(new RegExp(`(${words.join("|")})`)).map((part) =>
+    links[part] ? (
+      <ProjectLink key={part} slug={links[part]} className="go">
+        {part}
+      </ProjectLink>
+    ) : (
+      part
+    ),
+  );
+};
 
 /** One project's walkthrough: a sheet of its own, on top of the home page. */
 export function Exhibit({ project }: { project: Project }) {
@@ -27,37 +41,28 @@ export function Exhibit({ project }: { project: Project }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [film]);
 
-  const beats = useMemo(() => {
-    const next = projectAfter(project.slug);
-    return project.beats.map((b, i) => ({
-      view: project.view,
-      ...b,
-      text: (
-        <p>
-          {b.text}
-          {b.film && (
-            <>
-              {" "}
-              <button type="button" className="go" onClick={() => setFilm(b.film ?? null)}>
-                Watch it
-              </button>
-              .
-            </>
-          )}
-          {i === project.beats.length - 1 && (
-            <>
-              {" "}
-              Next up is{" "}
-              <ProjectLink slug={next.slug} className="go">
-                {next.name}
-              </ProjectLink>
-              .
-            </>
-          )}
-        </p>
-      ),
-    }));
-  }, [project]);
+  const beats = useMemo(
+    () =>
+      project.beats.map((b) => ({
+        view: project.view,
+        ...b,
+        text: (
+          <p>
+            {linked(b.text, b.links)}
+            {b.film && (
+              <>
+                {" "}
+                <button type="button" className="go" onClick={() => setFilm(b.film ?? null)}>
+                  Watch it
+                </button>
+                .
+              </>
+            )}
+          </p>
+        ),
+      })),
+    [project],
+  );
   const sheets = useMemo<SheetProps[]>(
     () => [
       {

@@ -53,7 +53,7 @@ const HELLO: Beat[] = [
 const TOWN: Figure = [{ model: collegePark }];
 /** Turned so that every building Kato lists is in view, and none of them behind the text. */
 const FROM_ABOVE = {
-  view: [0.8, 1.4, 0],
+  view: [0.95, 1.4, 0],
   tallView: [0.85, 0, 0],
   frame: APARTMENTS,
   whole: true,
@@ -76,18 +76,34 @@ const KATO: Beat[] = [
     focus: [...APARTMENTS, ...ROADS],
     spot: APARTMENTS,
     grow: APARTMENTS,
-    growBy: 2.2,
+    growBy: 2.4,
   },
   {
     text: (
       <p>
-        Nearly 15,000 people have used it without us paying for a single ad, and several property
-        managers are paying customers now. It&apos;s been{" "}
+        It&apos;s been{" "}
         <Out href="https://youtu.be/8rZsTD7p6P0?si=MZjiwlSzEfN6Ljhe&t=854">on TV</Out> and in{" "}
         <Out href="https://today.umd.edu/finding-an-off-campus-apartment-can-be-stressful-a-student-created-platform-aims-to-change-that">
           Maryland Today
         </Out>
+        , and it won Best in Customer Discovery at{" "}
+        <Out href="https://www.rhsmith.umd.edu/centers-initiatives/dingman-lamone-center/initiatives-programs/pitch-dingman-competition">
+          Pitch Dingman
+        </Out>
         .
+      </p>
+    ),
+    numbers: [
+      ["~15,000", "people have used it"],
+      ["685+", "apartments listed"],
+      ["135+", "sublets up"],
+      ["$6,000", "in prizes and grants"],
+    ],
+  },
+  {
+    text: (
+      <p>
+        Several property managers are paying customers now, and we&apos;ve never paid for an ad.
       </p>
     ),
     photo: {
@@ -183,7 +199,11 @@ const ROCKETS: Beat[] = [
   },
   {
     text: (
-      <p>That&apos;s the top half, on a table. I rebuilt it and flew it again a month later.</p>
+      <p>
+        That&apos;s the top half, on a table. I rebuilt it and flew it again a month later. Now I
+        run <span className="whitespace-nowrap">high-powered</span> certification for the Terrapin
+        Rocket Team.
+      </p>
     ),
     photo: {
       src: "/projects/l1-rocket/aftermath.jpg",
@@ -327,6 +347,12 @@ export function Home({ covered }: { covered: boolean }) {
         look: looks.shell,
         word: "Startup Shell",
         beats: SHELL,
+        mark: {
+          src: "/projects/startup-shell/mark.png",
+          alt: "Startup Shell",
+          href: "https://startupshell.org",
+          size: [544, 258],
+        },
         figure: BUILDING,
       },
       {

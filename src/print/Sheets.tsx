@@ -88,6 +88,7 @@ export function Sheets({
             <div
               key={id}
               id={id}
+              data-place=""
               className="absolute"
               style={{ top: `${starts[i] * STEP * 100}svh` }}
             />

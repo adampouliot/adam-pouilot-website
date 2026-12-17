@@ -43,13 +43,13 @@ const frameFor = (
   const [left, right] = [Math.max(width * 0.3, beside + 12), width * 0.96];
   return { x: (left + right) / 2, y: top + h / 2, w: right - left, h };
 };
-/** The same over the whole width, for the map, which leaves room for the sentence itself. Where
+/** The whole sheet, for the map, which leaves the corner with the text empty by itself. Where
     it isn't wide enough for that it goes to the right, so that it runs off the sheet there. */
-const MAP = 1.165; // half its width, to the height of the frame
+const MAP = 0.93; // half its width, to the height of the frame
 const wholeFrameFor: typeof frameFor = (wide, width, height, say, word, beside) => {
-  if (!wide) return { ...frameFor(wide, width, height, say, word, beside), w: width - 48 };
+  if (!wide) return { ...frameFor(wide, width, height, say - 50, word, beside), w: width - 48 };
   const top = Math.min(56, height * 0.05);
-  const h = height - top - word;
+  const h = height * 0.93 - top;
   return { x: Math.max(width / 2, width - h * MAP), y: top + h / 2, w: width - 112, h };
 };
 
@@ -60,6 +60,8 @@ export type SheetProps = {
   look: Look;
   word: string;
   beats: Beat[];
+  /** Whose sheet it is: a logo that stays in the corner through all its beats. */
+  mark?: { src: string; alt: string; href: string; size: [number, number] };
   /** What its drawings are of. */
   figure?: Figure;
   /** Names what is under the pointer, if it has a name. */
@@ -72,6 +74,7 @@ export function Sheet({
   look,
   word,
   beats,
+  mark,
   figure,
   nameOf,
   onOpen,
@@ -126,7 +129,7 @@ export function Sheet({
     /** Whether the drawing can just move from one beat to another. Not past a photo, and
         not from one part in focus back to everything, which would all jump out at once. */
     const moves = (a: number, b: number) =>
-      !beats.slice(Math.min(a, b), Math.max(a, b) + 1).some((x) => x.photo) &&
+      !beats.slice(Math.min(a, b), Math.max(a, b) + 1).some((x) => x.photo || x.numbers) &&
       !(beats[a].focus && !beats[b].focus);
 
     const prepare = (p: NonNullable<typeof press>) => {
@@ -218,7 +221,7 @@ export function Sheet({
         height,
         wide,
         look,
-        block: wanted ? null : block,
+        block: wanted || beats[goal].numbers ? null : block,
         from: beats[i],
         to: beats[Math.min(i + 1, beats.length - 1)],
         t: at - i,
@@ -317,7 +320,14 @@ export function Sheet({
       ref={page}
       data-on={start === 0 ? "" : undefined}
       className="sheet absolute inset-0 overflow-hidden"
-      style={{ "--paper": look.paper, "--ink": look.ink, "--spot": look.spot } as CSSProperties}
+      style={
+        {
+          "--paper": look.paper,
+          "--ink": look.ink,
+          "--spot": look.spot,
+          "--blank": look.blank,
+        } as CSSProperties
+      }
       // Reading on with the Tab key brings up what is being read.
       onFocusCapture={(e) => {
         const i = e.target.closest<HTMLElement>(".say")?.dataset.beat;
@@ -328,11 +338,14 @@ export function Sheet({
       <canvas
         ref={canvas}
         role="img"
+        aria-hidden={!!beats[beat].numbers}
         aria-label={beats[beat].photo?.alt ?? `Drawing: ${word}`}
         className="absolute inset-0 h-full w-full"
         style={{ cursor: pick && onOpen ? "pointer" : undefined }}
         onPointerMove={(e) => e.pointerType !== "touch" && point(find(e))}
         onPointerLeave={unpoint}
+        // It can't be selected itself, so a press on it wouldn't let go of what is.
+        onPointerDown={() => window.getSelection()?.removeAllRanges()}
         onClick={(e) => {
           const found = find(e);
           if (found && onOpen) onOpen(found);
@@ -368,6 +381,29 @@ export function Sheet({
               <div className="room">{plate(b.photo, i)}</div>
             </div>
           ),
+      )}
+
+      {beats.map(
+        (b, i) =>
+          b.numbers && (
+            <ul key={i} className="numbers" data-on={i === beat || undefined}>
+              {b.numbers.map(([figure, of]) => (
+                <li key={of}>
+                  <strong>{figure}</strong> {of}
+                </li>
+              ))}
+            </ul>
+          ),
+      )}
+      {mark && (
+        <a
+          href={mark.href}
+          target="_blank"
+          rel="noreferrer"
+          className="absolute left-5 top-5 w-[clamp(6rem,12vw,13rem)] sm:left-8 sm:top-7"
+        >
+          <img src={mark.src} alt={mark.alt} width={mark.size[0]} height={mark.size[1]} />
+        </a>
       )}
 
       {pick && nameOf && (

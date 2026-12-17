@@ -171,7 +171,17 @@ html[data-wait] .sheet {
 .sheet:not([data-on]) * {
   pointer-events: none !important;
 }
+/* Only the text that is up can be selected, and never a picture */
+.sheet:not([data-on]),
+.say:not([data-on]),
+.numbers:not([data-on]),
+.sheet canvas,
+.sheet img {
+  user-select: none;
+  -webkit-user-select: none;
+}
 .sheet ::selection {
+  color: var(--ink);
   background: var(--spot);
 }
 
@@ -194,6 +204,9 @@ html[data-wait] .sheet {
 
 /* Sentences take each other's place; there is never a moment with two or none */
 .say {
+  position: relative;
+  /* Over the word, which is taller than it looks when it is selected */
+  z-index: 1;
   grid-area: 1 / 1;
   max-width: 34ch;
   font-size: clamp(1.1875rem, min(1.7vw, 3vh), 2.25rem);
@@ -205,9 +218,52 @@ html[data-wait] .sheet {
 }
 .say[data-on] {
   opacity: 1;
+  pointer-events: auto;
 }
 .say:not([data-on]) * {
   pointer-events: none;
+}
+
+/* Figures, as large as four of them fit, above the sentence or beside it */
+.numbers {
+  position: absolute;
+  inset: 1.25rem 1.25rem auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  opacity: 0;
+  pointer-events: none;
+}
+.numbers[data-on] {
+  opacity: 1;
+}
+.numbers[data-on] > li {
+  pointer-events: auto;
+}
+.numbers > li {
+  width: fit-content;
+  font-size: clamp(1.0625rem, min(1.7vw, 3vh), 2.25rem);
+  font-weight: 500;
+  line-height: 1.2;
+}
+.numbers strong {
+  display: block;
+  font-family: "Dela Gothic One", "Arial Black", sans-serif;
+  font-size: min(15vw, 8.5vh);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--blank);
+}
+@media (min-width: 900px), (min-width: 560px) and (min-aspect-ratio: 5/4) {
+  .numbers {
+    inset: clamp(1rem, 4vh, 2rem) 2rem calc(var(--bar) + clamp(1rem, 4vh, 2rem)) max(46vw, 27rem);
+    justify-content: space-between;
+    gap: 0;
+  }
+  .numbers strong {
+    font-size: min(9vw, 15vh, calc((100vw - 29rem) / 5.2));
+  }
 }
 
 .go {

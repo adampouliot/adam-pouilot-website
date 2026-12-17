@@ -92,7 +92,7 @@ OpenStreetMap's footprint at the county's LiDAR heights
 (`bun scripts/models/idea-factory.ts`).
 
 Each project's beats, part names and camera angle live in `src/projects/`, listed in
-`src/projects/index.ts` in the order "Next up" goes through them. A beat can fill parts
+`src/projects/index.ts`. A beat can open other projects from its text with `links`, fill parts
 with the `spot` colour, keep only some in `focus`, pull them apart with `offsets` or
 `explode`, and end on a `photo` (kept in `public/projects/<slug>/`). A project can also set
 `motion` for a mechanism, which a beat opens with `open`, as the airbrake does.

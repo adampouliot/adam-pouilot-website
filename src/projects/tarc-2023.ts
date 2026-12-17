@@ -35,6 +35,7 @@ export const tarc2023: Project = {
     },
     {
       text: "So I built brakes into the middle of it. These flaps come out through slots in the side.",
+      links: { brakes: "abs" },
       focus: [...AIRBRAKE, "Airbrake band"],
       spot: [...FLAPS, "Centre gear"],
       view: [0.4, 0.75, 0.1],

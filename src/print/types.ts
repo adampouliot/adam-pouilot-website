@@ -70,8 +70,13 @@ export type Photo = {
   ground?: string;
 };
 
-/** One thing a sheet says, and what it shows meanwhile: a drawing, or a photo. */
-export type Beat = Pose & { text: ReactNode; photo?: Photo };
+/** One thing a sheet says, and what it shows meanwhile: a drawing, a photo, or numbers. */
+export type Beat = Pose & {
+  text: ReactNode;
+  photo?: Photo;
+  /** Set very large, each with what it counts. */
+  numbers?: [figure: string, of: string][];
+};
 
 /** The colours a sheet is printed in. Everything on it is one of these. */
 export type Look = { paper: string; ink: string; blank: string; spot: string };
@@ -86,6 +91,9 @@ export type Project = Model & {
   /** How it lies on the sheet, unless a beat turns it. */
   view: Vec3;
   beats: (Beat & {
+    text: string;
+    /** Words in the text that open another project, by its slug. */
+    links?: Record<string, string>;
     /** YouTube id of a film to offer. */
     film?: string;
   })[];

@@ -47,7 +47,11 @@ export const blazeblockV2: Project = {
       view: [0.5, -0.5, 0],
     },
     {
-      text: "Here it is on a windowsill, watching for fires. The light goes red if it sees one.",
+      text: "Here it is on a windowsill, watching for fires. The light goes red if it sees one. There's also the first one I made, and one for construction sites.",
+      links: {
+        "the first one I made": "blazeblock",
+        "one for construction sites": "blazeblock-site",
+      },
       photo: {
         src: "/projects/blazeblock/on-the-windowsill.jpg",
         size: [768, 1024],
