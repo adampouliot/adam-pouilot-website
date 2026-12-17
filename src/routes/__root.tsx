@@ -13,11 +13,16 @@ import { looks } from "@/print/looks";
 
 import appCss from "../styles.css?url";
 
+/** For search engines and link previews. */
+const ABOUT =
+  "Co-founder of Kato, Director of Partnerships at Startup Shell, and a senior at Maryland who builds rockets.";
+
 /** A sheet with nothing on it but type. */
 function PlainSheet({ word, children }: { word: string; children: ReactNode }) {
   const { paper, ink, spot } = looks.plain;
   return (
     <main
+      data-on=""
       className="sheet flex min-h-dvh flex-col justify-end px-5 pb-5 sm:px-8 sm:pb-6"
       style={{ "--paper": paper, "--ink": ink, "--spot": spot } as CSSProperties}
     >
@@ -76,33 +81,27 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Adam Pouliot" },
       {
         name: "description",
-        content:
-          "Adam Pouliot — Co-Founder & CEO of Kato Housing and student at the University of Maryland.",
+        content: ABOUT,
       },
+      { name: "theme-color", content: looks.plain.paper },
       { name: "author", content: "Adam Pouliot" },
       { property: "og:title", content: "Adam Pouliot" },
       {
         property: "og:description",
-        content:
-          "Adam Pouliot — Co-Founder & CEO of Kato Housing and student at the University of Maryland.",
+        content: ABOUT,
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
     links: [
-      {
-        rel: "preconnect",
-        href: "https://fonts.googleapis.com",
-      },
-      {
-        rel: "preconnect",
-        href: "https://fonts.gstatic.com",
-        crossOrigin: "anonymous",
-      },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Hanken+Grotesk:wght@400..700&display=swap",
-      },
+      // With the page, so that the name doesn't change its shape after it is there.
+      ...["dela-gothic-one", "hanken-grotesk"].map((font) => ({
+        rel: "preload",
+        as: "font",
+        type: "font/woff2",
+        href: `/fonts/${font}.woff2`,
+        crossOrigin: "anonymous" as const,
+      })),
       {
         rel: "icon",
         type: "image/png",
@@ -122,7 +121,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>

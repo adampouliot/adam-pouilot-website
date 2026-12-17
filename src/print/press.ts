@@ -147,6 +147,8 @@ export type Frame = { x: number; y: number; w: number; h: number };
 export type Job = {
   width: number;
   height: number;
+  /** Whether the picture is beside the text, not above it. */
+  wide: boolean;
   look: Look;
   block?: Block | null;
   from?: Pose;
@@ -159,11 +161,9 @@ export type Job = {
   photo?: { texture: THREE.Texture; focal?: [number, number] } | null;
   /** Where the photo goes, in CSS pixels. */
   place?: { x: number; y: number; w: number; h: number };
-  /** How much of the photo has been printed. */
-  reveal?: number;
   /** Room for the type: height and right edge of the sentence, then of the word. */
   type: [number, number, number, number];
-  /** How much of the drawing has been printed. */
+  /** How much of the photo, or of the colour in the drawing, has been printed. */
   printed?: number;
   /** The pose that says what is in focus and what is in the second colour. */
   now?: Pose;
@@ -249,7 +249,7 @@ function setUp() {
         vec2 c;
         float cell = 9.0 * dpr;
         dot_(gl_FragCoord.xy, cell, 1.0, c);
-        // Printed over what was there, the dark places first, as in a real screen.
+        // The dark places are printed first, as in a real screen.
         vec3 flat_ = sheet(c, textureLod(photo, on(c), 3.0).rgb);
         float dark = 1.0 - dot(flat_, vec3(0.3, 0.59, 0.11));
         float amount = clamp(reveal * 2.0 - 1.0 + dark * min(1.0, reveal * 2.0), 0.0, 1.0);
@@ -398,7 +398,7 @@ function setUp() {
     }
     const laid = (p: Pose) => {
       let l = block.laid.get(p);
-      if (!l) block.laid.set(p, (l = layOut(block, p, frame, width < 900)));
+      if (!l) block.laid.set(p, (l = layOut(block, p, frame, !job.wide)));
       return l;
     };
     const [a, b] = [laid(from!), laid(to!)];
@@ -454,13 +454,19 @@ function setUp() {
     renderer.setClearColor(colour.paper, 1);
     renderer.clear();
 
-    const reveal = job.photo ? (job.reveal ?? 0) : 0;
-    if (block && job.from && reveal < 1 && (job.printed ?? 1) > 0) {
+    const printed = job.printed ?? 1;
+    const soft = Math.min(height * 0.22, 220);
+    const p = (paper.material as THREE.ShaderMaterial).uniforms;
+    p.paper.value.copy(colour.paper);
+    p.soft.value = soft * dpr * 0.3;
+    p.dpr.value = dpr;
+    picture.visible = false;
+    if (block && job.from && !job.photo && printed > 0) {
       pose(job, block);
       // What is picked out changes with the text, all at once.
       const now = job.now ?? job.from;
       const slip = 1 + (job.slip ?? 0) * 4;
-      const pen = (now.pen ?? 1) * (width < 900 ? 0.8 : 1);
+      const pen = (now.pen ?? 1) * (job.wide ? 1 : 0.8);
       for (const p of block.parts) {
         const focus = !now.focus || has(now.focus, p);
         const spot = picked ? picked === p.key || picked === p.slug : has(now.spot, p);
@@ -479,20 +485,21 @@ function setUp() {
       }
       camera.layers.set(LAYER.color);
       renderer.render(block.scene, camera);
+      if (printed < 1) {
+        // The lines are there at once; the colour comes in dots.
+        p.type.value.set(-1e5, 0, -1e5, 0);
+        p.missing.value = 1 - printed;
+        renderer.render(screen, camera);
+      }
       renderer.clearDepth();
       camera.layers.set(LAYER.ink);
       renderer.render(block.scene, camera);
     }
 
-    const soft = Math.min(height * 0.22, 220);
-    const p = (paper.material as THREE.ShaderMaterial).uniforms;
-    p.paper.value.copy(colour.paper);
     p.type.value.set(...job.type).multiplyScalar(dpr);
-    p.soft.value = soft * dpr * 0.3;
-    p.missing.value = 1 - (job.printed ?? 1);
-    p.dpr.value = dpr;
-    picture.visible = !!job.photo && !!job.place && reveal > 0;
-    if (job.photo && job.place && reveal > 0) {
+    p.missing.value = 0;
+    picture.visible = !!job.photo && !!job.place;
+    if (job.photo && job.place) {
       const u = (picture.material as THREE.ShaderMaterial).uniforms;
       const image = job.photo.texture.image as { width: number; height: number };
       u.paper.value.copy(colour.paper);
@@ -501,7 +508,7 @@ function setUp() {
       u.focal.value.set(...(job.photo.focal ?? [0.5, 0.5]));
       const { x, y, w, h } = job.place;
       u.place.value.set(x, height - y - h, w, h).multiplyScalar(dpr);
-      u.reveal.value = reveal;
+      u.reveal.value = printed;
       u.dpr.value = dpr;
     }
     camera.layers.set(LAYER.color);

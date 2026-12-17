@@ -66,6 +66,8 @@ export type Photo = {
   size: [number, number];
   /** Unless it fills the sheet, with the type on top: then this part of it stays in view. */
   fills?: [number, number];
+  /** A colour from it, to read the type on until it has loaded. */
+  ground?: string;
 };
 
 /** One thing a sheet says, and what it shows meanwhile: a drawing, or a photo. */

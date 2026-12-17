@@ -45,6 +45,7 @@ const HELLO: Beat[] = [
       size: [1024, 768],
       alt: "The launch field at Spaceport America under a low sun",
       fills: [0.5, 0.6],
+      ground: "#4a392b",
     },
   },
 ];
@@ -115,7 +116,7 @@ const SHELL: Beat[] = [
     view: [0.42, -0.8, 0],
     spot: ["Startup Shell"],
     frame: ["Startup Shell", "Precast box"],
-    size: 1.1,
+    size: 0.94,
   },
   {
     text: (
@@ -281,6 +282,36 @@ const BYE: Beat[] = [
   },
 ];
 
+/** The place someone was at, kept for when they reload or come back. */
+const HERE = "here";
+const arrive = (step: number, paper: string) => {
+  delete document.documentElement.dataset.wait;
+  try {
+    sessionStorage.setItem(HERE, step ? paper : "");
+  } catch {
+    // Only means that the top of the page shows for a moment.
+  }
+};
+const PAPERS = {
+  kato: looks.kato.paper,
+  "startup-shell": looks.shell.paper,
+  rockets: looks.rockets.paper,
+  blazeblock: looks.blazeblock.paper,
+  airbrake: looks.airbrake.paper,
+  contact: looks.plain.paper,
+};
+/** Runs before anything is painted. The page arrives as its top, which is wrong for someone
+    on their way to a place further down: they get the paper of that place to begin with. */
+const WAIT = `try{
+  var type=(performance.getEntriesByType("navigation")[0]||{}).type;
+  var paper=${JSON.stringify(PAPERS)}[location.hash.slice(1)]||
+    (type!=="navigate"&&sessionStorage.getItem("${HERE}"));
+  if(paper){
+    var d=document.documentElement;d.dataset.wait="";d.style.background=paper;
+    setTimeout(function(){delete d.dataset.wait},8000)
+  }
+}catch(e){}`;
+
 export function Home({ covered }: { covered: boolean }) {
   const navigate = useNavigate();
   const sheets = useMemo<SheetProps[]>(() => {
@@ -327,7 +358,8 @@ export function Home({ covered }: { covered: boolean }) {
 
   return (
     <main inert={covered}>
-      <Sheets sheets={sheets} covered={covered} />
+      <script dangerouslySetInnerHTML={{ __html: WAIT }} />
+      <Sheets sheets={sheets} covered={covered} onArrive={arrive} />
     </main>
   );
 }

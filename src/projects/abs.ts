@@ -6,6 +6,8 @@ import type { Project } from "@/print/types";
  */
 
 const FLAPS = ["Flap1", "Flap2", "Flap3"];
+/** The servo, in all its parts. */
+const SERVO = ["Body1 2", ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map((n) => `Body${n}`)];
 
 export const airbrake: Project = {
   slug: "abs",
@@ -25,6 +27,7 @@ export const airbrake: Project = {
     {
       text: "This sits in the middle of the rocket, shut, until the rocket is going to fly too high.",
       frame: ["Upper Disk", "Lower Disk"],
+      size: 0.86,
     },
     {
       text: "Then the flaps swing out, and the extra drag slows it down so it stops where you want it to.",
@@ -38,8 +41,12 @@ export const airbrake: Project = {
       text: "It only needs one servo. It turns the little gear in the middle, and that one turns all three.",
       spot: ["Body1"],
       view: [0.6, 0.6, 0],
-      focus: [...FLAPS, "Body1", "Upper Disk", "Lower Disk"],
-      offsets: { "Upper Disk": [0, 34, 0], Body1: [0, 12, 0], "Lower Disk": [0, -16, 0] },
+      offsets: {
+        "Upper Disk": [0, 34, 0],
+        Body1: [0, 12, 0],
+        "Lower Disk": [0, -16, 0],
+        ...Object.fromEntries(SERVO.map((name) => [name, [0, 0, 0] as [number, number, number]])),
+      },
       explode: [0.9, 0, 0.9],
     },
     {

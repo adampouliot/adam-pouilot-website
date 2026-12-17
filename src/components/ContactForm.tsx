@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { sendContactMessage } from "@/lib/contact.functions";
 
 const line =
-  "block w-full resize-none border-b-2 border-[var(--ink)] bg-transparent py-1.5 placeholder:text-[color:var(--ink)]/55 focus:outline-none";
+  "block w-full resize-none border-b-2 border-[var(--ink)] bg-transparent py-1.5 placeholder:text-[color:var(--ink)]/70 focus:shadow-[0_2px_0_var(--ink)] focus:outline-none";
 
 /** One line to write on. Where to reply is only asked once there is something to reply to. */
 export function ContactForm() {
@@ -37,7 +37,8 @@ export function ContactForm() {
         placeholder="Write to me here"
         value={message}
         onChange={(e) => setMessage(e.target.value)}
-        className={`${line} max-h-[30dvh] [field-sizing:content]`}
+        // Whole lines, so that a long message isn't cut through the middle of one.
+        className={`${line} mt-3 max-h-[calc(4lh+0.5rem)] pt-0 [field-sizing:content]`}
       />
       {message.trim() && (
         <div className="relative">

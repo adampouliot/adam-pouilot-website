@@ -1,30 +1,24 @@
+/** For when the server can't make a page at all, so it can't lean on anything else in the site
+    but the typefaces. It looks like PlainSheet in routes/__root.tsx. */
 export function renderErrorPage(): string {
   return `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>This page didn't load</title>
+    <title>Oops</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <style>
-      body { font: 15px/1.5 system-ui, -apple-system, sans-serif; background: #fafafa; color: #111; display: grid; place-items: center; min-height: 100vh; margin: 0; padding: 1.5rem; }
-      .card { max-width: 28rem; width: 100%; text-align: center; padding: 2rem; }
-      h1 { font-size: 1.25rem; margin: 0 0 0.5rem; }
-      p { color: #4b5563; margin: 0 0 1.5rem; }
-      .actions { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; }
-      a, button { padding: 0.5rem 1rem; border-radius: 0.375rem; font: inherit; cursor: pointer; text-decoration: none; border: 1px solid transparent; }
-      .primary { background: #111; color: #fff; }
-      .secondary { background: #fff; color: #111; border-color: #d1d5db; }
+      @font-face { font-family: "Dela Gothic One"; src: url("/fonts/dela-gothic-one.woff2") format("woff2"); }
+      @font-face { font-family: "Hanken Grotesk"; src: url("/fonts/hanken-grotesk.woff2") format("woff2"); font-weight: 400 700; }
+      body { margin: 0; min-height: 100vh; min-height: 100dvh; box-sizing: border-box; padding: 1.5rem 2rem; display: flex; flex-direction: column; justify-content: flex-end; background: #f3ede1; color: #1a1730; font: 500 clamp(1.1875rem, 1.7vw, 2.25rem)/1.28 "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif; }
+      p { margin: 0; max-width: 34ch; }
+      h1 { margin: 0; font: 400 min(23vw, calc((100vw - 4rem) / 4), 26vh, 12rem)/1.16 "Dela Gothic One", "Arial Black", sans-serif; letter-spacing: -0.02em; }
+      a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 0.16em; }
     </style>
   </head>
   <body>
-    <div class="card">
-      <h1>This page didn't load</h1>
-      <p>Something went wrong on our end. You can try refreshing or head back home.</p>
-      <div class="actions">
-        <button class="primary" onclick="location.reload()">Try again</button>
-        <a class="secondary" href="/">Go home</a>
-      </div>
-    </div>
+    <p>Something broke and this page didn't load. <a href="">Try again</a> or <a href="/">go to the front page</a>.</p>
+    <h1>Oops</h1>
   </body>
 </html>`;
 }

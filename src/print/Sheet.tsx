@@ -1,43 +1,56 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { flushSync } from "react-dom";
-import type { Deck } from "./deck";
+import { WIDE, type Deck } from "./deck";
 import { getPress, type Block, type Job } from "./press";
 import type { Beat, Figure, Look, Photo } from "./types";
 
 /*
  * A sheet of coloured paper with one subject on it: a picture, a sentence and a
  * very large word. It is there or it isn't. When it comes up its picture is
- * printed in a sixth of a second, and from beat to beat the drawing moves to its
- * next pose, or the photo is printed over it, in not much more.
+ * printed in a fraction of a second. From one drawing to the next the drawing
+ * moves to its new pose. Anything else starts on clean paper: what was there goes
+ * in one frame, text and picture together, and nothing is printed over it.
  *
  * Drawings share the sheet with the word. A photo is shown whole with nothing on
  * top of it: the word goes, and the sentence is set larger beside it.
  */
 
-/** In ms: printing a sheet, moving a drawing, printing a photo over it. */
-const PRINT = 170;
+/** In ms: printing the colour of a drawing, printing a photo, moving a drawing. */
+const PRINT = 180;
+const DEVELOP = 240;
 const MOVE = 340;
-const DEVELOP = 260;
-/** Share of the dots that are there from the first frame. */
-const FIRST = 0.5;
+/** Share of the dots that are there from the first frame. The lines of a drawing all are. */
+const FIRST = 0.4;
 
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 const easeOut = (x: number) => 1 - (1 - x) ** 3;
 
 /** The part of the sheet a drawing is fitted to: above the word and mostly beside the sentence. */
-const frameFor = (width: number, height: number, say: number, word: number): Job["frame"] => {
-  const wide = width >= 900;
-  const top = wide ? 36 : 56;
+const frameFor = (
+  wide: boolean,
+  width: number,
+  height: number,
+  say: number,
+  word: number,
+  /** Where the sentence ends. */
+  beside: number,
+): Job["frame"] => {
+  const top = wide ? Math.min(36, height * 0.05) : 56;
   // Beside the word there is only the sentence to keep out of the way of.
-  const h = height - top - (wide ? word + 50 : say + 40);
-  return { x: width * (wide ? 0.63 : 0.5), y: top + h / 2, w: width * (wide ? 0.66 : 0.88), h };
+  const h = height - top - (wide ? word + 50 : say + 80);
+  if (!wide) return { x: width / 2, y: top + h / 2, w: width * 0.88, h };
+  const [left, right] = [Math.max(width * 0.3, beside + 12), width * 0.96];
+  return { x: (left + right) / 2, y: top + h / 2, w: right - left, h };
 };
-/** The same over the whole width, for drawings that leave room for the sentence themselves. */
-const wholeFrameFor = (width: number, height: number, say: number, word: number) => {
-  if (width < 900) return { ...frameFor(width, height, say, word), x: width / 2, w: width - 48 };
-  const h = height - 56 - word;
-  return { x: width / 2, y: 56 + h / 2, w: width - 112, h };
+/** The same over the whole width, for the map, which leaves room for the sentence itself. Where
+    it isn't wide enough for that it goes to the right, so that it runs off the sheet there. */
+const MAP = 1.165; // half its width, to the height of the frame
+const wholeFrameFor: typeof frameFor = (wide, width, height, say, word, beside) => {
+  if (!wide) return { ...frameFor(wide, width, height, say, word, beside), w: width - 48 };
+  const top = Math.min(56, height * 0.05);
+  const h = height - top - word;
+  return { x: Math.max(width / 2, width - h * MAP), y: top + h / 2, w: width - 112, h };
 };
 
 export type Pick = { key: string; slug: string; name: string; x: number; y: number };
@@ -62,10 +75,13 @@ export function Sheet({
   figure,
   nameOf,
   onOpen,
+  onArrive,
   deck,
   start,
 }: SheetProps & {
   deck: Deck;
+  /** Told which beat of the deck is up, and the colour of its paper. */
+  onArrive: (step: number, paper: string) => void;
   /** The deck's number for its first beat. */
   start: number;
 }) {
@@ -88,6 +104,7 @@ export function Sheet({
       beats.map((_, i) => box.querySelector<HTMLElement>(`${what}[data-beat="${i}"]`)!);
     const [says, plates] = [all(".say"), all(".plate")];
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const wider = window.matchMedia(WIDE);
 
     let frame = 0;
     let seen = "";
@@ -103,12 +120,14 @@ export function Sheet({
     let move = { from: 0, since: 0, takes: 0 };
     /** When the picture started printing, once there is one. */
     let printing: number | null = null;
+    /** Whether the press has taken over from the plain photo it opens with. */
+    let opened = false;
 
-    /** The last drawing at or before a beat. */
-    const drawn = (i: number) => {
-      while (i > 0 && beats[i].photo) i--;
-      return beats[i].photo ? undefined : beats[i];
-    };
+    /** Whether the drawing can just move from one beat to another. Not past a photo, and
+        not from one part in focus back to everything, which would all jump out at once. */
+    const moves = (a: number, b: number) =>
+      !beats.slice(Math.min(a, b), Math.max(a, b) + 1).some((x) => x.photo) &&
+      !(beats[a].focus && !beats[b].focus);
 
     const prepare = (p: NonNullable<typeof press>) => {
       asked = true;
@@ -134,14 +153,12 @@ export function Sheet({
       if (press && !asked && goal > -8 && goal < beats.length + 5) prepare(press);
 
       if (here && goal !== now) {
-        const arriving = now < 0;
-        if (arriving) {
+        if (now >= 0 && moves(now, goal)) {
+          move = { from: at, since: time, takes: still.matches ? 0 : MOVE };
+        } else {
           at = goal;
           printing = null;
           seen = "";
-        } else {
-          const takes = beats[goal].photo || beats[now].photo ? DEVELOP : MOVE;
-          move = { from: at, since: time, takes: still.matches ? 0 : takes };
         }
         now = goal;
         picked.current = null;
@@ -151,6 +168,7 @@ export function Sheet({
           setPick(null);
         });
         box.dataset.on = "";
+        onArrive(start + goal, beats[goal].photo?.ground ?? look.paper);
       } else if (!here) {
         // The first sheet starts out up, whether or not the page starts there.
         if (box.dataset.on !== undefined) delete box.dataset.on;
@@ -164,27 +182,26 @@ export function Sheet({
         at = t === 1 ? goal : move.from + (goal - move.from) * easeOut(t);
       }
 
-      const i = Math.min(Math.floor(at), beats.length - 1);
-      const n = Math.min(i + 1, beats.length - 1);
-      const t = at - i;
-      const [a, b] = [beats[i], beats[n]];
-      const wanted = (a.photo && (t < 1 || !b.photo) ? a.photo : undefined) ?? b.photo;
+      const { photo: wanted } = beats[goal];
       const photo = wanted && photos.get(wanted.src);
-      const reveal = a.photo ? (b.photo ? 1 : 1 - t) : b.photo ? t : 0;
+      // Until then the opening photo is simply on the page, and is not printed again.
+      const plain = !!wanted && start === 0 && goal === 0 && !opened;
+      if (plain && !photo) return;
 
       // Printing starts when there is something to print.
-      if (printing === null && (beats[goal].photo ? photo : block)) printing = time;
-      const p = printing === null ? 0 : still.matches ? 1 : clamp01((time - printing) / PRINT);
+      if (printing === null && (wanted ? photo : block)) printing = time;
+      // One that fills the sheet has type on it that has to be readable from the start.
+      const takes = still.matches || wanted?.fills ? 0 : wanted ? DEVELOP : PRINT;
+      const p = printing === null ? 0 : takes ? clamp01((time - printing) / takes) : 1;
       const printed = printing === null ? 0 : FIRST + (1 - FIRST) * easeOut(p);
 
       const width = document.documentElement.clientWidth;
-      const height = window.innerHeight;
+      const height = box.clientHeight;
       // Room for the sentence that is up, and for the word.
-      const said = beats[goal].photo && drawn(goal) ? beats.indexOf(drawn(goal)!) : goal;
-      const say = says[said];
+      const say = says[goal];
       const wordBox = words.lastElementChild!.firstElementChild!.getBoundingClientRect();
       const low = height - (wordBox.top - box.getBoundingClientRect().top) + 6;
-      const wide = width >= 900;
+      const wide = wider.matches;
       const right = say.offsetWidth + words.offsetLeft;
       const room: Job["type"] = [
         low + 24 + say.offsetHeight,
@@ -193,27 +210,31 @@ export function Sheet({
         wide ? Math.max(wordBox.right + 20, right) : 1e5,
       ];
       const tallest = low + (words.firstElementChild as HTMLElement).offsetHeight;
-      const plate = wanted && plates[beats.findIndex((b) => b.photo === wanted)];
       const sheetBox = box.getBoundingClientRect();
-      const put = plate?.getBoundingClientRect();
-      const wholeWidth = !!drawn(goal)?.whole;
-      // Coming up on a photo, it is printed on bare paper.
-      const bare = p < 1 && at === goal && !!beats[goal].photo;
+      const put = plates[goal]?.getBoundingClientRect();
+      const i = Math.min(Math.floor(at), beats.length - 1);
       const next: Job = {
         width,
         height,
+        wide,
         look,
-        block: bare ? null : block,
-        from: drawn(i),
-        to: b.photo ? drawn(i) : b,
-        t: b.photo ? 0 : t,
-        now: drawn(goal),
-        frame: (wholeWidth ? wholeFrameFor : frameFor)(width, height, tallest, low),
+        block: wanted ? null : block,
+        from: beats[i],
+        to: beats[Math.min(i + 1, beats.length - 1)],
+        t: at - i,
+        now: beats[goal],
+        frame: (beats[goal].whole ? wholeFrameFor : frameFor)(
+          wide,
+          width,
+          height,
+          tallest,
+          low,
+          right,
+        ),
         picked: picked.current,
         photo,
-        reveal: bare ? printed : reveal,
         type: room,
-        printed: beats[goal].photo ? 1 : printed,
+        printed,
         slip: 1 - easeOut(p),
         place: put && {
           x: put.left - sheetBox.left,
@@ -229,14 +250,17 @@ export function Sheet({
       seen = key;
       job.current = next;
       press.print(sheet, next);
-      if (photo || block) setPressed(true);
+      if (!opened && (photo || block)) {
+        opened = true;
+        setPressed(true);
+      }
     };
     frame = requestAnimationFrame(tick);
     return () => {
       live = false;
       cancelAnimationFrame(frame);
     };
-  }, [beats, deck, figure, look, start]);
+  }, [beats, deck, figure, look, onArrive, start]);
 
   /** What is under the pointer, if it has a name. */
   const find = (e: React.PointerEvent | React.MouseEvent) => {
@@ -255,7 +279,6 @@ export function Sheet({
   };
 
   const Heading = start === 0 ? "h1" : "h2";
-  const opening = beats[0].photo;
   const { photo: showing } = beats[beat];
   const fills = !!showing?.fills;
   const whole = !!showing && !fills;
@@ -271,10 +294,20 @@ export function Sheet({
       key={i}
       data-beat={i}
       className={photo.fills ? "plate absolute inset-0" : "plate"}
-      style={{ "--shape": photo.size[0] / photo.size[1] } as CSSProperties}
+      style={
+        {
+          "--shape": photo.size[0] / photo.size[1],
+          background: start === 0 && i === 0 && !pressed ? photo.ground : undefined,
+        } as CSSProperties
+      }
     >
-      {(broken ? i === beat : photo === opening && !pressed) && (
-        <img src={photo.src} alt={photo.alt} className="h-full w-full object-cover" />
+      {(broken ? i === beat : start === 0 && i === 0 && !pressed) && (
+        <img
+          src={photo.src}
+          alt={photo.alt}
+          fetchPriority="high"
+          className="h-full w-full object-cover"
+        />
       )}
     </div>
   );
@@ -309,7 +342,7 @@ export function Sheet({
 
       <div
         ref={type}
-        className="pointer-events-none absolute inset-x-5 bottom-5 sm:inset-x-8 sm:bottom-7"
+        className="pointer-events-none absolute inset-x-5 bottom-[calc(var(--bar)+1.25rem)] sm:inset-x-8 sm:bottom-[calc(var(--bar)+1.75rem)]"
         style={{ color: fills ? "var(--paper)" : undefined }}
       >
         <div className="grid items-end">

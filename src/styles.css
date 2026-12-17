@@ -2,6 +2,19 @@
 @source "../src";
 @import "tw-animate-css";
 
+/* Latin only, from Google Fonts (both under the SIL Open Font License) */
+@font-face {
+  font-family: "Dela Gothic One";
+  src: url("/fonts/dela-gothic-one.woff2") format("woff2");
+  font-display: block;
+}
+@font-face {
+  font-family: "Hanken Grotesk";
+  src: url("/fonts/hanken-grotesk.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 /*
@@ -64,6 +77,8 @@
 }
 
 :root {
+  /* How much of the screen the address bar of a phone covers when it is there */
+  --bar: calc(100lvh - 100svh);
   --radius: 0.25rem;
   /* The plain paper and the ink from src/print/looks.ts */
   --background: #f3ede1;
@@ -107,13 +122,19 @@
     border-color: var(--color-border);
   }
 
+  /* Not on the body, which would hide the colour the sheets give it (src/print/Sheets.tsx) */
   html {
     color-scheme: light;
+    background-color: var(--color-background);
   }
 
   body {
-    background-color: var(--color-background);
     color: var(--color-foreground);
+  }
+
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
   }
 }
 
@@ -137,6 +158,11 @@
   background: var(--paper);
   color: var(--ink);
 }
+/* Coming back to somewhere further down: clean paper until the page is there (see Home) */
+html[data-wait] .sheet {
+  visibility: hidden;
+}
+
 /* One sheet is up at a time. The others are still there to be read or tabbed to. */
 .sheet:not([data-on]) {
   z-index: -1;
@@ -170,7 +196,7 @@
 .say {
   grid-area: 1 / 1;
   max-width: 34ch;
-  font-size: clamp(1.1875rem, 1.7vw, 1.75rem);
+  font-size: clamp(1.1875rem, min(1.7vw, 3vh), 2.25rem);
   font-weight: 500;
   line-height: 1.28;
   letter-spacing: -0.012em;
@@ -191,10 +217,23 @@
   text-decoration-thickness: 2px;
   text-underline-offset: 0.16em;
 }
-.go:hover {
+/* On a touch screen only while it is being pressed, where a hover would stay behind */
+.go:active {
   background: var(--ink);
   color: var(--paper);
   text-decoration: none;
+}
+@media (hover: hover) {
+  .go:hover {
+    background: var(--ink);
+    color: var(--paper);
+    text-decoration: none;
+  }
+}
+.go,
+.tag,
+.sheet canvas {
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* A slip of paper with a name on it */
@@ -209,6 +248,16 @@
   white-space: nowrap;
   cursor: pointer;
 }
+.tag:focus-visible {
+  outline-color: var(--ink, #1a1730);
+}
+/* Easier to hit than it is big */
+a.tag::after,
+button.tag::after {
+  content: "";
+  position: absolute;
+  inset: -0.75rem;
+}
 
 /* A photo, whole, with its sentence under it on a phone and beside it on a wide sheet */
 .spread {
@@ -217,12 +266,12 @@
   display: flex;
   flex-direction: column-reverse;
   gap: 1.25rem;
-  padding: 1.25rem;
+  padding: 1.25rem 1.25rem calc(var(--bar) + 1.25rem);
   pointer-events: none;
 }
 .spread .say {
   max-width: 30ch;
-  font-size: clamp(1.3125rem, 2vw, 2.25rem);
+  font-size: clamp(1.3125rem, min(2vw, 3.6vh), 2.75rem);
   line-height: 1.24;
 }
 .spread .room {
@@ -237,12 +286,12 @@
   width: min(100cqw, 100cqh * var(--shape));
   aspect-ratio: var(--shape);
 }
-@media (min-width: 900px) {
+@media (min-width: 900px), (min-width: 560px) and (min-aspect-ratio: 5/4) {
   .spread {
     flex-direction: row;
     align-items: flex-end;
     gap: 2rem;
-    padding: 2rem;
+    padding: clamp(1rem, 5vh, 2rem) 2rem calc(var(--bar) + clamp(1rem, 5vh, 2rem));
   }
   .spread .say {
     flex: none;
@@ -252,7 +301,7 @@
   .spread[data-upright] .say {
     width: 30ch;
     max-width: 40vw;
-    font-size: clamp(1.5rem, 2.5vw, 3rem);
+    font-size: clamp(1.3125rem, min(2.5vw, 4.5vh), 3rem);
     line-height: 1.2;
   }
   .spread .room {
