@@ -38,7 +38,7 @@ text at once, picture in about a sixth of a second. Nothing moves up or down wit
 and nothing is ever printed over something else: the old picture and text go in one frame. Beats are evenly spaced, so where the page is says which one is up, and it can't
 stop between two (`src/print/deck.ts`). One push of the wheel or
 one swipe is one beat, however hard it was (`src/print/wheel.ts`), and so is an arrow key or
-Space. Someone who wheels through it fast is told that the arrow keys are faster.
+Space. Someone who wheels through it fast is told, once, that the arrow keys are faster.
 
 - **Home** (`src/components/Home.tsx`): the sheets in order, each with one word and a list
   of beats. A beat is a sentence, how the drawing is posed for it and maybe a photo.

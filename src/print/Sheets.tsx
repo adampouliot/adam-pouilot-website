@@ -8,10 +8,30 @@ const UP = ["ArrowUp", "PageUp"];
 
 /** This many beats by wheel in this many ms is someone on their way somewhere. */
 const HURRY = { beats: 5, within: 3000 };
-/** In ms, how long the word about the arrow keys stays up. The same is in styles.css. */
-const TIP = 3600;
-/** Whether someone knows about the arrow keys, from using them or from being told twice. */
-let told = 0;
+/** In ms, how long the word about the arrow keys stays up, and how long after they are used. */
+const TIP = 3200;
+const USED = 180;
+/** Whether someone knows about the arrow keys, from using them or from having been told, which
+    happens once. The browser remembers it for the next visit. */
+const KNOWS = "knows-arrow-keys";
+let knows = false;
+const knowsArrows = () => {
+  try {
+    knows ||= localStorage.getItem(KNOWS) !== null;
+  } catch {
+    // Then only for this visit.
+  }
+  return knows;
+};
+const learnArrows = () => {
+  if (knowsArrows()) return;
+  knows = true;
+  try {
+    localStorage.setItem(KNOWS, "");
+  } catch {
+    // The same.
+  }
+};
 
 /** In px, how far a finger goes before the beat changes under it. */
 const SWIPE = 36;
@@ -33,7 +53,7 @@ const surround = (paper: string) => {
 };
 
 const Arrow = ({ up = false }) => (
-  <svg viewBox="0 0 16 16" aria-label={up ? "up" : "down"}>
+  <svg viewBox="0 0 16 16">
     <path d={up ? "M8 14V3M3 8l5-5 5 5" : "M8 2v11M3 8l5 5 5-5"} />
   </svg>
 );
@@ -94,7 +114,8 @@ export function Sheets({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const [tip, setTip] = useState(false);
+  /** Whether the word about the arrow keys is up, and which of them has just been used. */
+  const [tip, setTip] = useState<boolean | "up" | "down">(false);
 
   // A key press is one beat.
   useEffect(() => {
@@ -106,8 +127,8 @@ export function Sheets({
       if (on.closest?.("input, textarea") || (e.key === " " && on.closest?.("a, button"))) return;
       e.preventDefault();
       if (e.key.startsWith("Arrow")) {
-        told = 2;
-        setTip(false);
+        learnArrows();
+        setTip((up) => up && (by < 0 ? "up" : "down"));
       }
       deck.goTo(deck.read(performance.now()) + (e.shiftKey && e.key === " " ? -by : by));
     };
@@ -125,9 +146,9 @@ export function Sheets({
       deck.goTo(step + by);
       if (step + by < 0 || step + by >= count) return;
       steps = [...steps, time].filter((t) => time - t < HURRY.within);
-      if (steps.length < HURRY.beats || told >= 2) return;
+      if (steps.length < HURRY.beats || knowsArrows()) return;
       steps = [];
-      told++;
+      learnArrows();
       setTip(true);
     });
     const onWheel = (e: WheelEvent) => {
@@ -170,7 +191,7 @@ export function Sheets({
   }, [covered, deck]);
   useEffect(() => {
     if (!tip) return;
-    const timer = setTimeout(() => setTip(false), TIP);
+    const timer = setTimeout(() => setTip(false), tip === true ? TIP : USED);
     return () => clearTimeout(timer);
   }, [tip]);
 
@@ -206,17 +227,15 @@ export function Sheets({
               covered={covered}
             />
           ))}
-          {tip && !covered && (
-            <p className="tip" role="status">
-              Arrow keys are faster
-              <kbd>
-                <Arrow up />
-              </kbd>
-              <kbd>
-                <Arrow />
-              </kbd>
-            </p>
-          )}
+          <div aria-hidden className="tip" data-on={(tip && !covered) || undefined}>
+            <kbd data-used={tip === "up" || undefined}>
+              <Arrow up />
+            </kbd>
+            <kbd data-used={tip === "down" || undefined}>
+              <Arrow />
+            </kbd>
+            Arrow keys are faster
+          </div>
         </div>
       </div>
     </div>
