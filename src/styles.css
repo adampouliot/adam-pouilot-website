@@ -348,8 +348,7 @@ button.tag::after {
   inset: -0.75rem;
 }
 
-/* A slip that drops from the middle of the top edge, for someone in a hurry. Its keys light up
-   one after the other when it is down, so that it is seen. */
+/* A slip that drops from the middle of the top edge, for someone in a hurry */
 .tip {
   position: absolute;
   top: 0;
@@ -394,29 +393,10 @@ button.tag::after {
   stroke: currentColor;
   stroke-width: 2.4;
 }
-.tip[data-on] kbd {
-  animation: light 180ms 260ms step-end;
-}
-.tip[data-on] kbd:last-of-type {
-  animation-delay: 440ms;
-}
-/* The key that was just used, at once */
-.tip[data-on] kbd[data-used] {
-  background: #ffd23f;
-  animation: none;
-}
-@keyframes light {
-  from {
-    background: #ffd23f;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .tip,
   .tip[data-on] {
     transition: none;
-  }
-  .tip[data-on] kbd {
-    animation: none;
   }
 }
 

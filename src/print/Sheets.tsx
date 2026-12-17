@@ -8,9 +8,8 @@ const UP = ["ArrowUp", "PageUp"];
 
 /** This many beats by wheel in this many ms is someone on their way somewhere. */
 const HURRY = { beats: 5, within: 3000 };
-/** In ms, how long the word about the arrow keys stays up, and how long after they are used. */
+/** In ms, how long the word about the arrow keys stays up, unless they are used. */
 const TIP = 3200;
-const USED = 180;
 /** Whether someone knows about the arrow keys, from using them or from having been told, which
     happens once. The browser remembers it for the next visit. */
 const KNOWS = "knows-arrow-keys";
@@ -114,8 +113,8 @@ export function Sheets({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /** Whether the word about the arrow keys is up, and which of them has just been used. */
-  const [tip, setTip] = useState<boolean | "up" | "down">(false);
+  /** Whether the word about the arrow keys is up. */
+  const [tip, setTip] = useState(false);
 
   // A key press is one beat.
   useEffect(() => {
@@ -128,7 +127,7 @@ export function Sheets({
       e.preventDefault();
       if (e.key.startsWith("Arrow")) {
         learnArrows();
-        setTip((up) => up && (by < 0 ? "up" : "down"));
+        setTip(false);
       }
       deck.goTo(deck.read(performance.now()) + (e.shiftKey && e.key === " " ? -by : by));
     };
@@ -191,7 +190,7 @@ export function Sheets({
   }, [covered, deck]);
   useEffect(() => {
     if (!tip) return;
-    const timer = setTimeout(() => setTip(false), tip === true ? TIP : USED);
+    const timer = setTimeout(() => setTip(false), TIP);
     return () => clearTimeout(timer);
   }, [tip]);
 
@@ -228,10 +227,10 @@ export function Sheets({
             />
           ))}
           <div aria-hidden className="tip" data-on={(tip && !covered) || undefined}>
-            <kbd data-used={tip === "up" || undefined}>
+            <kbd>
               <Arrow up />
             </kbd>
-            <kbd data-used={tip === "down" || undefined}>
+            <kbd>
               <Arrow />
             </kbd>
             Arrow keys are faster
