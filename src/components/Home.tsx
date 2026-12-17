@@ -42,8 +42,9 @@ const HELLO: Beat[] = [
     ),
     photo: {
       src: "/projects/spaceport.jpg",
+      size: [1024, 768],
       alt: "The launch field at Spaceport America under a low sun",
-      focal: [0.5, 0.35],
+      fills: [0.5, 0.6],
     },
   },
 ];
@@ -90,9 +91,8 @@ const KATO: Beat[] = [
     ),
     photo: {
       src: "/projects/kato/interview.jpg",
+      size: [1440, 1920],
       alt: "Adam being filmed at the Kato table",
-      focal: [0.5, 0.42],
-      left: 0.2,
     },
   },
 ];
@@ -126,8 +126,8 @@ const SHELL: Beat[] = [
     ),
     photo: {
       src: "/projects/startup-shell/talk.jpg",
+      size: [1920, 1440],
       alt: "A full room facing two speakers at Startup Shell",
-      focal: [0.5, 0.7],
     },
   },
 ];
@@ -186,8 +186,8 @@ const ROCKETS: Beat[] = [
     ),
     photo: {
       src: "/projects/l1-rocket/aftermath.jpg",
+      size: [1024, 768],
       alt: "The broken rocket laid out in pieces on a table after the crash",
-      focal: [0.5, 0.3],
     },
   },
 ];
@@ -220,9 +220,8 @@ const BLAZEBLOCK: Beat[] = [
     text: <p>When I tested them side by side it was 83% faster, so I filed a patent.</p>,
     photo: {
       src: "/projects/blazeblock/on-the-windowsill.jpg",
+      size: [768, 1024],
       alt: "The BlazeBlock prototype on a windowsill with its green light on",
-      focal: [0.5, 0.84],
-      left: 0.3,
     },
   },
 ];
@@ -256,8 +255,8 @@ const AIRBRAKE: Beat[] = [
     text: <p>I drew it on my laptop, on the train from Baltimore to New York.</p>,
     photo: {
       src: "/projects/abs/designing-on-the-train.jpg",
+      size: [1024, 768],
       alt: "The airbrake's gears in CAD on a laptop in a dark train",
-      focal: [0.5, 0.35],
     },
   },
 ];
@@ -278,7 +277,7 @@ const BYE: Beat[] = [
         </div>
       </>
     ),
-    photo: { src: "/projects/adam.jpg", alt: "Adam Pouliot", focal: [0.5, 0.1], left: 0.42 },
+    photo: { src: "/projects/adam.jpg", size: [1145, 1374], alt: "Adam Pouliot" },
   },
 ];
 

@@ -49,9 +49,8 @@ export const tarc2023: Project = {
       text: "There it goes.",
       photo: {
         src: "/projects/tarc-2023/liftoff.jpg",
+        size: [768, 1024],
         alt: "The rocket leaving the pad in a field as Adam watches",
-        focal: [0.5, 0.72],
-        left: 0.25,
       },
     },
   ],

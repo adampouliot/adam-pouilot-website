@@ -46,8 +46,8 @@ export const airbrake: Project = {
       text: "I designed it on the train from Baltimore to New York. This is the third version.",
       photo: {
         src: "/projects/abs/designing-on-the-train.jpg",
+        size: [1024, 768],
         alt: "The airbrake's gears in CAD on a laptop in a dark train",
-        focal: [0.5, 0.35],
       },
     },
   ],

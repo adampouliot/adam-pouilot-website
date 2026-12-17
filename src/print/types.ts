@@ -62,10 +62,10 @@ export type Pose = {
 export type Photo = {
   src: string;
   alt: string;
-  /** Which part of the picture to keep in view, as shares of it (0.5, 0.5 is the middle). */
-  focal?: [number, number];
-  /** On a wide sheet, where it starts from the left, for upright pictures. */
-  left?: number;
+  /** Width and height. It is always shown whole. */
+  size: [number, number];
+  /** Unless it fills the sheet, with the type on top: then this part of it stays in view. */
+  fills?: [number, number];
 };
 
 /** One thing a sheet says, and what it shows meanwhile: a drawing, or a photo. */

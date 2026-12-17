@@ -3,13 +3,16 @@ import type { CSSProperties } from "react";
 import { flushSync } from "react-dom";
 import type { Deck } from "./deck";
 import { getPress, type Block, type Job } from "./press";
-import type { Beat, Figure, Look } from "./types";
+import type { Beat, Figure, Look, Photo } from "./types";
 
 /*
  * A sheet of coloured paper with one subject on it: a picture, a sentence and a
  * very large word. It is there or it isn't. When it comes up its picture is
  * printed in a sixth of a second, and from beat to beat the drawing moves to its
  * next pose, or the photo is printed over it, in not much more.
+ *
+ * Drawings share the sheet with the word. A photo is shown whole with nothing on
+ * top of it: the word goes, and the sentence is set larger beside it.
  */
 
 /** In ms: printing a sheet, moving a drawing, printing a photo over it. */
@@ -18,8 +21,6 @@ const MOVE = 340;
 const DEVELOP = 260;
 /** Share of the dots that are there from the first frame. */
 const FIRST = 0.5;
-/** How far the picture gives with the scroll, as a share of the sheet's height per step. */
-const GIVE = 0.05;
 
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 const easeOut = (x: number) => 1 - (1 - x) ** 3;
@@ -83,10 +84,12 @@ export function Sheet({
     const [box, sheet, words] = [page.current, canvas.current, type.current];
     if (!box || !sheet || !words) return;
     if (!press) setBroken(true);
+    const all = (what: string) =>
+      beats.map((_, i) => box.querySelector<HTMLElement>(`${what}[data-beat="${i}"]`)!);
+    const [says, plates] = [all(".say"), all(".plate")];
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     let frame = 0;
-    let before = performance.now();
     let seen = "";
     let asked = false;
     let live = true;
@@ -100,7 +103,6 @@ export function Sheet({
     let move = { from: 0, since: 0, takes: 0 };
     /** When the picture started printing, once there is one. */
     let printing: number | null = null;
-    let lean = 0;
 
     /** The last drawing at or before a beat. */
     const drawn = (i: number) => {
@@ -118,18 +120,14 @@ export function Sheet({
       for (const { photo } of beats)
         if (photo)
           p.develop(photo).then(
-            (texture) =>
-              live && photos.set(photo.src, { texture, focal: photo.focal, left: photo.left }),
+            (texture) => live && photos.set(photo.src, { texture, focal: photo.fills }),
             () => {},
           );
     };
 
     const tick = (time: number) => {
       frame = requestAnimationFrame(tick);
-      const dt = Math.min((time - before) / 1000, 0.05);
-      before = time;
-      const place = deck.read(time);
-      const goal = place.step - start;
+      const goal = deck.read(time) - start;
       const here = goal >= 0 && goal < beats.length;
 
       // Get things ready a few beats ahead.
@@ -140,7 +138,6 @@ export function Sheet({
         if (arriving) {
           at = goal;
           printing = null;
-          lean = place.lean;
           seen = "";
         } else {
           const takes = beats[goal].photo || beats[now].photo ? DEVELOP : MOVE;
@@ -166,9 +163,6 @@ export function Sheet({
         const t = move.takes ? clamp01((time - move.since) / move.takes) : 1;
         at = t === 1 ? goal : move.from + (goal - move.from) * easeOut(t);
       }
-      const give = still.matches ? 0 : place.lean;
-      lean += (give - lean) * (1 - Math.exp(-dt * 28));
-      if (Math.abs(give - lean) < 0.002) lean = give;
 
       const i = Math.min(Math.floor(at), beats.length - 1);
       const n = Math.min(i + 1, beats.length - 1);
@@ -186,8 +180,8 @@ export function Sheet({
       const width = document.documentElement.clientWidth;
       const height = window.innerHeight;
       // Room for the sentence that is up, and for the word.
-      const says = words.firstElementChild as HTMLElement;
-      const say = says.children[goal] as HTMLElement;
+      const said = beats[goal].photo && drawn(goal) ? beats.indexOf(drawn(goal)!) : goal;
+      const say = says[said];
       const wordBox = words.lastElementChild!.firstElementChild!.getBoundingClientRect();
       const low = height - (wordBox.top - box.getBoundingClientRect().top) + 6;
       const wide = width >= 900;
@@ -198,8 +192,11 @@ export function Sheet({
         low,
         wide ? Math.max(wordBox.right + 20, right) : 1e5,
       ];
-      const tallest = low + says.offsetHeight;
-      const whole = !!drawn(goal)?.whole;
+      const tallest = low + (words.firstElementChild as HTMLElement).offsetHeight;
+      const plate = wanted && plates[beats.findIndex((b) => b.photo === wanted)];
+      const sheetBox = box.getBoundingClientRect();
+      const put = plate?.getBoundingClientRect();
+      const wholeWidth = !!drawn(goal)?.whole;
       // Coming up on a photo, it is printed on bare paper.
       const bare = p < 1 && at === goal && !!beats[goal].photo;
       const next: Job = {
@@ -211,17 +208,23 @@ export function Sheet({
         to: b.photo ? drawn(i) : b,
         t: b.photo ? 0 : t,
         now: drawn(goal),
-        frame: (whole ? wholeFrameFor : frameFor)(width, height, tallest, low),
+        frame: (wholeWidth ? wholeFrameFor : frameFor)(width, height, tallest, low),
         picked: picked.current,
         photo,
         reveal: bare ? printed : reveal,
         type: room,
         printed: beats[goal].photo ? 1 : printed,
         slip: 1 - easeOut(p),
-        give: GIVE * height * 0.54,
-        shift: lean * GIVE * height,
+        place: put && {
+          x: put.left - sheetBox.left,
+          y: put.top - sheetBox.top,
+          w: put.width,
+          h: put.height,
+        },
       };
-      const key = [width, height, ...room, at, lean, p, printed, next.picked, !!photo].join();
+      const key = [width, height, ...room, at, p, printed, next.picked, !!photo]
+        .concat(put ? [put.left, put.top, put.width] : [])
+        .join();
       if (key === seen) return;
       seen = key;
       job.current = next;
@@ -253,6 +256,28 @@ export function Sheet({
 
   const Heading = start === 0 ? "h1" : "h2";
   const opening = beats[0].photo;
+  const { photo: showing } = beats[beat];
+  const fills = !!showing?.fills;
+  const whole = !!showing && !fills;
+
+  const said = (b: Beat, i: number) => (
+    <div key={i} data-beat={i} className="say" data-on={i === beat || undefined}>
+      {b.text}
+    </div>
+  );
+  /** Where a photo goes. The press prints it there; until it runs, and where it can't, here it is. */
+  const plate = (photo: Photo, i: number) => (
+    <div
+      key={i}
+      data-beat={i}
+      className={photo.fills ? "plate absolute inset-0" : "plate"}
+      style={{ "--shape": photo.size[0] / photo.size[1] } as CSSProperties}
+    >
+      {(broken ? i === beat : photo === opening && !pressed) && (
+        <img src={photo.src} alt={photo.alt} className="h-full w-full object-cover" />
+      )}
+    </div>
+  );
 
   return (
     <div
@@ -262,28 +287,11 @@ export function Sheet({
       style={{ "--paper": look.paper, "--ink": look.ink, "--spot": look.spot } as CSSProperties}
       // Reading on with the Tab key brings up what is being read.
       onFocusCapture={(e) => {
-        const i = beats.findIndex((_, k) =>
-          type.current?.firstElementChild?.children[k].contains(e.target),
-        );
-        if (i >= 0 && start + i !== deck.read(performance.now()).step) deck.goTo(start + i);
+        const i = e.target.closest<HTMLElement>(".say")?.dataset.beat;
+        if (i && start + +i !== deck.read(performance.now())) deck.goTo(start + +i);
       }}
     >
-      {/* Until the press runs, and where it can't, the photo is just a photo */}
-      {beats.map(
-        (b, i) =>
-          b.photo &&
-          (broken ? i === beat : b.photo === opening && !pressed) && (
-            <img
-              key={i}
-              src={b.photo.src}
-              alt={b.photo.alt}
-              className="plain-photo absolute inset-0 h-full w-full object-cover"
-              style={{
-                objectPosition: (b.photo.focal ?? [0.5, 0.5]).map((x) => `${x * 100}%`).join(" "),
-              }}
-            />
-          ),
-      )}
+      {beats.map((b, i) => b.photo?.fills && plate(b.photo, i))}
       <canvas
         ref={canvas}
         role="img"
@@ -302,18 +310,32 @@ export function Sheet({
       <div
         ref={type}
         className="pointer-events-none absolute inset-x-5 bottom-5 sm:inset-x-8 sm:bottom-7"
+        style={{ color: fills ? "var(--paper)" : undefined }}
       >
         <div className="grid items-end">
-          {beats.map((b, i) => (
-            <div key={i} className="say" data-on={i === beat || undefined}>
-              {b.text}
-            </div>
-          ))}
+          {beats.map((b, i) => (!b.photo || b.photo.fills) && said(b, i))}
         </div>
-        <Heading className="word" style={{ "--letters": word.length } as CSSProperties}>
+        <Heading
+          className="word"
+          style={{ "--letters": word.length, opacity: whole ? 0 : 1 } as CSSProperties}
+        >
           <span>{word}</span>
         </Heading>
       </div>
+      {beats.map(
+        (b, i) =>
+          b.photo &&
+          !b.photo.fills && (
+            <div
+              key={i}
+              className="spread"
+              data-upright={b.photo.size[0] < b.photo.size[1] || undefined}
+            >
+              {said(b, i)}
+              <div className="room">{plate(b.photo, i)}</div>
+            </div>
+          ),
+      )}
 
       {pick && nameOf && (
         <div

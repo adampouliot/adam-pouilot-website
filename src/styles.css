@@ -210,6 +210,54 @@
   cursor: pointer;
 }
 
-.plain-photo {
-  mask-image: linear-gradient(to top, transparent 16rem, black 24rem);
+/* A photo, whole, with its sentence under it on a phone and beside it on a wide sheet */
+.spread {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 1.25rem;
+  padding: 1.25rem;
+  pointer-events: none;
+}
+.spread .say {
+  max-width: 30ch;
+  font-size: clamp(1.3125rem, 2vw, 2.25rem);
+  line-height: 1.24;
+}
+.spread .room {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  margin-inline: -1.25rem;
+  container-type: size;
+}
+.spread .plate {
+  width: min(100cqw, 100cqh * var(--shape));
+  aspect-ratio: var(--shape);
+}
+@media (min-width: 900px) {
+  .spread {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 2rem;
+    padding: 2rem;
+  }
+  .spread .say {
+    flex: none;
+    width: 23vw;
+  }
+  /* Beside an upright photo there is more room for it */
+  .spread[data-upright] .say {
+    width: 30ch;
+    max-width: 40vw;
+    font-size: clamp(1.5rem, 2.5vw, 3rem);
+    line-height: 1.2;
+  }
+  .spread .room {
+    margin-inline: 0;
+    height: 100%;
+    place-items: center end;
+  }
 }

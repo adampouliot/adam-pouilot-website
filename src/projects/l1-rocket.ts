@@ -45,8 +45,8 @@ export const l1Rocket: Project = {
       text: "This is what came back.",
       photo: {
         src: "/projects/l1-rocket/aftermath.jpg",
+        size: [1024, 768],
         alt: "The broken upper half in pieces on a table",
-        focal: [0.5, 0.3],
       },
     },
     {
@@ -58,6 +58,7 @@ export const l1Rocket: Project = {
       text: "That's the old one in front.",
       photo: {
         src: "/projects/l1-rocket/old-and-new.jpg",
+        size: [1024, 768],
         alt: "The cracked old tube beside the new one, marked out in pencil",
       },
     },
@@ -68,6 +69,7 @@ export const l1Rocket: Project = {
       text: "This time it came back in one piece, and I got my Level 1.",
       photo: {
         src: "/projects/l1-rocket/liftoff.jpg",
+        size: [1086, 724],
         alt: "The rocket climbing on a column of smoke under big clouds",
       },
     },

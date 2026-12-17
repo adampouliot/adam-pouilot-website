@@ -29,9 +29,12 @@ Set these environment variables locally in `.env` and in the Vercel project sett
 Drawn, then built. Each subject is a sheet of coloured paper with its drawing printed on
 it in ink, and then a photo of the real thing printed over the drawing in dots.
 
-Scrolling clicks from beat to beat like a dial. The picture gives a little with the scroll,
-and past halfway the next beat is simply there: text at once, picture in about a sixth of a
-second. Beats are evenly spaced, so where the page is says which one is up, and it can't
+Drawings share the sheet with one very large word. A photo is shown whole, with nothing on
+top of it: the word goes and the sentence is set larger beside it. Only the opening photo
+fills the screen.
+
+Scrolling clicks from beat to beat like a dial. Past halfway the next beat is simply there:
+text at once, picture in about a sixth of a second. Nothing moves up or down with the page. Beats are evenly spaced, so where the page is says which one is up, and it can't
 stop between two (`src/print/deck.ts`). Arrow keys and Space go one beat at a time.
 
 - **Home** (`src/components/Home.tsx`): the sheets in order, each with one word and a list

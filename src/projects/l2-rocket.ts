@@ -188,8 +188,8 @@ const beats: Project["beats"] = [
     text: "This is it on the way down. Maryland Delaware Rocketry filmed the whole flight, in January 2025.",
     photo: {
       src: "/projects/l2-rocket/descent.jpg",
+      size: [1280, 720],
       alt: "Onyx II coming down under its parachutes in an empty sky",
-      focal: [0.5, 0.35],
     },
     film: "yzU3Tz6TEq0",
   },

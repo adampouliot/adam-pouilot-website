@@ -156,7 +156,9 @@ export type Job = {
   frame: Frame;
   /** Part or model picked out by the pointer. */
   picked?: string | null;
-  photo?: { texture: THREE.Texture; focal?: [number, number]; left?: number } | null;
+  photo?: { texture: THREE.Texture; focal?: [number, number] } | null;
+  /** Where the photo goes, in CSS pixels. */
+  place?: { x: number; y: number; w: number; h: number };
   /** How much of the photo has been printed. */
   reveal?: number;
   /** Room for the type: height and right edge of the sentence, then of the word. */
@@ -167,9 +169,6 @@ export type Job = {
   now?: Pose;
   /** How far the second colour still has to go to its place, 1 to 0. */
   slip?: number;
-  /** How far up the picture has given with the scroll, and at most, in CSS pixels. */
-  shift?: number;
-  give?: number;
 };
 
 const LAYER = { color: 0, ink: 1 };
@@ -226,46 +225,40 @@ function setUp() {
       photo: { value: null },
       photoSize: { value: new THREE.Vector2(1, 1) },
       focal: { value: new THREE.Vector2(0.5, 0.5) },
-      size: { value: new THREE.Vector2() },
-      left: { value: 0 },
-      give: { value: 0 },
-      shift: { value: 0 },
-      type: { value: new THREE.Vector4() },
-      soft: { value: 1 },
+      place: { value: new THREE.Vector4() },
       reveal: { value: 0 },
       dpr: { value: 1 },
     },
     /* glsl */ `
       uniform vec3 paper;
       uniform sampler2D photo;
-      uniform vec2 photoSize, focal, size;
-      uniform float left, give, shift, reveal, dpr;
+      uniform vec2 photoSize, focal;
+      uniform vec4 place; // left, bottom, width, height
+      uniform float reveal, dpr;
       ${DOTS}
-      ${CLEAR}
-      vec2 cover(vec2 at) {
-        vec2 room = vec2(size.x - left, size.y);
-        // A little taller than the sheet, for what it gives with the scroll.
-        float k = max(room.x / photoSize.x, (room.y + 2.0 * give) / photoSize.y);
-        vec2 spare = photoSize * k - room;
-        vec2 from = vec2(spare.x * focal.x, mix(give, spare.y - give, 1.0 - focal.y) - shift);
-        return (at - vec2(left, 0.0) + from) / (photoSize * k);
+      vec2 on(vec2 at) {
+        float k = max(place.z / photoSize.x, place.w / photoSize.y);
+        vec2 spare = photoSize * k - place.zw;
+        return (at - place.xy + spare * vec2(focal.x, 1.0 - focal.y)) / (photoSize * k);
+      }
+      vec3 sheet(vec2 at, vec3 inside) {
+        vec2 p = (at - place.xy) / place.zw;
+        return p.x < 0.0 || p.y < 0.0 || p.x > 1.0 || p.y > 1.0 ? paper : inside;
       }
       void main() {
         vec2 c;
         float cell = 9.0 * dpr;
         dot_(gl_FragCoord.xy, cell, 1.0, c);
-        vec3 flat_ = textureLod(photo, cover(c), 3.0).rgb;
+        // Printed over what was there, the dark places first, as in a real screen.
+        vec3 flat_ = sheet(c, textureLod(photo, on(c), 3.0).rgb);
         float dark = 1.0 - dot(flat_, vec3(0.3, 0.59, 0.11));
-        // Finished, it is a photo that runs out into the paper in dots.
-        float edge = edgeAt(c) * (left > 0.0 ? smoothstep(left, left + soft * 1.4, c.x) : 1.0);
-        float share = mix(dark * edge, 1.0, edge) * step(0.001, edge);
-        vec3 raw = texture2D(photo, cover(gl_FragCoord.xy)).rgb;
-        vec3 done = mix(flat_, raw, smoothstep(0.55, 0.95, share));
-        done = mix(paper, done, dot_(gl_FragCoord.xy, cell, share, c));
-        // All of that is printed over what was there, the dark places first.
         float amount = clamp(reveal * 2.0 - 1.0 + dark * min(1.0, reveal * 2.0), 0.0, 1.0);
         amount = mix(amount, 1.0, smoothstep(0.9, 1.0, reveal));
-        gl_FragColor = vec4(done, dot_(gl_FragCoord.xy, cell, amount, c));
+        vec3 raw = texture2D(photo, on(gl_FragCoord.xy)).rgb;
+        gl_FragColor = vec4(
+          sheet(gl_FragCoord.xy, raw),
+          reveal >= 1.0 ? 1.0 : dot_(gl_FragCoord.xy, cell, amount, c)
+        );
       }`,
   );
   screen.add(paper, picture);
@@ -423,7 +416,7 @@ function setUp() {
       .copy(center)
       .multiplyScalar(-scale)
       .applyQuaternion(q)
-      .add(new THREE.Vector3(frame.x - width / 2, height / 2 - frame.y + (job.shift ?? 0), 0));
+      .add(new THREE.Vector3(frame.x - width / 2, height / 2 - frame.y, 0));
     const open = a.open + (b.open - a.open) * t;
     block.parts.forEach((p, i) => {
       p.group.position.copy(a.shifts[i]).lerp(b.shifts[i], t);
@@ -498,20 +491,16 @@ function setUp() {
     p.soft.value = soft * dpr * 0.3;
     p.missing.value = 1 - (job.printed ?? 1);
     p.dpr.value = dpr;
-    picture.visible = !!job.photo && reveal > 0;
-    if (job.photo && reveal > 0) {
+    picture.visible = !!job.photo && !!job.place && reveal > 0;
+    if (job.photo && job.place && reveal > 0) {
       const u = (picture.material as THREE.ShaderMaterial).uniforms;
       const image = job.photo.texture.image as { width: number; height: number };
       u.paper.value.copy(colour.paper);
       u.photo.value = job.photo.texture;
-      u.give.value = (job.give ?? 0) * dpr;
-      u.shift.value = (job.shift ?? 0) * dpr;
       u.photoSize.value.set(image.width, image.height);
       u.focal.value.set(...(job.photo.focal ?? [0.5, 0.5]));
-      u.size.value.set(width * dpr, height * dpr);
-      u.left.value = width >= 900 ? (job.photo.left ?? 0) * width * dpr : 0;
-      u.type.value.copy(p.type.value);
-      u.soft.value = soft * dpr;
+      const { x, y, w, h } = job.place;
+      u.place.value.set(x, height - y - h, w, h).multiplyScalar(dpr);
       u.reveal.value = reveal;
       u.dpr.value = dpr;
     }

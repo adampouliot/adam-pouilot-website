@@ -50,9 +50,8 @@ export const blazeblockV2: Project = {
       text: "Here it is on a windowsill, watching for fires. The light goes red if it sees one.",
       photo: {
         src: "/projects/blazeblock/on-the-windowsill.jpg",
+        size: [768, 1024],
         alt: "BlazeBlock on a windowsill with its green light on",
-        focal: [0.5, 0.84],
-        left: 0.3,
       },
     },
   ],

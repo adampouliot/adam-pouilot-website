@@ -43,7 +43,7 @@ export function Sheets({
       if (!by || e.metaKey || e.ctrlKey || e.altKey) return;
       if ((e.target as Element).closest?.("a, button, input, textarea")) return;
       e.preventDefault();
-      deck.goTo(deck.read(performance.now()).step + (e.shiftKey && e.key === " " ? -by : by));
+      deck.goTo(deck.read(performance.now()) + (e.shiftKey && e.key === " " ? -by : by));
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

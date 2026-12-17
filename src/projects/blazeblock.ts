@@ -41,6 +41,7 @@ export const blazeblock: Project = {
       text: "And this was my desk at the time.",
       photo: {
         src: "/projects/blazeblock/workbench.jpg",
+        size: [1024, 768],
         alt: "A desk covered in electronics, a soldering iron and two screens",
       },
     },
