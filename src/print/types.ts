@@ -31,6 +31,8 @@ export type Pose = {
   view?: Vec3;
   /** The same on a phone, if it has to be another way round there. */
   tallView?: Vec3;
+  /** The only models, or parts, that are there at all. */
+  only?: string[];
   /** Parts in the second colour: what the text is about. */
   spot?: string[];
   /** Parts drawn solid; the others are only faint outlines. All of them if left out. */
@@ -79,6 +81,9 @@ export type Beat = Pose & {
   photo?: Photo;
   /** Set very large, each with what it counts. */
   numbers?: [figure: string, of: string][];
+  /** Names set very large, each with a photo that comes up when it is pointed at. All in the
+      same shape; the first is up to begin with, instead of `photo`. */
+  names?: { name: string; note: string; href?: string; photo: Photo }[];
 };
 
 /** The colours a sheet is printed in. Everything on it is one of these. */
@@ -93,6 +98,8 @@ export type Project = Model & {
   description: string;
   /** How it lies on the sheet, unless a beat turns it. */
   view: Vec3;
+  /** What else is drawn, in beats that don't say `only`. */
+  beside?: Figure;
   beats: (Beat & {
     text: string;
     /** Words in the text that open another project, by its slug. */

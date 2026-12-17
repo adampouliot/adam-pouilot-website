@@ -1,9 +1,29 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createDeck, STEP } from "./deck";
 import { Sheet, type SheetProps } from "./Sheet";
+import { createWheel } from "./wheel";
 
 const DOWN = ["ArrowDown", "PageDown", " "];
 const UP = ["ArrowUp", "PageUp"];
+
+/** This many beats by wheel in this many ms is someone on their way somewhere. */
+const HURRY = { beats: 5, within: 3000 };
+/** In ms, how long the word about the arrow keys stays up. The same is in styles.css. */
+const TIP = 3600;
+/** Whether someone knows about the arrow keys, from using them or from being told twice. */
+let told = 0;
+
+/** In px, how far a finger goes before the beat changes under it. */
+const SWIPE = 36;
+
+/** Whether moving over this is for something else: a long message, or a page that is zoomed in. */
+const elsewhere = (target: EventTarget | null) => {
+  const field = (target as Element | null)?.closest?.("textarea");
+  return (
+    (!!field && field.scrollHeight > field.clientHeight) ||
+    (window.visualViewport?.scale ?? 1) > 1.01
+  );
+};
 
 /** Everything around the page that the browser colours in itself: past the ends of it, beside
     the notch of a phone, behind its address bar. */
@@ -11,6 +31,12 @@ const surround = (paper: string) => {
   document.documentElement.style.background = paper;
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", paper);
 };
+
+const Arrow = ({ up = false }) => (
+  <svg viewBox="0 0 16 16" aria-label={up ? "up" : "down"}>
+    <path d={up ? "M8 14V3M3 8l5-5 5 5" : "M8 2v11M3 8l5 5 5-5"} />
+  </svg>
+);
 
 /** Sheets of paper, one at a time, changed by scrolling the page, or the [data-scroller] it is in. */
 export function Sheets({
@@ -68,6 +94,8 @@ export function Sheets({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const [tip, setTip] = useState(false);
+
   // A key press is one beat.
   useEffect(() => {
     if (covered) return;
@@ -77,11 +105,74 @@ export function Sheets({
       const on = e.target as Element;
       if (on.closest?.("input, textarea") || (e.key === " " && on.closest?.("a, button"))) return;
       e.preventDefault();
+      if (e.key.startsWith("Arrow")) {
+        told = 2;
+        setTip(false);
+      }
       deck.goTo(deck.read(performance.now()) + (e.shiftKey && e.key === " " ? -by : by));
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [covered, deck]);
+
+  // So is a push of the wheel, over the strips beside a pane too. Anyone who is going through
+  // them fast is told about the arrow keys.
+  useEffect(() => {
+    if (covered) return;
+    let steps: number[] = [];
+    const turn = createWheel((by, time) => {
+      const step = deck.read(performance.now());
+      deck.goTo(step + by);
+      if (step + by < 0 || step + by >= count) return;
+      steps = [...steps, time].filter((t) => time - t < HURRY.within);
+      if (steps.length < HURRY.beats || told >= 2) return;
+      steps = [];
+      told++;
+      setTip(true);
+    });
+    const onWheel = (e: WheelEvent) => {
+      // With Ctrl it is zooming.
+      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || elsewhere(e.target)) return;
+      e.preventDefault();
+      turn(e.deltaY * (e.deltaMode ? 40 : 1), e.timeStamp);
+    };
+    window.addEventListener("wheel", onWheel, { passive: false });
+    return () => window.removeEventListener("wheel", onWheel);
+  }, [count, covered, deck]);
+  // And so is a swipe with a finger.
+  useEffect(() => {
+    if (covered) return;
+    let from: { x: number; y: number } | null = null;
+    let done = false;
+    const onStart = ({ touches, target }: TouchEvent) => {
+      const [{ clientX: x, clientY: y }] = touches;
+      from = touches.length === 1 && !elsewhere(target) ? { x, y } : null;
+      done = false;
+    };
+    const onMove = (e: TouchEvent) => {
+      if (!from || e.touches.length > 1) return;
+      const down = from.y - e.touches[0].clientY;
+      if (Math.abs(e.touches[0].clientX - from.x) > Math.abs(down) && !done) return;
+      const step = deck.read(performance.now());
+      // Pulling the first one down is for reloading.
+      if (step === 0 && down < 0 && !done) return;
+      if (e.cancelable) e.preventDefault();
+      if (done || Math.abs(down) < SWIPE) return;
+      done = true;
+      deck.goTo(step + Math.sign(down));
+    };
+    window.addEventListener("touchstart", onStart, { passive: true });
+    window.addEventListener("touchmove", onMove, { passive: false });
+    return () => {
+      window.removeEventListener("touchstart", onStart);
+      window.removeEventListener("touchmove", onMove);
+    };
+  }, [covered, deck]);
+  useEffect(() => {
+    if (!tip) return;
+    const timer = setTimeout(() => setTip(false), TIP);
+    return () => clearTimeout(timer);
+  }, [tip]);
 
   return (
     <div
@@ -115,6 +206,17 @@ export function Sheets({
               covered={covered}
             />
           ))}
+          {tip && !covered && (
+            <p className="tip" role="status">
+              Arrow keys are faster
+              <kbd>
+                <Arrow up />
+              </kbd>
+              <kbd>
+                <Arrow />
+              </kbd>
+            </p>
+          )}
         </div>
       </div>
     </div>

@@ -36,7 +36,9 @@ fills the screen.
 Scrolling clicks from beat to beat like a dial. Past halfway the next beat is simply there:
 text at once, picture in about a sixth of a second. Nothing moves up or down with the page,
 and nothing is ever printed over something else: the old picture and text go in one frame. Beats are evenly spaced, so where the page is says which one is up, and it can't
-stop between two (`src/print/deck.ts`). Arrow keys and Space go one beat at a time.
+stop between two (`src/print/deck.ts`). One push of the wheel or
+one swipe is one beat, however hard it was (`src/print/wheel.ts`), and so is an arrow key or
+Space. Someone who wheels through it fast is told that the arrow keys are faster.
 
 - **Home** (`src/components/Home.tsx`): the sheets in order, each with one word and a list
   of beats. A beat is a sentence, how the drawing is posed for it and maybe a photo.
@@ -52,8 +54,7 @@ stop between two (`src/print/deck.ts`). Arrow keys and Space go one beat at a ti
   models with one WebGL renderer shared by every sheet. It prints only when something has
   changed.
 
-Nothing moves unless the page is being scrolled or a pane opened, apart from the
-arrow key on the first sheet. Keep it to a sentence or two a beat, the
+Nothing moves unless the page is being scrolled or a pane opened. Keep it to a sentence or two a beat, the
 way you would say it out loud, with links inside the sentence rather than buttons. The spot
 colour marks what the sentence is about.
 

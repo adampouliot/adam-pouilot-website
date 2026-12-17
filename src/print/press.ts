@@ -371,7 +371,8 @@ function setUp() {
 
   /** Where everything goes in a pose, fitted to the frame. */
   function layOut(block: Block, pose: Pose, frame: Frame, tall: boolean): Laid {
-    const inFocus = (p: Part) => !pose.focus || has(pose.focus, p);
+    const there = (p: Part) => !pose.only || has(pose.only, p);
+    const inFocus = (p: Part) => there(p) && (!pose.focus || has(pose.focus, p));
     const middle = new THREE.Box3();
     for (const p of block.parts) if (inFocus(p)) middle.union(p.box);
     const from = middle.getCenter(new THREE.Vector3());
@@ -405,7 +406,7 @@ function setUp() {
     const points: THREE.Vector2[] = [];
     const v = new THREE.Vector3();
     block.parts.forEach((p, i) => {
-      if (pose.frame ? !has(pose.frame, p) : !inFocus(p)) return;
+      if (!there(p) || (pose.frame ? !has(pose.frame, p) : !inFocus(p))) return;
       const { min, max } = p.box;
       for (let c = 0; c < 8; c++) {
         v.set(c & 1 ? max.x : min.x, c & 2 ? max.y : min.y, c & 4 ? max.z : min.z);
@@ -525,6 +526,7 @@ function setUp() {
       const slip = 1 + (job.slip ?? 0) * 4;
       const pen = (now.pen ?? 1) * (job.wide ? 1 : 0.8);
       for (const p of block.parts) {
+        p.group.visible = !now.only || has(now.only, p);
         const focus = !now.focus || has(now.focus, p);
         const spot = picked ? picked === p.key || picked === p.slug : has(now.spot, p);
         const s = p.solid.material.uniforms;
@@ -610,7 +612,9 @@ function setUp() {
     ray.ray.direction.set(0, 0, -1);
     ray.far = 40000;
     const now = job.now ?? job.from;
-    const solid = block.parts.filter((p) => !now.focus || has(now.focus, p)).map((p) => p.solid);
+    const solid = block.parts
+      .filter((p) => (!now.only || has(now.only, p)) && (!now.focus || has(now.focus, p)))
+      .map((p) => p.solid);
     const hit = ray.intersectObjects(solid, false)[0];
     return block.parts.find((p) => p.solid === hit?.object) ?? null;
   }

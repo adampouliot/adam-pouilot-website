@@ -319,67 +319,67 @@ button.tag::after {
   inset: -0.75rem;
 }
 
-/* The way around, for whoever has the keys for it */
-.keys {
+/* A slip from the top edge for someone in a hurry */
+.tip {
   position: absolute;
-  right: 0;
-  bottom: 0.3em;
-  display: none;
+  top: 0;
+  left: 50%;
+  display: flex;
   align-items: center;
-  gap: 0.35em;
-  pointer-events: auto;
-  cursor: pointer;
-  font-size: clamp(0.9375rem, min(1.25cqw, 2.2cqh), 1.625rem);
-  font-weight: 500;
+  gap: 0.4rem;
+  padding: 0.8rem 0.9rem 0.95rem 1.2rem;
+  background: #1a1730;
+  color: #fffaf0;
+  font-size: 1.1875rem;
+  font-weight: 600;
   line-height: 1;
+  white-space: nowrap;
+  translate: -50% 0;
+  pointer-events: none;
 }
-@media (hover: hover) and (pointer: fine) {
-  @container (min-width: 760px) {
-    .keys {
-      display: flex;
-    }
-  }
-}
-.keys kbd {
+.tip kbd {
   display: grid;
   place-items: center;
-  width: 1.9em;
-  height: 1.9em;
-  border: 2px solid;
-  border-radius: 0.35em;
-  font: inherit;
-  box-shadow: 0 0.2em 0 currentColor;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 0.3rem;
+  background: #fffaf0;
+  color: #1a1730;
+  box-shadow: 0 0.2rem 0 #8d889c;
 }
-.keys kbd:first-of-type {
-  margin-left: 0.5em;
+.tip kbd:first-of-type {
+  margin-left: 0.6rem;
 }
-.keys:hover kbd:last-of-type,
-.keys:active kbd:last-of-type {
-  translate: 0 0.2em;
-  box-shadow: 0 0 0 currentColor;
-  animation: none;
+.tip svg {
+  width: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
 }
-/* Pressed twice, once someone has had the time to read, and then every so often */
+/* It takes as long as TIP in Sheets.tsx, and the key is pressed twice meanwhile */
 @media (prefers-reduced-motion: no-preference) {
-  .keys kbd:last-of-type {
-    animation: press 7s 1.8s 4;
+  .tip {
+    animation: tip 3600ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  }
+  .tip kbd:last-of-type {
+    animation: press 420ms 700ms 2;
+  }
+}
+@keyframes tip {
+  0%,
+  to {
+    translate: -50% -100%;
+  }
+  6%,
+  95% {
+    translate: -50% 0;
   }
 }
 @keyframes press {
-  0%,
-  2.5%,
-  5%,
-  7.5%,
-  to {
-    translate: 0 0;
-    box-shadow: 0 0.2em 0 currentColor;
-  }
-  1.2%,
-  2%,
-  6.2%,
-  7% {
-    translate: 0 0.2em;
-    box-shadow: 0 0 0 currentColor;
+  30%,
+  60% {
+    translate: 0 0.2rem;
+    box-shadow: 0 0 0 #8d889c;
   }
 }
 
@@ -434,6 +434,66 @@ button.tag::after {
     margin-inline: 0;
     height: 100%;
     place-items: center end;
+  }
+}
+
+/* Names as large as the photo beside them leaves room for */
+.names {
+  margin-block: auto;
+  opacity: 0;
+}
+.names[data-on] {
+  opacity: 1;
+}
+.names[data-on] :is(a, button) {
+  pointer-events: auto;
+}
+.names :is(a, button) {
+  display: block;
+  width: 100%;
+  padding-block: 0.3rem;
+  text-align: left;
+  cursor: pointer;
+}
+.names strong {
+  display: block;
+  font-family: "Dela Gothic One", "Arial Black", sans-serif;
+  font-size: min(8.4cqw, 5cqh);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.names span {
+  font-size: clamp(0.9375rem, min(1.25cqw, 2.2cqh), 1.625rem);
+  font-weight: 500;
+  line-height: 1.2;
+}
+.names a span {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.16em;
+}
+.names [data-up] strong {
+  color: var(--blank);
+}
+.beside {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+@container (min-width: 900px) or ((min-width: 560px) and (min-aspect-ratio: 5/4)) {
+  .beside {
+    flex: none;
+    align-self: stretch;
+    justify-content: flex-end;
+    width: 42cqw;
+  }
+  .beside .say {
+    width: auto;
+  }
+  .names strong {
+    font-size: min(4.6cqw, 9.5cqh);
   }
 }
 

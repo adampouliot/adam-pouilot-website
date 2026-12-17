@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { flushSync } from "react-dom";
 import { isWide, type Deck } from "./deck";
@@ -65,8 +65,6 @@ export type SheetProps = {
   beats: Beat[];
   /** Whose sheet it is: a logo that stays in the corner through all its beats. */
   mark?: { src: string; alt: string; href: string; size: [number, number] };
-  /** Say on its first beat that the arrow keys work, where there are any. */
-  keys?: boolean;
   /** What its drawings are of. */
   figure?: Figure;
   /** Names what is under the pointer, if it has a name. */
@@ -78,9 +76,8 @@ export type SheetProps = {
 export function Sheet({
   look,
   word,
-  beats,
+  beats: told,
   mark,
-  keys,
   figure,
   nameOf,
   onOpen,
@@ -101,6 +98,18 @@ export function Sheet({
   const canvas = useRef<HTMLCanvasElement>(null);
   const type = useRef<HTMLDivElement>(null);
   const job = useRef<Job | null>(null);
+  // A beat with names starts with the photo of the first.
+  const beats = useMemo(
+    () => told.map((b) => (b.names ? { ...b, photo: b.names[0].photo } : b)),
+    [told],
+  );
+  /** Which of the names is up. */
+  const named = useRef(0);
+  const [name, setName] = useState(0);
+  const show = (i: number) => {
+    named.current = i;
+    setName(i);
+  };
   const picked = useRef<string | null>(null);
   const [beat, setBeat] = useState(0);
   const [pressed, setPressed] = useState(false);
@@ -128,6 +137,8 @@ export function Sheet({
     let now = -1;
     /** Where the picture is between beats, and the move it is making. */
     let at = 0;
+    /** Which of its names. */
+    let up = 0;
     let move = { from: 0, since: 0, takes: 0 };
     /** When the picture started printing, once there is one. */
     let printing: number | null = null;
@@ -141,7 +152,8 @@ export function Sheet({
         not from one part in focus back to everything, which would all jump out at once. */
     const moves = (a: number, b: number) =>
       !beats.slice(Math.min(a, b), Math.max(a, b) + 1).some((x) => x.photo || x.numbers) &&
-      !(beats[a].focus && !beats[b].focus);
+      !(beats[a].focus && !beats[b].focus) &&
+      beats[a].only?.join() === beats[b].only?.join();
 
     const prepare = (p: NonNullable<typeof press>) => {
       asked = true;
@@ -150,8 +162,8 @@ export function Sheet({
           (b) => live && (block = b),
           (error) => console.error(error),
         );
-      for (const { photo } of beats)
-        if (photo)
+      for (const photo of beats.flatMap((b) => b.names?.map((n) => n.photo) ?? b.photo ?? []))
+        if (!photos.has(photo.src))
           p.develop(photo).then(
             (texture) => live && photos.set(photo.src, { texture, focal: photo.fills }),
             () => {},
@@ -177,9 +189,12 @@ export function Sheet({
         }
         now = goal;
         picked.current = null;
+        named.current = 0;
+        up = 0;
         // With the picture, not a frame after it.
         flushSync(() => {
           setBeat(goal);
+          setName(0);
           setPick(null);
         });
         box.dataset.on = "";
@@ -197,7 +212,13 @@ export function Sheet({
         at = t === 1 ? goal : move.from + (goal - move.from) * easeOut(t);
       }
 
-      const { photo: wanted } = beats[goal];
+      // Another name's photo takes the place of the last one, from bare paper.
+      if (up !== named.current) {
+        up = named.current;
+        printing = null;
+        seen = "";
+      }
+      const wanted = beats[goal].names?.[up].photo ?? beats[goal].photo;
       const photo = wanted && photos.get(wanted.src);
       // Until then the opening photo is simply on the page, and is not printed again.
       const plain = !!wanted && start === 0 && goal === 0 && !opened;
@@ -334,6 +355,8 @@ export function Sheet({
           alt={photo.alt}
           fetchPriority="high"
           className="h-full w-full object-cover"
+          // The same part of it as the press prints.
+          style={{ objectPosition: photo.fills?.map((x) => `${x * 100}%`).join(" ") }}
         />
       )}
     </div>
@@ -363,7 +386,9 @@ export function Sheet({
         ref={canvas}
         role="img"
         aria-hidden={!!beats[beat].numbers}
-        aria-label={beats[beat].photo?.alt ?? `Drawing: ${word}`}
+        aria-label={
+          (beats[beat].names?.[name].photo ?? beats[beat].photo)?.alt ?? `Drawing: ${word}`
+        }
         className="absolute inset-0 h-full w-full"
         style={{ cursor: pick && onOpen ? "pointer" : undefined }}
         onPointerMove={(e) => e.pointerType !== "touch" && point(find(e))}
@@ -382,15 +407,8 @@ export function Sheet({
         className="pointer-events-none absolute inset-x-5 bottom-[calc(var(--bar)+1.25rem)] @min-[640px]:inset-x-8 @min-[640px]:bottom-[calc(var(--bar)+1.75rem)]"
         style={{ color: fills ? "var(--paper)" : undefined }}
       >
-        <div className="relative grid items-end">
+        <div className="grid items-end">
           {beats.map((b, i) => (!b.photo || b.photo.fills) && said(b, i))}
-          {keys && beat === 0 && (
-            <button type="button" className="keys" onClick={() => deck.goTo(start + 1)}>
-              The arrow keys are the easy way around
-              <kbd>↑</kbd>
-              <kbd>↓</kbd>
-            </button>
-          )}
         </div>
         <Heading
           className="word"
@@ -406,10 +424,36 @@ export function Sheet({
             <div
               key={i}
               className="spread"
+              data-names={!!b.names || undefined}
               data-upright={b.photo.size[0] < b.photo.size[1] || undefined}
               style={{ "--shape": b.photo.size[0] / b.photo.size[1] } as CSSProperties}
             >
-              {said(b, i)}
+              {b.names ? (
+                <div className="beside">
+                  <ul className="names" data-on={i === beat || undefined}>
+                    {b.names.map(({ name: called, note, href }, k) => {
+                      const Row = href ? "a" : "button";
+                      return (
+                        <li key={called} data-up={k === name || undefined}>
+                          <Row
+                            {...(href
+                              ? { href, target: "_blank", rel: "noreferrer" }
+                              : { type: "button" as const })}
+                            onPointerEnter={() => show(k)}
+                            onFocus={() => show(k)}
+                            onClick={() => show(k)}
+                          >
+                            <strong>{called}</strong> <span>{note}</span>
+                          </Row>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  {said(b, i)}
+                </div>
+              ) : (
+                said(b, i)
+              )}
               <div className="room">{plate(b.photo, i)}</div>
             </div>
           ),

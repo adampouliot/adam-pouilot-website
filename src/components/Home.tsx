@@ -79,25 +79,55 @@ const KATO: Beat[] = [
     grown: true,
   },
   {
-    text: (
-      <p>
-        It&apos;s been{" "}
-        <Out href="https://youtu.be/8rZsTD7p6P0?si=MZjiwlSzEfN6Ljhe&t=854">on TV</Out> and in{" "}
-        <Out href="https://today.umd.edu/finding-an-off-campus-apartment-can-be-stressful-a-student-created-platform-aims-to-change-that">
-          Maryland Today
-        </Out>
-        , and it won Best in Customer Discovery at{" "}
-        <Out href="https://www.rhsmith.umd.edu/centers-initiatives/dingman-lamone-center/initiatives-programs/pitch-dingman-competition">
-          Pitch Dingman
-        </Out>
-        .
-      </p>
-    ),
+    text: <p>Turns out a lot of people needed it.</p>,
     numbers: [
       ["~15,000", "people have used it"],
       ["685+", "apartments listed"],
       ["135+", "sublets up"],
       ["$6,000", "in prizes and grants"],
+    ],
+  },
+  {
+    text: <p>Then people started to notice.</p>,
+    names: [
+      {
+        name: "CTV News",
+        note: "Watch the interview",
+        href: "https://youtu.be/8rZsTD7p6P0?si=MZjiwlSzEfN6Ljhe&t=854",
+        photo: {
+          src: "/projects/kato/ctv-news.jpg",
+          size: [1700, 1000],
+          alt: "Adam on CTV News, captioned co-founder of Kato",
+        },
+      },
+      {
+        name: "Maryland Today",
+        note: "Read the story",
+        href: "https://today.umd.edu/finding-an-off-campus-apartment-can-be-stressful-a-student-created-platform-aims-to-change-that",
+        photo: {
+          src: "/projects/kato/maryland-today.jpg",
+          size: [1700, 1000],
+          alt: "A student walking past the campus gate in College Park",
+        },
+      },
+      {
+        name: "Pitch Dingman",
+        note: "$3,000 for Best in Customer Discovery",
+        photo: {
+          src: "/projects/kato/pitch-dingman.jpg",
+          size: [1700, 1000],
+          alt: "The Kato team holding a big check for $3,000",
+        },
+      },
+      {
+        name: "Do Good",
+        note: "$2,000 from their accelerator",
+        photo: {
+          src: "/projects/kato/do-good.jpg",
+          size: [1224, 720],
+          alt: "The red arches outside the Do Good Institute",
+        },
+      },
     ],
   },
   {
@@ -341,7 +371,7 @@ export function Home({ covered }: { covered: boolean }) {
 
   const sheets = useMemo<SheetProps[]>(() => {
     return [
-      { id: "top", look: looks.plain, word: "Adam Pouliot", beats: HELLO, keys: true },
+      { id: "top", look: looks.plain, word: "Adam Pouliot", beats: HELLO },
       { id: "kato", look: looks.kato, word: "Kato", beats: KATO, figure: TOWN },
       {
         id: "startup-shell",

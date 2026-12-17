@@ -42,14 +42,6 @@ export const l1Rocket: Project = {
       liftBy: [160, 90, 0],
     },
     {
-      text: "This is what came back.",
-      photo: {
-        src: "/projects/l1-rocket/aftermath.jpg",
-        size: [1024, 768],
-        alt: "The broken upper half in pieces on a table",
-      },
-    },
-    {
       text: "The bottom half was fine. So I cut a new tube, and marked it up from the broken one.",
       spot: ["Upper tube"],
       focus: ["Upper tube", ...CAMERA],

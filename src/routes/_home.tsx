@@ -114,12 +114,6 @@ function HomeLayout() {
       data-slides={slides || undefined}
       // The second click of a double click on a link can land here.
       onClick={(e) => e.detail < 2 && closeTo(depth)}
-      // The link that was clicked is often under here, and so the pointer is too.
-      onWheel={(e) =>
-        document
-          .querySelector(".pane > section:not([inert]) > [data-scroller]")
-          ?.scrollBy({ top: e.deltaY * (e.deltaMode ? 16 : 1), behavior: "instant" })
-      }
     />
   );
   const all = [

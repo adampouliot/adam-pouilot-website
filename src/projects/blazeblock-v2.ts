@@ -1,4 +1,5 @@
 import type { Project } from "@/print/types";
+import { blazeblock } from "./blazeblock";
 
 /*
  * BlazeBlock V2: everything in one enclosure. scripts/models/blazeblock-v2.json
@@ -36,27 +37,20 @@ export const blazeblockV2: Project = {
     [0, -1, 0],
   ],
   view: [0.55, 0.45, 0],
+  // At the same scale, so that the difference can be seen.
+  beside: [{ model: blazeblock, at: [-70, -11, -100] }],
   beats: [
     {
-      text: "This is the second version. Everything fits in one slim box now.",
+      text: "The first one I made was two boxes. The second version, in front, fits it all in one.",
+      links: { "first one I made": "blazeblock" },
     },
     {
-      text: "The sensor looks out through a lens in the lid. If it sees the ultraviolet and infrared light of a flame, the buzzer goes off.",
+      text: "The sensor looks out through a lens in the lid. If it sees the ultraviolet and infrared light of a flame, the buzzer goes off. There's one for construction sites too.",
+      links: { "one for construction sites": "blazeblock-site" },
+      only: ["blazeblock-v2"],
       spot: ["SOLID", "Lens"],
       explode: [0.9, 3.2, 0.9],
       view: [0.5, -0.5, 0],
-    },
-    {
-      text: "Here it is on a windowsill, watching for fires. The light goes red if it sees one. There's also the first one I made, and one for construction sites.",
-      links: {
-        "the first one I made": "blazeblock",
-        "one for construction sites": "blazeblock-site",
-      },
-      photo: {
-        src: "/projects/blazeblock/on-the-windowsill.jpg",
-        size: [768, 1024],
-        alt: "BlazeBlock on a windowsill with its green light on",
-      },
     },
   ],
   labels: {
