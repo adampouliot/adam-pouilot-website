@@ -21,17 +21,19 @@ const ABOUT =
 function PlainSheet({ word, children }: { word: string; children: ReactNode }) {
   const { paper, ink, spot } = looks.plain;
   return (
-    <main
-      data-on=""
-      className="sheet flex min-h-dvh flex-col justify-end px-5 pb-5 sm:px-8 sm:pb-6"
-      style={{ "--paper": paper, "--ink": ink, "--spot": spot } as CSSProperties}
-    >
-      <p className="say" data-on="">
-        {children}
-      </p>
-      <h1 className="word" style={{ "--letters": word.length } as CSSProperties}>
-        {word}
-      </h1>
+    <main className="stage h-dvh">
+      <div
+        data-on=""
+        className="sheet flex h-full flex-col justify-end px-5 pb-5 sm:px-8 sm:pb-6"
+        style={{ "--paper": paper, "--ink": ink, "--spot": spot } as CSSProperties}
+      >
+        <p className="say" data-on="">
+          {children}
+        </p>
+        <h1 className="word" style={{ "--letters": word.length } as CSSProperties}>
+          {word}
+        </h1>
+      </div>
     </main>
   );
 }

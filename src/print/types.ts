@@ -37,7 +37,7 @@ export type Pose = {
   focus?: string[];
   /** Parts that have to fit on the sheet, when that isn't every part in focus. */
   frame?: string[];
-  /** Use the whole width of the sheet, where the drawing leaves the sentence room by itself. */
+  /** Use the whole sheet, as large as it can be there without going behind the text. */
   whole?: boolean;
   /** Drawn larger (over 1) or smaller than what just fits. */
   size?: number;
@@ -50,9 +50,12 @@ export type Pose = {
   /** Move these parts by `liftBy`, to set a section apart from the rest. */
   lift?: string[];
   liftBy?: Vec3;
-  /** Draw these parts larger than they are, as on a tourist map, so that they can be seen. */
-  grow?: string[];
+  /** Parts that can be drawn larger than they are, as on a tourist map, so that they can be seen.
+      The ones listed together grow as one, so that they stay clear of each other. There is
+      room for it on the sheet whether or not they are `grown`. */
+  grow?: string[][];
   growBy?: number;
+  grown?: boolean;
   /** Weight of the lines; 1 if left out. */
   pen?: number;
   /** How far the mechanism is open, 0 to 1. */

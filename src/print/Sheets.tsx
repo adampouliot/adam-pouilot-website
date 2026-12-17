@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { createDeck, STEP } from "./deck";
 import { Sheet, type SheetProps } from "./Sheet";
 
@@ -12,18 +12,18 @@ const surround = (paper: string) => {
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", paper);
 };
 
-/** Sheets of paper, one at a time, changed by scrolling. */
+/** Sheets of paper, one at a time, changed by scrolling the page, or the [data-scroller] it is in. */
 export function Sheets({
   sheets,
-  scroller,
   covered = false,
+  from,
   onArrive,
 }: {
   sheets: SheetProps[];
-  /** What scrolls, if not the page. */
-  scroller?: RefObject<HTMLElement | null>;
   /** Something is on top of them. */
   covered?: boolean;
+  /** The beat to begin on, if not the first. */
+  from?: () => number | undefined;
   /** Told which beat is up, and the colour of its paper. */
   onArrive?: (step: number, paper: string) => void;
 }) {
@@ -40,9 +40,9 @@ export function Sheets({
         count,
         () => track.current,
         () => ruler.current,
-        () => scroller?.current ?? window,
+        () => track.current?.closest<HTMLElement>("[data-scroller]") ?? window,
       ),
-    [count, scroller],
+    [count],
   );
 
   // The sheets on top have their own colour, and this one's has to come back after them.
@@ -61,13 +61,21 @@ export function Sheets({
     [onArrive],
   );
 
+  useLayoutEffect(() => {
+    const step = from?.();
+    if (step) deck.goTo(step);
+    // Only where it begins.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // A key press is one beat.
   useEffect(() => {
     if (covered) return;
     const onKey = (e: KeyboardEvent) => {
       const by = DOWN.includes(e.key) ? 1 : UP.includes(e.key) ? -1 : 0;
       if (!by || e.metaKey || e.ctrlKey || e.altKey) return;
-      if ((e.target as Element).closest?.("a, button, input, textarea")) return;
+      const on = e.target as Element;
+      if (on.closest?.("input, textarea") || (e.key === " " && on.closest?.("a, button"))) return;
       e.preventDefault();
       deck.goTo(deck.read(performance.now()) + (e.shiftKey && e.key === " " ? -by : by));
     };
@@ -88,7 +96,6 @@ export function Sheets({
             <div
               key={id}
               id={id}
-              data-place=""
               className="absolute"
               style={{ top: `${starts[i] * STEP * 100}svh` }}
             />
@@ -97,9 +104,16 @@ export function Sheets({
       {/* As tall as the screen of a phone gets, with the type above where its address bar
           can be (--bar), so that nothing moves when that comes and goes. */}
       <div className="sticky top-0 h-[100svh]">
-        <div className="absolute inset-x-0 top-0 h-[100lvh] overflow-hidden">
+        <div className="stage absolute inset-x-0 top-0 h-[100lvh] overflow-hidden">
           {sheets.map((s, i) => (
-            <Sheet key={s.word} {...s} deck={deck} onArrive={arrive} start={starts[i]} />
+            <Sheet
+              key={s.word}
+              {...s}
+              deck={deck}
+              onArrive={arrive}
+              start={starts[i]}
+              covered={covered}
+            />
           ))}
         </div>
       </div>

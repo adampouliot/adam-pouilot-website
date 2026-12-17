@@ -1,5 +1,4 @@
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
-import { Exhibit } from "@/components/Exhibit";
 import { projects } from "@/projects";
 
 /** Models that had a page of their own and are now only on the home page. */
@@ -25,11 +24,6 @@ export const Route = createFileRoute("/_home/projects/$slug")({
         ]
       : [],
   }),
-  component: ProjectModel,
+  // The layout draws it, with whatever else is open.
+  component: () => null,
 });
-
-function ProjectModel() {
-  const project = Route.useLoaderData();
-  // A new project starts from its first scene.
-  return <Exhibit key={project.slug} project={project} />;
-}

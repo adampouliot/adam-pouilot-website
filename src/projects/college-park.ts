@@ -6,32 +6,29 @@ import type { Model } from "@/print/types";
  * streets. Metres; x east, y north, z up.
  */
 
-/** The buildings Kato lists. */
-export const APARTMENTS = [
-  "The Varsity",
-  "University View",
-  "Terrapin Row",
-  "Union on Knox",
-  "The Standard",
-  "Aspen Heights",
-  "Rambler College Park South",
-  "The Hub",
-  "Tempo",
-  "The Alloy",
-  "Parkside",
-  "Aster",
-  "Domain College Park Apartments",
-  "The Nine",
-  "Flats at College Park",
-  "Monument Village",
-  "The Courtyards",
-  "South Campus Commons",
-  "Discovery House UMD",
-  "4201River Atworth",
-  "Vie Towers",
-  "Rambler College Park North",
-  "Terra Student Housing",
+/** The buildings Kato lists, with the ones that stand close to each other together. */
+export const BLOCKS = [
+  ["The Varsity", "University View", "Rambler College Park North", "The Alloy", "Parkside"],
+  [
+    "Terrapin Row",
+    "The Standard",
+    "Aspen Heights",
+    "The Hub",
+    "Aster",
+    "South Campus Commons",
+    "Union on Knox",
+    "Rambler College Park South",
+  ],
+  ["Flats at College Park", "Monument Village"],
+  ["Tempo", "The Nine"],
+  ["Domain College Park Apartments"],
+  ["The Courtyards"],
+  ["Discovery House UMD"],
+  ["4201River Atworth"],
+  ["Vie Towers"],
+  ["Terra Student Housing"],
 ];
+export const APARTMENTS = BLOCKS.flat();
 
 /** The roads people find their way by. */
 export const ROADS = ["Main roads", "University Boulevard", "Campus Drive", "Route 1"];

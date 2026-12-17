@@ -49,14 +49,6 @@ export const airbrake: Project = {
       },
       explode: [0.9, 0, 0.9],
     },
-    {
-      text: "I designed it on the train from Baltimore to New York. This is the third version.",
-      photo: {
-        src: "/projects/abs/designing-on-the-train.jpg",
-        size: [1024, 768],
-        alt: "The airbrake's gears in CAD on a laptop in a dark train",
-      },
-    },
   ],
   // Measured from the CAD: each flap turns on a pin 26.4 mm out, and the
   // 12-tooth centre gear turns the other way about 1.93 times as far.

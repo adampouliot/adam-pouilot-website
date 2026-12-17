@@ -1,22 +1,21 @@
-import { createContext, useEffect, useMemo, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { ContactForm } from "@/components/ContactForm";
+import { addressOf, usePanes } from "@/components/panes";
 import { ProjectLink } from "@/components/ProjectLink";
 import { airbrake } from "@/projects/abs";
 import { blazeblockV2 } from "@/projects/blazeblock-v2";
-import { APARTMENTS, CAMPUS, collegePark, ROADS } from "@/projects/college-park";
+import { APARTMENTS, BLOCKS, CAMPUS, collegePark, ROADS } from "@/projects/college-park";
 import { ideaFactory } from "@/projects/idea-factory";
 import { l1Rocket, UPPER } from "@/projects/l1-rocket";
 import { l2Rocket } from "@/projects/l2-rocket";
 import { tarc2022 } from "@/projects/tarc-2022";
 import { tarc2023 } from "@/projects/tarc-2023";
-import { looks } from "@/print/looks";
+import { projects } from "@/projects";
+import { looks, sheetOf } from "@/print/looks";
 import type { Pick, SheetProps } from "@/print/Sheet";
 import { Sheets } from "@/print/Sheets";
 import type { Beat, Figure, Pose } from "@/print/types";
-
-/** Whether the home page is still there under a walkthrough. */
-export const HomeBelow = createContext(false);
 
 function Out({ href, children }: { href: string; children: ReactNode }) {
   return (
@@ -53,9 +52,11 @@ const HELLO: Beat[] = [
 const TOWN: Figure = [{ model: collegePark }];
 /** Turned so that every building Kato lists is in view, and none of them behind the text. */
 const FROM_ABOVE = {
-  view: [0.95, 1.4, 0],
+  view: [0.8, 1.4, 0],
   tallView: [0.85, 0, 0],
   frame: APARTMENTS,
+  grow: BLOCKS,
+  growBy: 1.6,
   whole: true,
   pen: 0.4,
 } satisfies Pose;
@@ -75,8 +76,7 @@ const KATO: Beat[] = [
     ),
     focus: [...APARTMENTS, ...ROADS],
     spot: APARTMENTS,
-    grow: APARTMENTS,
-    growBy: 2.4,
+    grown: true,
   },
   {
     text: (
@@ -163,11 +163,7 @@ const OPENS: Record<string, string> = {
   "tarc-2023": "TARC 2023",
 };
 const rocketName = ({ slug }: Pick) => OPENS[slug];
-const rocket = (slug: string) => (
-  <ProjectLink slug={slug} className="go">
-    {OPENS[slug]}
-  </ProjectLink>
-);
+const rocket = (slug: string) => <ProjectLink slug={slug}>{OPENS[slug]}</ProjectLink>;
 const ROCKETS: Beat[] = [
   {
     text: (
@@ -184,10 +180,7 @@ const ROCKETS: Beat[] = [
     text: (
       <p>
         This one didn&apos;t go so well. A connection came loose and it{" "}
-        <ProjectLink slug="l1-rocket" className="go">
-          fell from 2,000 feet
-        </ProjectLink>
-        .
+        <ProjectLink slug="l1-rocket">fell from 2,000 feet</ProjectLink>.
       </p>
     ),
     view: [0.35, 0.3, 0.3],
@@ -200,9 +193,8 @@ const ROCKETS: Beat[] = [
   {
     text: (
       <p>
-        That&apos;s the top half, on a table. I rebuilt it and flew it again a month later. Now I
-        run <span className="whitespace-nowrap">high-powered</span> certification for the Terrapin
-        Rocket Team.
+        This is what was left. A month later I&apos;d rebuilt it, flown it again and earned my
+        high-power certification. Now I run that program for the Terrapin Rocket Team.
       </p>
     ),
     photo: {
@@ -227,10 +219,7 @@ const BLAZEBLOCK: Beat[] = [
     text: (
       <p>
         There&apos;s not that much to it: a flame sensor in the lid, an Arduino and a buzzer.{" "}
-        <ProjectLink slug="blazeblock-v2" className="go">
-          Have a look inside
-        </ProjectLink>
-        .
+        <ProjectLink slug="blazeblock-v2">Have a look inside</ProjectLink>.
       </p>
     ),
     view: [0.5, 0.6, 0],
@@ -260,10 +249,7 @@ const AIRBRAKE: Beat[] = [
     text: (
       <p>
         Partway up, a servo swings these three flaps out into the wind.{" "}
-        <ProjectLink slug="abs" className="go">
-          Take it apart
-        </ProjectLink>{" "}
-        if you want to see how.
+        <ProjectLink slug="abs">Take it apart</ProjectLink> if you want to see how.
       </p>
     ),
     view: [0.75, 0.9, 0],
@@ -320,27 +306,42 @@ const PAPERS = {
   airbrake: looks.airbrake.paper,
   contact: looks.plain.paper,
 };
+/** What is under a walkthrough, by the walkthrough's address. */
+const UNDER = Object.fromEntries(
+  Object.keys(projects).map((slug) => [
+    addressOf(slug).to.replace("$slug", slug),
+    looks[sheetOf(slug)].paper,
+  ]),
+);
 /** Runs before anything is painted. The page arrives as its top, which is wrong for someone
-    on their way to a place further down: they get the paper of that place to begin with. */
+    on their way to a place further down: they get the paper of that place to begin with.
+    And it says how many panes are open, which only the browser knows. */
 const WAIT = `try{
+  var d=document.documentElement;
   var type=(performance.getEntriesByType("navigation")[0]||{}).type;
-  var paper=${JSON.stringify(PAPERS)}[location.hash.slice(1)]||
+  var paper=${JSON.stringify(UNDER)}[location.pathname]||
+    ${JSON.stringify(PAPERS)}[location.hash.slice(1)]||
     (type!=="navigate"&&sessionStorage.getItem("${HERE}"));
   if(paper){
-    var d=document.documentElement;d.dataset.wait="";d.style.background=paper;
+    d.dataset.wait="";d.style.background=paper;
     setTimeout(function(){delete d.dataset.wait},8000)
   }
+  var panes=(history.state||{}).panes;
+  if(panes)d.style.setProperty("--landed",panes.length);
 }catch(e){}`;
 
 export function Home({ covered }: { covered: boolean }) {
   const navigate = useNavigate();
+  const { opening } = usePanes();
+  const latest = useRef(opening);
+  useEffect(() => {
+    latest.current = opening;
+  }, [opening]);
+  const open = useCallback(({ slug }: Pick) => void navigate(latest.current(slug)), [navigate]);
+
   const sheets = useMemo<SheetProps[]>(() => {
-    const open = ({ slug }: Pick) => {
-      if (slug === "l2-rocket") navigate({ to: "/rocket", resetScroll: false });
-      else navigate({ to: "/projects/$slug", params: { slug }, resetScroll: false });
-    };
     return [
-      { id: "top", look: looks.plain, word: "Adam Pouliot", beats: HELLO },
+      { id: "top", look: looks.plain, word: "Adam Pouliot", beats: HELLO, keys: true },
       { id: "kato", look: looks.kato, word: "Kato", beats: KATO, figure: TOWN },
       {
         id: "startup-shell",
@@ -374,7 +375,7 @@ export function Home({ covered }: { covered: boolean }) {
       { id: "airbrake", look: looks.airbrake, word: "Airbrake", beats: AIRBRAKE, figure: PUCK },
       { id: "contact", look: looks.plain, word: "Say hello", beats: BYE },
     ];
-  }, [navigate]);
+  }, [open]);
 
   // A link to a place on the page goes there at once, before anything is drawn.
   useEffect(() => {
@@ -383,7 +384,7 @@ export function Home({ covered }: { covered: boolean }) {
   }, []);
 
   return (
-    <main inert={covered}>
+    <main inert={covered} className="home">
       <script dangerouslySetInnerHTML={{ __html: WAIT }} />
       <Sheets sheets={sheets} covered={covered} onArrive={arrive} />
     </main>

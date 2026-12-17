@@ -154,12 +154,16 @@
  * A printed sheet. Flat paper, one dark ink; --paper, --ink and --spot come from
  * the sheet itself (src/print/looks.ts).
  */
+.stage {
+  /* Everything on a sheet is sized to it, not to the window: it can be in a pane */
+  container-type: size;
+}
 .sheet {
   background: var(--paper);
   color: var(--ink);
 }
 /* Coming back to somewhere further down: clean paper until the page is there (see Home) */
-html[data-wait] .sheet {
+html[data-wait] .home .sheet {
   visibility: hidden;
 }
 
@@ -190,15 +194,15 @@ html[data-wait] .sheet {
 .word {
   margin-top: 0.04em;
   font-family: "Dela Gothic One", "Arial Black", sans-serif;
-  font-size: min(calc((100vw - 2.5rem) / min(7.75, 0.79 * var(--letters))), 23vw);
+  font-size: min(calc((100cqw - 2.5rem) / min(7.75, 0.79 * var(--letters))), 23cqw);
   font-weight: 400;
   line-height: 1.16;
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
-@media (min-width: 640px) {
+@container (min-width: 640px) {
   .word {
-    font-size: min(calc((100vw - 4rem) / 7.75), 26vh);
+    font-size: min(calc((100cqw - 4rem) / 7.75), 26cqh);
   }
 }
 
@@ -209,7 +213,7 @@ html[data-wait] .sheet {
   z-index: 1;
   grid-area: 1 / 1;
   max-width: 34ch;
-  font-size: clamp(1.1875rem, min(1.7vw, 3vh), 2.25rem);
+  font-size: clamp(1.1875rem, min(1.7cqw, 3cqh), 2.25rem);
   font-weight: 500;
   line-height: 1.28;
   letter-spacing: -0.012em;
@@ -242,27 +246,27 @@ html[data-wait] .sheet {
 }
 .numbers > li {
   width: fit-content;
-  font-size: clamp(1.0625rem, min(1.7vw, 3vh), 2.25rem);
+  font-size: clamp(1.0625rem, min(1.7cqw, 3cqh), 2.25rem);
   font-weight: 500;
   line-height: 1.2;
 }
 .numbers strong {
   display: block;
   font-family: "Dela Gothic One", "Arial Black", sans-serif;
-  font-size: min(15vw, 8.5vh);
+  font-size: min(15cqw, 8.5cqh);
   font-weight: 400;
   line-height: 1.05;
   letter-spacing: -0.02em;
   color: var(--blank);
 }
-@media (min-width: 900px), (min-width: 560px) and (min-aspect-ratio: 5/4) {
+@container (min-width: 900px) or ((min-width: 560px) and (min-aspect-ratio: 5/4)) {
   .numbers {
-    inset: clamp(1rem, 4vh, 2rem) 2rem calc(var(--bar) + clamp(1rem, 4vh, 2rem)) max(46vw, 27rem);
+    inset: clamp(1rem, 4cqh, 2rem) 2rem calc(var(--bar) + clamp(1rem, 4cqh, 2rem)) max(46cqw, 27rem);
     justify-content: space-between;
     gap: 0;
   }
   .numbers strong {
-    font-size: min(9vw, 15vh, calc((100vw - 29rem) / 5.2));
+    font-size: min(9cqw, 15cqh, calc((100cqw - 29rem) / 5.2));
   }
 }
 
@@ -315,6 +319,70 @@ button.tag::after {
   inset: -0.75rem;
 }
 
+/* The way around, for whoever has the keys for it */
+.keys {
+  position: absolute;
+  right: 0;
+  bottom: 0.3em;
+  display: none;
+  align-items: center;
+  gap: 0.35em;
+  pointer-events: auto;
+  cursor: pointer;
+  font-size: clamp(0.9375rem, min(1.25cqw, 2.2cqh), 1.625rem);
+  font-weight: 500;
+  line-height: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  @container (min-width: 760px) {
+    .keys {
+      display: flex;
+    }
+  }
+}
+.keys kbd {
+  display: grid;
+  place-items: center;
+  width: 1.9em;
+  height: 1.9em;
+  border: 2px solid;
+  border-radius: 0.35em;
+  font: inherit;
+  box-shadow: 0 0.2em 0 currentColor;
+}
+.keys kbd:first-of-type {
+  margin-left: 0.5em;
+}
+.keys:hover kbd:last-of-type,
+.keys:active kbd:last-of-type {
+  translate: 0 0.2em;
+  box-shadow: 0 0 0 currentColor;
+  animation: none;
+}
+/* Pressed twice, once someone has had the time to read, and then every so often */
+@media (prefers-reduced-motion: no-preference) {
+  .keys kbd:last-of-type {
+    animation: press 7s 1.8s 4;
+  }
+}
+@keyframes press {
+  0%,
+  2.5%,
+  5%,
+  7.5%,
+  to {
+    translate: 0 0;
+    box-shadow: 0 0.2em 0 currentColor;
+  }
+  1.2%,
+  2%,
+  6.2%,
+  7% {
+    translate: 0 0.2em;
+    box-shadow: 0 0 0 currentColor;
+  }
+}
+
 /* A photo, whole, with its sentence under it on a phone and beside it on a wide sheet */
 .spread {
   position: absolute;
@@ -327,7 +395,7 @@ button.tag::after {
 }
 .spread .say {
   max-width: 30ch;
-  font-size: clamp(1.3125rem, min(2vw, 3.6vh), 2.75rem);
+  font-size: clamp(1.3125rem, min(2cqw, 3.6cqh), 2.75rem);
   line-height: 1.24;
 }
 .spread .room {
@@ -342,27 +410,104 @@ button.tag::after {
   width: min(100cqw, 100cqh * var(--shape));
   aspect-ratio: var(--shape);
 }
-@media (min-width: 900px), (min-width: 560px) and (min-aspect-ratio: 5/4) {
+@container (min-width: 900px) or ((min-width: 560px) and (min-aspect-ratio: 5/4)) {
   .spread {
     flex-direction: row;
     align-items: flex-end;
     gap: 2rem;
-    padding: clamp(1rem, 5vh, 2rem) 2rem calc(var(--bar) + clamp(1rem, 5vh, 2rem));
+    --edge: clamp(1rem, 5cqh, 2rem);
+    padding: var(--edge) 2rem calc(var(--bar) + var(--edge));
   }
+  /* As wide as a photo of the full height leaves room for */
   .spread .say {
     flex: none;
-    width: 23vw;
+    width: max(23cqw, 100cqw - 6rem - (100cqh - var(--bar) - 2 * var(--edge)) * var(--shape));
   }
   /* Beside an upright photo there is more room for it */
   .spread[data-upright] .say {
     width: 30ch;
-    max-width: 40vw;
-    font-size: clamp(1.3125rem, min(2.5vw, 4.5vh), 3rem);
+    max-width: 40cqw;
+    font-size: clamp(1.3125rem, min(2.5cqw, 4.5cqh), 3rem);
     line-height: 1.2;
   }
   .spread .room {
     margin-inline: 0;
     height: 100%;
     place-items: center end;
+  }
+}
+
+[data-quiet]:focus-visible {
+  outline: none;
+}
+
+/*
+ * A walkthrough's pane, and the screen of dots over what is under it. A tenth of that stays
+ * in view for each one that is open (--depth counts them).
+ */
+@property --dot {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+.pane {
+  position: fixed;
+  inset: 0 0 0 calc(var(--depth) * 10%);
+  z-index: 40;
+  box-shadow: -3px 0 0 var(--ink);
+}
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  visibility: hidden;
+  cursor: pointer;
+  --dot: -0.5px;
+  --dots: radial-gradient(
+    circle,
+    var(--ink, #1a1730) var(--dot),
+    transparent calc(var(--dot) + 0.5px)
+  );
+  background:
+    var(--dots) 0 0 / 9px 9px,
+    var(--dots) 4.5px 4.5px / 9px 9px;
+}
+/* Goes along with the pane it is on */
+.pane > .veil {
+  position: absolute;
+}
+.veil[data-on] {
+  visibility: visible;
+  --dot: 2px;
+  background-color: rgb(26 23 48 / 0.3);
+}
+/* Further back, darker */
+.veil[data-deep] {
+  --dot: 2.6px;
+  background-color: rgb(26 23 48 / 0.45);
+}
+@media (hover: hover) {
+  .veil[data-on]:hover {
+    --dot: 1.2px;
+    background-color: rgb(26 23 48 / 0.12);
+  }
+}
+.pane[data-gone] {
+  translate: 100% 0;
+  pointer-events: none;
+}
+/* Both take as long as SLIDE in routes/_home.tsx */
+@media (prefers-reduced-motion: no-preference) {
+  .pane[data-slides] {
+    transition: translate 380ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .veil[data-slides] {
+    transition: 380ms cubic-bezier(0.32, 0.72, 0, 1);
+    transition-property: --dot, background-color, visibility;
+  }
+  @starting-style {
+    .pane[data-slides] {
+      translate: 100% 0;
+    }
   }
 }

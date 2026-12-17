@@ -1,18 +1,13 @@
-import type { ComponentProps } from "react";
+import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
+import { usePanes } from "@/components/panes";
 
-type Props = { slug: string } & Pick<
-  ComponentProps<"a">,
-  "className" | "style" | "children" | "onPointerEnter" | "onPointerLeave"
->;
-
-/** Link to a project's walkthrough, which opens on top of this page.
-    The L2 rocket keeps its original, shorter address. */
-export function ProjectLink({ slug, ...rest }: Props) {
-  const shared = { resetScroll: false, ...rest };
-  return slug === "l2-rocket" ? (
-    <Link to="/rocket" {...shared} />
-  ) : (
-    <Link to="/projects/$slug" params={{ slug }} {...shared} />
+/** Link to a project's walkthrough, which opens in a pane on top of where the link is. */
+export function ProjectLink({ slug, children }: { slug: string; children: ReactNode }) {
+  const { opening } = usePanes();
+  return (
+    <Link {...opening(slug)} className="go">
+      {children}
+    </Link>
   );
 }

@@ -1,8 +1,8 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { flushSync } from "react-dom";
-import { WIDE, type Deck } from "./deck";
-import { getPress, type Block, type Job } from "./press";
+import { isWide, type Deck } from "./deck";
+import { EDGE, getPress, type Block, type Job } from "./press";
 import type { Beat, Figure, Look, Photo } from "./types";
 
 /*
@@ -43,14 +43,17 @@ const frameFor = (
   const [left, right] = [Math.max(width * 0.3, beside + 12), width * 0.96];
   return { x: (left + right) / 2, y: top + h / 2, w: right - left, h };
 };
-/** The whole sheet, for the map, which leaves the corner with the text empty by itself. Where
-    it isn't wide enough for that it goes to the right, so that it runs off the sheet there. */
-const MAP = 0.93; // half its width, to the height of the frame
+/** The whole sheet, around the text, for the map. */
 const wholeFrameFor: typeof frameFor = (wide, width, height, say, word, beside) => {
   if (!wide) return { ...frameFor(wide, width, height, say - 50, word, beside), w: width - 48 };
-  const top = Math.min(56, height * 0.05);
-  const h = height * 0.93 - top;
-  return { x: Math.max(width / 2, width - h * MAP), y: top + h / 2, w: width - 112, h };
+  const edge = Math.min(40, height * 0.05);
+  return {
+    x: width / 2,
+    y: height / 2,
+    w: width - edge * 2,
+    h: height - edge * 2,
+    clear: [beside + EDGE, height - say - 24 - EDGE],
+  };
 };
 
 export type Pick = { key: string; slug: string; name: string; x: number; y: number };
@@ -62,6 +65,8 @@ export type SheetProps = {
   beats: Beat[];
   /** Whose sheet it is: a logo that stays in the corner through all its beats. */
   mark?: { src: string; alt: string; href: string; size: [number, number] };
+  /** Say on its first beat that the arrow keys work, where there are any. */
+  keys?: boolean;
   /** What its drawings are of. */
   figure?: Figure;
   /** Names what is under the pointer, if it has a name. */
@@ -75,18 +80,22 @@ export function Sheet({
   word,
   beats,
   mark,
+  keys,
   figure,
   nameOf,
   onOpen,
   onArrive,
   deck,
   start,
+  covered,
 }: SheetProps & {
   deck: Deck;
   /** Told which beat of the deck is up, and the colour of its paper. */
   onArrive: (step: number, paper: string) => void;
   /** The deck's number for its first beat. */
   start: number;
+  /** Something is on top of it. */
+  covered: boolean;
 }) {
   const page = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -107,7 +116,6 @@ export function Sheet({
       beats.map((_, i) => box.querySelector<HTMLElement>(`${what}[data-beat="${i}"]`)!);
     const [says, plates] = [all(".say"), all(".plate")];
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const wider = window.matchMedia(WIDE);
 
     let frame = 0;
     let seen = "";
@@ -125,6 +133,9 @@ export function Sheet({
     let printing: number | null = null;
     /** Whether the press has taken over from the plain photo it opens with. */
     let opened = false;
+    /** When it began. What is up right away is printed already, so that a pane slides in with
+        its drawing on it. */
+    let born: number | null = null;
 
     /** Whether the drawing can just move from one beat to another. Not past a photo, and
         not from one part in focus back to everything, which would all jump out at once. */
@@ -149,6 +160,7 @@ export function Sheet({
 
     const tick = (time: number) => {
       frame = requestAnimationFrame(tick);
+      born ??= time;
       const goal = deck.read(time) - start;
       const here = goal >= 0 && goal < beats.length;
 
@@ -192,29 +204,46 @@ export function Sheet({
       if (plain && !photo) return;
 
       // Printing starts when there is something to print.
-      if (printing === null && (wanted ? photo : block)) printing = time;
+      if (printing === null && (wanted ? photo : block))
+        printing = time - born < 400 ? -Infinity : time;
       // One that fills the sheet has type on it that has to be readable from the start.
       const takes = still.matches || wanted?.fills ? 0 : wanted ? DEVELOP : PRINT;
-      const p = printing === null ? 0 : takes ? clamp01((time - printing) / takes) : 1;
+      const p =
+        printing === null ? 0 : takes && printing > 0 ? clamp01((time - printing) / takes) : 1;
       const printed = printing === null ? 0 : FIRST + (1 - FIRST) * easeOut(p);
 
-      const width = document.documentElement.clientWidth;
+      const width = box.clientWidth;
       const height = box.clientHeight;
       // Room for the sentence that is up, and for the word.
       const say = says[goal];
+      const sheetBox = box.getBoundingClientRect();
       const wordBox = words.lastElementChild!.firstElementChild!.getBoundingClientRect();
-      const low = height - (wordBox.top - box.getBoundingClientRect().top) + 6;
-      const wide = wider.matches;
-      const right = say.offsetWidth + words.offsetLeft;
+      const low = height - (wordBox.top - sheetBox.top) + 6;
+      const wide = isWide(width, height);
+      const wordEnd = wordBox.right - sheetBox.left + 20;
+      const { whole: around } = beats[goal];
+      // One corner for both where the drawing goes around them, not two with a scrap in between.
+      const right = Math.max(say.offsetWidth + words.offsetLeft, around ? wordEnd : 0);
       const room: Job["type"] = [
         low + 24 + say.offsetHeight,
         wide ? right : 1e5,
         low,
-        wide ? Math.max(wordBox.right + 20, right) : 1e5,
+        wide ? Math.max(wordEnd, right) : 1e5,
       ];
-      const tallest = low + (words.firstElementChild as HTMLElement).offsetHeight;
-      const sheetBox = box.getBoundingClientRect();
+      // The most any sentence needs that the drawing stays up for.
+      const tallest =
+        low +
+        (around
+          ? Math.max(...says.map((s, i) => (beats[i].whole ? s.offsetHeight : 0)))
+          : (words.firstElementChild as HTMLElement).offsetHeight);
       const put = plates[goal]?.getBoundingClientRect();
+      // On the sheet, which itself can be on the move.
+      const place = put && {
+        x: put.left - sheetBox.left,
+        y: put.top - sheetBox.top,
+        w: put.width,
+        h: put.height,
+      };
       const i = Math.min(Math.floor(at), beats.length - 1);
       const next: Job = {
         width,
@@ -226,28 +255,17 @@ export function Sheet({
         to: beats[Math.min(i + 1, beats.length - 1)],
         t: at - i,
         now: beats[goal],
-        frame: (beats[goal].whole ? wholeFrameFor : frameFor)(
-          wide,
-          width,
-          height,
-          tallest,
-          low,
-          right,
-        ),
+        frame: (around ? wholeFrameFor : frameFor)(wide, width, height, tallest, low, right),
         picked: picked.current,
         photo,
         type: room,
         printed,
         slip: 1 - easeOut(p),
-        place: put && {
-          x: put.left - sheetBox.left,
-          y: put.top - sheetBox.top,
-          w: put.width,
-          h: put.height,
-        },
+        place,
       };
       const key = [width, height, ...room, at, p, printed, next.picked, !!photo]
-        .concat(put ? [put.left, put.top, put.width] : [])
+        .concat(place ? Object.values(place) : [])
+        .map((x) => (typeof x === "number" ? Math.round(x * 1000) : x))
         .join();
       if (key === seen) return;
       seen = key;
@@ -268,8 +286,10 @@ export function Sheet({
   /** What is under the pointer, if it has a name. */
   const find = (e: React.PointerEvent | React.MouseEvent) => {
     if (!nameOf || !job.current || beats[beat].photo) return null;
-    const part = getPress()?.partAt(job.current, e.clientX, e.clientY);
-    const found = part && { ...part, x: e.clientX, y: e.clientY };
+    const { left, top } = e.currentTarget.getBoundingClientRect();
+    const [x, y] = [e.clientX - left, e.clientY - top];
+    const part = getPress()?.partAt(job.current, x, y);
+    const found = part && { ...part, x, y };
     return found && nameOf(found) ? found : null;
   };
   const point = (found: Pick | null) => {
@@ -280,6 +300,10 @@ export function Sheet({
     picked.current = null;
     setPick(null);
   };
+
+  useEffect(() => {
+    if (covered) unpoint();
+  }, [covered]);
 
   const Heading = start === 0 ? "h1" : "h2";
   const { photo: showing } = beats[beat];
@@ -355,11 +379,18 @@ export function Sheet({
 
       <div
         ref={type}
-        className="pointer-events-none absolute inset-x-5 bottom-[calc(var(--bar)+1.25rem)] sm:inset-x-8 sm:bottom-[calc(var(--bar)+1.75rem)]"
+        className="pointer-events-none absolute inset-x-5 bottom-[calc(var(--bar)+1.25rem)] @min-[640px]:inset-x-8 @min-[640px]:bottom-[calc(var(--bar)+1.75rem)]"
         style={{ color: fills ? "var(--paper)" : undefined }}
       >
-        <div className="grid items-end">
+        <div className="relative grid items-end">
           {beats.map((b, i) => (!b.photo || b.photo.fills) && said(b, i))}
+          {keys && beat === 0 && (
+            <button type="button" className="keys" onClick={() => deck.goTo(start + 1)}>
+              The arrow keys are the easy way around
+              <kbd>↑</kbd>
+              <kbd>↓</kbd>
+            </button>
+          )}
         </div>
         <Heading
           className="word"
@@ -376,6 +407,7 @@ export function Sheet({
               key={i}
               className="spread"
               data-upright={b.photo.size[0] < b.photo.size[1] || undefined}
+              style={{ "--shape": b.photo.size[0] / b.photo.size[1] } as CSSProperties}
             >
               {said(b, i)}
               <div className="room">{plate(b.photo, i)}</div>
@@ -400,7 +432,7 @@ export function Sheet({
           href={mark.href}
           target="_blank"
           rel="noreferrer"
-          className="absolute left-5 top-5 w-[clamp(6rem,12vw,13rem)] sm:left-8 sm:top-7"
+          className="absolute left-5 top-5 w-[clamp(6rem,12cqw,13rem)] @min-[640px]:left-8 @min-[640px]:top-7"
         >
           <img src={mark.src} alt={mark.alt} width={mark.size[0]} height={mark.size[1]} />
         </a>
@@ -411,7 +443,7 @@ export function Sheet({
           aria-hidden
           className="tag pointer-events-none absolute left-0 top-0"
           style={{
-            transform: `translate(min(${pick.x + 14}px, 100vw - 100% - 12px), ${pick.y + 16}px)`,
+            transform: `translate(min(${pick.x + 14}px, 100cqw - 100% - 12px), ${pick.y + 16}px)`,
           }}
         >
           {nameOf(pick)}

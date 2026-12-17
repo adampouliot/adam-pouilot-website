@@ -1,57 +1,168 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
-import { Home, HomeBelow } from "@/components/Home";
-import { sheetOf } from "@/print/looks";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { createFileRoute, Outlet, useRouter, useRouterState } from "@tanstack/react-router";
+import { Exhibit } from "@/components/Exhibit";
+import { Home } from "@/components/Home";
+import { addressOf, keepPlace, placeOf, usePanes, type Pane } from "@/components/panes";
+import { looks, sheetOf } from "@/print/looks";
+import { projects } from "@/projects";
 
 /*
- * Walkthroughs open over the home page, which stays as it was underneath:
- * closing one is putting it down, not loading the page and finding the spot again.
+ * The home page, and the walkthroughs that are open on top of it. Each comes in from the
+ * right in a pane that leaves a tenth of what it was opened from in view, under a screen of
+ * dots. That strip is the way back: it stays as it was, and clicking it closes what is on it.
  */
 export const Route = createFileRoute("/_home")({ component: HomeLayout });
 
-/** The sheet of the home page that is up: the last one whose place has been scrolled to. */
-const sheetAt = () =>
-  [...document.querySelectorAll<HTMLElement>("[data-place]")]
-    .filter((el) => el.getBoundingClientRect().top < window.innerHeight / 4)
-    .pop()?.id ?? "";
+/** In ms, how long a pane takes to slide. The same is in styles.css. */
+const SLIDE = 380;
 
 function HomeLayout() {
-  const atHome = useRouterState({ select: (s) => s.matches.some((m) => m.routeId === "/_home/") });
-  // Someone who lands on a walkthrough gets the home page when they first go there.
-  const [visited, setVisited] = useState(atHome);
-  if (atHome && !visited) setVisited(true);
+  const router = useRouter();
+  const { panes, closeTo } = usePanes();
+  const atHome = useRouterState({ select: (s) => s.location.pathname === "/" });
+  const open = panes.length > 0;
 
-  // Keep the page underneath from scrolling.
+  // The server doesn't know how many are open, so the page begins with the last of them alone,
+  // in the right place (--landed, see Home). Nothing slides until it has been there once.
+  const [here, setHere] = useState(false);
+  const [slides, setSlides] = useState(false);
+  useLayoutEffect(() => setHere(true), []);
+  useEffect(() => setSlides(true), []);
+  const shown = here ? panes : panes.slice(-1);
+
+  // The ones that were closed stay until they have slid away.
+  const [last, setLast] = useState(shown);
+  const [leaving, setLeaving] = useState<(Pane & { depth: number })[]>([]);
+  if (last !== shown && last.map((p) => p.id).join() !== shown.map((p) => p.id).join()) {
+    setLast(shown);
+    const gone = [...leaving, ...last.map((p, depth) => ({ ...p, depth }))];
+    setLeaving(slides ? gone.filter((p) => !shown.some((s) => s.id === p.id)) : []);
+  }
   useEffect(() => {
-    document.documentElement.style.overflow = atHome ? "" : "hidden";
-  }, [atHome]);
+    if (!leaving.length) return;
+    const timer = setTimeout(() => setLeaving([]), SLIDE + 40);
+    return () => clearTimeout(timer);
+  }, [leaving]);
 
-  // Closing a walkthrough puts you back where you opened it. If you have gone on to one that
-  // belongs to another sheet by then, it is that sheet you come back to.
-  const slug = useRouterState({
-    select: (s) =>
-      s.location.pathname === "/rocket" ? "l2-rocket" : s.location.pathname.split("/projects/")[1],
-  });
-  const opened = useRef<{ sheet: string; at: number } | null>(null);
+  // Closing one goes back to the link that opened it.
+  const before = useRef(panes);
+  useEffect(() => {
+    const closed = before.current[panes.length];
+    before.current = panes;
+    if (!closed) return;
+    const under = document.querySelector("main:not([inert]), .pane > section:not([inert])");
+    const address = addressOf(closed.slug).to.replace("$slug", closed.slug);
+    const link = under?.querySelector<HTMLElement>(
+      `.sheet[data-on] .say[data-on] a[href="${address}"]`,
+    );
+    if (!link) return;
+    // Outlined only for someone who is going by the Tab key.
+    link.toggleAttribute("data-quiet", !tabbing.current);
+    link.addEventListener("blur", () => link.removeAttribute("data-quiet"), { once: true });
+    link.focus({ preventScroll: true });
+  }, [panes]);
+  const tabbing = useRef(false);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Tab" && (tabbing.current = true);
+    const onPointer = () => void (tabbing.current = false);
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onPointer);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onPointer);
+    };
+  }, []);
+
+  // The home page stays where it is and as wide as it is while something is over it.
   useLayoutEffect(() => {
-    if (!visited) return;
     const page = document.documentElement;
-    if (!slug) {
-      opened.current = null;
-      return;
-    }
+    const bar = window.innerWidth - page.clientWidth;
+    page.style.overflow = open ? "hidden" : "";
+    document.body.style.paddingRight = open && bar ? `${bar}px` : "";
+  }, [open]);
+  const kept = useRef<number | null>(null);
+  useLayoutEffect(() => {
     // As a share of the page, in case the window changes size meanwhile.
-    opened.current ??= { sheet: sheetAt(), at: window.scrollY / page.scrollHeight };
-    const sheet = sheetOf(slug);
-    if (sheet === opened.current.sheet)
-      window.scrollTo({ top: opened.current.at * page.scrollHeight, behavior: "instant" });
-    else document.getElementById(sheet)?.scrollIntoView({ behavior: "instant" });
-  }, [slug, visited]);
+    const page = document.documentElement;
+    const goTo = (at: number) =>
+      window.scrollTo({ top: at * page.scrollHeight, behavior: "instant" });
+    if (open && kept.current === null) {
+      if (!slides) {
+        // What is under a walkthrough someone lands on is the sheet it belongs to.
+        const at = placeOf(`under/${panes[0].id}`);
+        if (at) goTo(at);
+        else document.getElementById(sheetOf(panes[0].slug))?.scrollIntoView();
+      }
+      kept.current = window.scrollY / page.scrollHeight;
+      keepPlace(`under/${panes[0].id}`, kept.current);
+    }
+    // Going back, the router would go to the place in the address, if there is one.
+    return router.subscribe("onRendered", () => {
+      if (kept.current === null) return;
+      goTo(kept.current);
+      if (!open) kept.current = null;
+    });
+  }, [open, panes, router, slides]);
 
+  /** The screen of dots on a layer, with this many panes over it. */
+  const veil = (over: number, depth: number) => (
+    <div
+      aria-hidden
+      className="veil"
+      data-on={over > 0 || undefined}
+      data-deep={over > 1 || undefined}
+      data-slides={slides || undefined}
+      // The second click of a double click on a link can land here.
+      onClick={(e) => e.detail < 2 && closeTo(depth)}
+      // The link that was clicked is often under here, and so the pointer is too.
+      onWheel={(e) =>
+        document
+          .querySelector(".pane > section:not([inert]) > [data-scroller]")
+          ?.scrollBy({ top: e.deltaY * (e.deltaMode ? 16 : 1), behavior: "instant" })
+      }
+    />
+  );
+  const all = [
+    ...shown.map((p, depth) => ({ ...p, depth, gone: false })),
+    ...leaving.map((p) => ({ ...p, gone: true })),
+  ];
   return (
-    <HomeBelow.Provider value={visited}>
-      {visited && <Home covered={!atHome} />}
+    <>
+      {(atHome || open) && <Home covered={open} />}
+      {veil(shown.length, 0)}
+      {all.map(({ slug, id, depth, gone }) => {
+        const over = gone ? 0 : shown.length - 1 - depth;
+        const onTop = !gone && !over;
+        const style = {
+          "--depth": here ? depth + 1 : "var(--landed, 1)",
+          "--ink": looks[sheetOf(slug)].ink,
+        };
+        return (
+          <div
+            key={id}
+            className="pane"
+            data-slides={slides || undefined}
+            data-gone={gone || undefined}
+            style={style as CSSProperties}
+          >
+            <section
+              role="dialog"
+              aria-modal={onTop}
+              aria-label={projects[slug].name}
+              inert={!onTop}
+            >
+              <Exhibit
+                id={id}
+                project={projects[slug]}
+                onTop={onTop}
+                onClose={() => closeTo(depth)}
+              />
+            </section>
+            {veil(over, depth + 1)}
+          </div>
+        );
+      })}
       <Outlet />
-    </HomeBelow.Provider>
+    </>
   );
 }

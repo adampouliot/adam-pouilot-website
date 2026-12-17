@@ -134,7 +134,9 @@ export type Block = {
 
 type Laid = {
   shifts: THREE.Vector3[];
+  /** How much larger each part is, and the point it grows from. */
   grown: number[];
+  feet: THREE.Vector3[];
   turn: THREE.Quaternion;
   center: THREE.Vector3;
   scale: number;
@@ -142,7 +144,37 @@ type Laid = {
 };
 
 /** Where on the sheet the drawing goes, in CSS pixels. */
-export type Frame = { x: number; y: number; w: number; h: number };
+export type Frame = {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /** What is at the bottom left to keep clear of: how far it comes to the right, and up to where. */
+  clear?: [right: number, top: number];
+};
+
+/** The largest these points can be in a frame without any in what it has to keep clear of, and
+    where their own zero goes on the sheet then. */
+function fitAround(points: THREE.Vector2[], { x, y, w, h, clear = [0, 0] }: Frame) {
+  const box = new THREE.Box2().setFromPoints(points);
+  const size = box.getSize(new THREE.Vector2());
+  const most = Math.min(w / size.x, h / size.y);
+  const [across, down] = [32, 8];
+  for (let scale = most; scale > most / 3; scale -= most / 100) {
+    const [spareX, spareY] = [w - size.x * scale, h - size.y * scale];
+    // From the middle outward, so that it isn't more to one side than it has to be.
+    for (let i = 0; i <= across; i++)
+      for (let j = 0; j <= down; j++) {
+        const side = (n: number) => (n % 2 ? 1 : -1) * Math.ceil(n / 2);
+        const left = x - w / 2 + spareX * (0.5 + side(i) / across) - box.min.x * scale;
+        const top = y - h / 2 + spareY * (0.5 + side(j) / down) + box.max.y * scale;
+        const hidden = (p: THREE.Vector2) =>
+          left + p.x * scale < clear[0] && top - p.y * scale > clear[1];
+        if (!points.some(hidden)) return { scale, left, top };
+      }
+  }
+  return null;
+}
 
 export type Job = {
   width: number;
@@ -173,6 +205,8 @@ export type Job = {
 
 const LAYER = { color: 0, ink: 1 };
 const FADE = 0.28;
+/** In CSS pixels, how much of a drawing that keeps clear of the text goes toward it. */
+export const EDGE = 18;
 
 let press: ReturnType<typeof setUp> | null | undefined;
 /** The press, or null where there is no WebGL. */
@@ -355,24 +389,47 @@ function setUp() {
     const turn = new THREE.Quaternion().setFromEuler(
       new THREE.Euler(...(view ?? [0.4, 0.5, 0]), "ZXY"),
     );
+    const grown = block.parts.map(() => 1);
+    const feet = block.parts.map((p) => p.center.clone().setY(p.box.min.y));
+    for (const names of pose.grow ?? []) {
+      const ground = new THREE.Box3();
+      for (const p of block.parts) if (has(names, p)) ground.union(p.box);
+      const { x, z } = ground.getCenter(new THREE.Vector3());
+      block.parts.forEach((p, i) => {
+        if (!has(names, p)) return;
+        grown[i] = pose.growBy ?? 2;
+        feet[i].set(x, p.box.min.y, z);
+      });
+    }
     const flat = new THREE.Box3();
+    const points: THREE.Vector2[] = [];
     const v = new THREE.Vector3();
     block.parts.forEach((p, i) => {
       if (pose.frame ? !has(pose.frame, p) : !inFocus(p)) return;
       const { min, max } = p.box;
       for (let c = 0; c < 8; c++) {
         v.set(c & 1 ? max.x : min.x, c & 2 ? max.y : min.y, c & 4 ? max.z : min.z);
+        v.sub(feet[i]).multiplyScalar(grown[i]).add(feet[i]);
         v.add(shifts[i]).applyEuler(p.item.rotation).add(p.item.position);
         flat.expandByPoint(v.applyQuaternion(turn));
+        points.push(new THREE.Vector2(v.x, v.y));
       }
     });
     const size = flat.getSize(new THREE.Vector3());
+    const center = flat.getCenter(new THREE.Vector3());
+    let scale = Math.min(frame.w / size.x, frame.h / size.y) * (pose.size ?? 1);
+    const around = frame.clear && fitAround(points, frame);
+    if (around) {
+      scale = around.scale;
+      center.set((frame.x - around.left) / scale, (around.top - frame.y) / scale, center.z);
+    }
     return {
       shifts,
-      grown: block.parts.map((p) => (has(pose.grow, p) ? (pose.growBy ?? 2) : 1)),
+      grown: pose.grown ? grown : grown.map(() => 1),
+      feet,
       turn,
-      center: flat.getCenter(new THREE.Vector3()).applyQuaternion(turn.clone().invert()),
-      scale: Math.min(frame.w / size.x, frame.h / size.y) * (pose.size ?? 1),
+      center: center.applyQuaternion(turn.clone().invert()),
+      scale,
       open: pose.open ?? 0,
     };
   }
@@ -386,12 +443,11 @@ function setUp() {
   };
   const q = new THREE.Quaternion();
   const center = new THREE.Vector3();
-  const foot = new THREE.Vector3();
 
   /** Put a block in place for a job. */
   function pose(job: Job, block: Block) {
     const { from, to = from, t = 0, frame, width, height } = job;
-    const size = [width, height, frame.x, frame.y, frame.w, frame.h].join();
+    const size = [width, height, ...Object.values(frame)].join();
     if (block.laidFor !== size) {
       block.laid.clear();
       block.laidFor = size;
@@ -423,7 +479,7 @@ function setUp() {
       // Out of the ground it stands on.
       const grown = a.grown[i] + (b.grown[i] - a.grown[i]) * t;
       p.group.scale.setScalar(grown);
-      p.group.position.addScaledVector(foot.copy(p.center).setY(p.box.min.y), 1 - grown);
+      p.group.position.addScaledVector(b.feet[i], 1 - grown);
       if (p.turn) {
         p.group.quaternion.setFromAxisAngle(p.turn.axis, p.turn.angle * open);
         p.group.position.add(
@@ -455,10 +511,11 @@ function setUp() {
     renderer.clear();
 
     const printed = job.printed ?? 1;
-    const soft = Math.min(height * 0.22, 220);
+    // A drawing that keeps clear of the text by itself needs no more than a clean edge there.
+    const soft = job.frame.clear ? EDGE : Math.min(height * 0.22, 220) * 0.3;
     const p = (paper.material as THREE.ShaderMaterial).uniforms;
     p.paper.value.copy(colour.paper);
-    p.soft.value = soft * dpr * 0.3;
+    p.soft.value = soft * dpr;
     p.dpr.value = dpr;
     picture.visible = false;
     if (block && job.from && !job.photo && printed > 0) {

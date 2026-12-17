@@ -19,9 +19,9 @@ bun run dev
 The contact form sends email through [Resend](https://resend.com).
 Set these environment variables locally in `.env` and in the Vercel project settings:
 
-| Variable | Purpose |
-| --- | --- |
-| `RESEND_API_KEY` | Resend API key (required) |
+| Variable             | Purpose                                             |
+| -------------------- | --------------------------------------------------- |
+| `RESEND_API_KEY`     | Resend API key (required)                           |
 | `CONTACT_FROM_EMAIL` | From address on a Resend-verified domain (optional) |
 
 ## How the pages work
@@ -40,8 +40,11 @@ stop between two (`src/print/deck.ts`). Arrow keys and Space go one beat at a ti
 
 - **Home** (`src/components/Home.tsx`): the sheets in order, each with one word and a list
   of beats. A beat is a sentence, how the drawing is posed for it and maybe a photo.
-- **Walkthroughs** (`src/components/Exhibit.tsx`): one more sheet, on top of the home page,
-  which stays as it was underneath (`src/routes/_home.tsx`). Pointing at a part, or tapping
+- **Walkthroughs** (`src/components/Exhibit.tsx`): one more sheet each, in a pane that
+  slides in from the right and leaves a tenth of what it was opened from in view, under a
+  screen of dots. They stack (`src/routes/_home.tsx`), and which are open is kept in the
+  browser's history (`src/components/panes.ts`), so Close, Esc, Back and a click on a strip
+  all go back to the layer beneath, as it was. Pointing at a part, or tapping
   it, names it.
 - **Printing** (`src/print/`): `looks.ts` has the papers and inks, `types.ts` describes
   beats and poses, `deck.ts` and `Sheets.tsx` do the scrolling, `Sheet.tsx` is one sheet
@@ -49,7 +52,8 @@ stop between two (`src/print/deck.ts`). Arrow keys and Space go one beat at a ti
   models with one WebGL renderer shared by every sheet. It prints only when something has
   changed.
 
-Nothing moves unless the page is being scrolled. Keep it to a sentence or two a beat, the
+Nothing moves unless the page is being scrolled or a pane opened, apart from the
+arrow key on the first sheet. Keep it to a sentence or two a beat, the
 way you would say it out loud, with links inside the sentence rather than buttons. The spot
 colour marks what the sentence is about.
 

@@ -13,7 +13,8 @@ const HOLD = 130;
 
 /** Wide enough for a picture beside the text, which includes a phone on its side. The same
     condition is in styles.css. */
-export const WIDE = "(min-width: 900px), (min-width: 560px) and (min-aspect-ratio: 5/4)";
+export const isWide = (width: number, height: number) =>
+  width >= 900 || (width >= 560 && width / height >= 1.25);
 
 export type Deck = {
   /** The beat the deck is on, counted over all its sheets. */
