@@ -190,7 +190,7 @@ export type Job = {
   frame: Frame;
   /** Part or model picked out by the pointer. */
   picked?: string | null;
-  photo?: { texture: THREE.Texture; focal?: [number, number] } | null;
+  photo?: { texture: THREE.Texture; focal?: [number, number]; dots?: boolean } | null;
   /** Where the photo goes, in CSS pixels. */
   place?: { x: number; y: number; w: number; h: number };
   /** Room for the type: height and right edge of the sentence, then of the word. */
@@ -207,6 +207,24 @@ const LAYER = { color: 0, ink: 1 };
 const FADE = 0.28;
 /** In CSS pixels, how much of a drawing that keeps clear of the text goes toward it. */
 export const EDGE = 18;
+
+/** The darkest and the lightest a photo gets, and what bends its middle to the same place as
+    any other's, so that photos from different cameras end up alike. */
+function levelsOf(image: ImageBitmap): Vec3 {
+  const size = 96;
+  const small = document.createElement("canvas");
+  small.width = small.height = size;
+  const on = small.getContext("2d")!;
+  on.drawImage(image, 0, 0, size, size);
+  const { data } = on.getImageData(0, 0, size, size);
+  const light: number[] = [];
+  for (let i = 0; i < data.length; i += 4)
+    light.push((0.3 * data[i] + 0.59 * data[i + 1] + 0.11 * data[i + 2]) / 255);
+  light.sort((a, b) => a - b);
+  const [low, middle, high] = [0.03, 0.5, 0.985].map((x) => light[Math.floor(x * light.length)]);
+  const rest = Math.min(0.9, Math.max(0.1, (middle - low) / (high - low)));
+  return [low, high, Math.min(1.5, Math.max(0.5, Math.log(0.55) / Math.log(rest)))];
+}
 
 let press: ReturnType<typeof setUp> | null | undefined;
 /** The press, or null where there is no WebGL. */
@@ -262,9 +280,15 @@ function setUp() {
       place: { value: new THREE.Vector4() },
       reveal: { value: 0 },
       dpr: { value: 1 },
+      dots: { value: false },
+      ink: { value: new THREE.Color() },
+      blank: { value: new THREE.Color() },
+      levels: { value: new THREE.Vector3(0, 1, 1) },
     },
     /* glsl */ `
       uniform vec3 paper;
+      uniform bool dots;
+      uniform vec3 ink, blank, levels; // darkest, lightest, and how to bend what is between
       uniform sampler2D photo;
       uniform vec2 photoSize, focal;
       uniform vec4 place; // left, bottom, width, height
@@ -289,6 +313,20 @@ function setUp() {
         float amount = clamp(reveal * 2.0 - 1.0 + dark * min(1.0, reveal * 2.0), 0.0, 1.0);
         amount = mix(amount, 1.0, smoothstep(0.9, 1.0, reveal));
         vec3 raw = texture2D(photo, on(gl_FragCoord.xy)).rgb;
+        if (dots) {
+          // Ink on blank, as the drawings are. Each dot follows the photo inside it as well, so
+          // that a face stays a face.
+          float light = dot(raw, vec3(0.3, 0.59, 0.11));
+          light = pow(clamp((light - levels.x) / (levels.y - levels.x), 0.0, 1.0), levels.z);
+          light = mix(light, smoothstep(0.0, 1.0, light), 0.45);
+          // Finer in a small one, down to what can still be seen.
+          float fine = clamp(place.z / dpr / 185.0, 2.3, 3.7) * dpr;
+          vec2 p = SCREEN * gl_FragCoord.xy / fine;
+          vec2 wave = cos(6.2832 * p);
+          float at = 0.5 + 0.25 * (wave.x + wave.y);
+          float soft = 0.9 / dpr * 0.35;
+          raw = mix(ink, blank, smoothstep(-soft, soft, light - (1.0 - at) * 0.94 - 0.03));
+        }
         gl_FragColor = vec4(
           sheet(gl_FragCoord.xy, raw),
           reveal >= 1.0 ? 1.0 : dot_(gl_FragCoord.xy, cell, amount, c)
@@ -371,8 +409,7 @@ function setUp() {
 
   /** Where everything goes in a pose, fitted to the frame. */
   function layOut(block: Block, pose: Pose, frame: Frame, tall: boolean): Laid {
-    const there = (p: Part) => !pose.only || has(pose.only, p);
-    const inFocus = (p: Part) => there(p) && (!pose.focus || has(pose.focus, p));
+    const inFocus = (p: Part) => !pose.focus || has(pose.focus, p);
     const middle = new THREE.Box3();
     for (const p of block.parts) if (inFocus(p)) middle.union(p.box);
     const from = middle.getCenter(new THREE.Vector3());
@@ -406,7 +443,7 @@ function setUp() {
     const points: THREE.Vector2[] = [];
     const v = new THREE.Vector3();
     block.parts.forEach((p, i) => {
-      if (!there(p) || (pose.frame ? !has(pose.frame, p) : !inFocus(p))) return;
+      if (pose.frame ? !has(pose.frame, p) : !inFocus(p)) return;
       const { min, max } = p.box;
       for (let c = 0; c < 8; c++) {
         v.set(c & 1 ? max.x : min.x, c & 2 ? max.y : min.y, c & 4 ? max.z : min.z);
@@ -526,7 +563,6 @@ function setUp() {
       const slip = 1 + (job.slip ?? 0) * 4;
       const pen = (now.pen ?? 1) * (job.wide ? 1 : 0.8);
       for (const p of block.parts) {
-        p.group.visible = !now.only || has(now.only, p);
         const focus = !now.focus || has(now.focus, p);
         const spot = picked ? picked === p.key || picked === p.slug : has(now.spot, p);
         const s = p.solid.material.uniforms;
@@ -569,6 +605,10 @@ function setUp() {
       u.place.value.set(x, height - y - h, w, h).multiplyScalar(dpr);
       u.reveal.value = printed;
       u.dpr.value = dpr;
+      u.dots.value = !!job.photo.dots;
+      u.ink.value.copy(colour.ink);
+      u.blank.value.copy(colour.blank);
+      u.levels.value.set(...((job.photo.texture.userData.levels as Vec3) ?? [0, 1, 1]));
     }
     camera.layers.set(LAYER.color);
     renderer.render(screen, camera);
@@ -582,7 +622,7 @@ function setUp() {
   }
 
   /** A photo, ready to print. */
-  function develop({ src }: Photo) {
+  function develop({ src, dots }: Photo) {
     let texture = textures.get(src);
     if (!texture) {
       // As a bitmap, so that it is decoded before it is needed and not while scrolling.
@@ -594,6 +634,7 @@ function setUp() {
         x.generateMipmaps = true;
         x.minFilter = THREE.LinearMipmapLinearFilter;
         x.anisotropy = 4;
+        if (dots) x.userData.levels = levelsOf(image);
         renderer.initTexture(x);
         return x;
       });
@@ -612,9 +653,7 @@ function setUp() {
     ray.ray.direction.set(0, 0, -1);
     ray.far = 40000;
     const now = job.now ?? job.from;
-    const solid = block.parts
-      .filter((p) => (!now.only || has(now.only, p)) && (!now.focus || has(now.focus, p)))
-      .map((p) => p.solid);
+    const solid = block.parts.filter((p) => !now.focus || has(now.focus, p)).map((p) => p.solid);
     const hit = ray.intersectObjects(solid, false)[0];
     return block.parts.find((p) => p.solid === hit?.object) ?? null;
   }

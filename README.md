@@ -60,10 +60,11 @@ colour marks what the sentence is about.
 
 ## 3D models
 
-Each hardware project has a walkthrough built from its Fusion 360 CAD:
-`/rocket` for the L2 rocket and `/projects/<slug>` for the rest (`l1-rocket`, `tarc-2022`, `tarc-2023`,
-`abs`, `turbofan`, `blazeblock`, `blazeblock-v2`, `blazeblock-site`). To update
-a model, export the assembly from Fusion as a STEP file and run:
+Each hardware project has a walkthrough built from its Fusion 360 CAD: `/rocket` for the L2
+rocket and `/projects/<slug>` for the rest (`l1-rocket`, `tarc-2022`, `tarc-2023`,
+`turbofan`, `blazeblock`, `blazeblock-site`). The airbrake (`abs`) and BlazeBlock V2 are
+taken apart on the home page instead, and a walkthrough only shows what the home page
+hasn't. To update a model, export the assembly from Fusion as a STEP file and run:
 
 ```bash
 bun scripts/step-to-glb.ts "path/to/Model.step" public/models/<slug>.glb [scripts/models/<slug>.json]
@@ -97,12 +98,13 @@ OpenStreetMap's footprint at the county's LiDAR heights
 (`bun scripts/models/idea-factory.ts`).
 
 Each project's beats, part names and camera angle live in `src/projects/`, listed in
-`src/projects/index.ts`. A beat can open other projects from its text with `links`, fill parts
-with the `spot` colour, keep only some in `focus`, pull them apart with `offsets` or
-`explode`, and end on a `photo` (kept in `public/projects/<slug>/`). With `photos`, pointing at
-a link in the text brings up its own, and `number` sets one figure very large instead of a
-drawing. A project can also set
-`motion` for a mechanism, which a beat opens with `open`, as the airbrake does.
+`src/projects/index.ts`. A beat can open other projects from its text with `links`, fill
+parts with the `spot` colour, keep only some in `focus`, pull them apart with `offsets` or
+`explode`, and end on a `photo` (kept in `public/projects/<slug>/`). With `photos`, pointing
+at a link in the text brings up its own, and `numbers` sets figures in place of a drawing. A
+photo with `dots` is printed in ink like the drawings, for ones that don't look alike. A
+project can also set `motion` for a mechanism, which a beat opens with `open`, as the
+airbrake does.
 
 ## Deploying
 

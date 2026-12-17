@@ -161,16 +161,6 @@ const finCanApart: Record<string, Vec3> = {
 const beats: Project["beats"] = [
   {
     text: "This one's about eight feet tall. I drew every part of it before building it, and flew it for my Level 2.",
-  },
-  {
-    text: "There are two cameras in there. One looks out the side, and the other is inside to catch it coming apart.",
-    focus: CAMERAS,
-    spot: ["RunCam", "RunCamThumb2"],
-    offsets: shift(camerasApart, [0, 170, 0]),
-    view: [0.45, 0.5, 0.12],
-  },
-  {
-    text: "It's a lot of parts.",
     offsets: {
       ...shift(airframeApart, [120, 0, 0], 2.2),
       "coupler ring": [0, 0, 0],
@@ -183,6 +173,13 @@ const beats: Project["beats"] = [
       ...shift(finCanApart, [-260, 0, 0]),
       [MOTOR_PART]: [-560, -170, 0],
     },
+  },
+  {
+    text: "There are two cameras in there. One looks out the side, and the other is inside to catch it coming apart.",
+    focus: CAMERAS,
+    spot: ["RunCam", "RunCamThumb2"],
+    offsets: shift(camerasApart, [0, 170, 0]),
+    view: [0.45, 0.5, 0.12],
   },
   {
     text: "It's the dark one on the left, in January 2025. Maryland Delaware Rocketry filmed the whole flight.",

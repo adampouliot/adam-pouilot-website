@@ -30,12 +30,7 @@ export const tarc2023: Project = {
   view: [0.35, 0.35, 0.2],
   beats: [
     {
-      text: "The next year it was one egg, and the rocket had to stop at exactly 850 feet.",
-      spot: ["Airbrake band"],
-    },
-    {
-      text: "So I built brakes into the middle of it. These flaps come out through slots in the side.",
-      links: { brakes: "abs" },
+      text: "This is the rocket I built the airbrake for. It sits in the middle, and the flaps come out through slots in the side.",
       focus: [...AIRBRAKE, "Airbrake band"],
       spot: [...FLAPS, "Centre gear"],
       view: [0.4, 0.75, 0.1],
@@ -43,8 +38,12 @@ export const tarc2023: Project = {
       open: 1,
     },
     {
-      text: "It couldn't weigh more than 650 grams. Ours came in at 639.",
-      explode: [0.6, 2.2, 2.2],
+      text: "It had to carry a raw egg too, and couldn't weigh more than 650 grams. Ours came in at 639.",
+      photo: {
+        src: "/projects/tarc-2023/weigh-in.jpg",
+        size: [768, 1024],
+        alt: "The rocket standing on a kitchen scale that says 639",
+      },
     },
     {
       text: "There it goes.",

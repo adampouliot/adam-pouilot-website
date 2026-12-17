@@ -25,29 +25,17 @@ export const l1Rocket: Project = {
     [1, 0, 0],
   ],
   view: [0.35, 0.35, 0.2],
+  // The home page has the crash itself, in a drawing and a photo.
   beats: [
     {
-      text: "I built this one in high school to get my Level 1 certification, and I paid for it myself.",
-    },
-    {
-      text: "So I kept it cheap. I designed and 3D printed everything in red.",
+      text: "I built this one in high school to get my Level 1 certification. I paid for it myself, so I kept it cheap and 3D printed everything in red.",
       spot: ["Nose cone", "Tail cone", "Camera hood", "Bulkhead brace"],
       explode: [0.6, 2.2, 2.2],
+      size: 0.88,
       view: [0.45, 0.5, 0.12],
     },
     {
-      text: "On its first real flight one connection came loose, and the top half came off and fell.",
-      spot: UPPER,
-      lift: UPPER,
-      liftBy: [160, 90, 0],
-    },
-    {
-      text: "The bottom half was fine. So I cut a new tube, and marked it up from the broken one.",
-      spot: ["Upper tube"],
-      focus: ["Upper tube", ...CAMERA],
-    },
-    {
-      text: "That's the old one in front.",
+      text: "The top half broke on its first real flight. So I cut a new tube, and marked it up from the old one. That's the old one in front.",
       photo: {
         src: "/projects/l1-rocket/old-and-new.jpg",
         size: [1024, 768],
@@ -55,10 +43,7 @@ export const l1Rocket: Project = {
       },
     },
     {
-      text: "Then I put it all back together and took it out again.",
-    },
-    {
-      text: "This time it came back in one piece, and I got my Level 1.",
+      text: "The next time it came back in one piece, and I got my Level 1.",
       photo: {
         src: "/projects/l1-rocket/liftoff.jpg",
         size: [1086, 724],

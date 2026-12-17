@@ -22,10 +22,7 @@ export const tarc2022: Project = {
   view: [0.35, 0.35, 0.2],
   beats: [
     {
-      text: "There's a national contest where high school teams send raw eggs up in a rocket and try to get them back without a crack. This was ours.",
-    },
-    {
-      text: "The eggs rode lying down, just under the nose.",
+      text: "There's a national contest where high school teams send raw eggs up in a rocket and try to get them back without a crack. In ours they rode lying down, just under the nose.",
       spot: EGGS,
       focus: [...EGGS, "Part 5"],
       offsets: { "TARC Egg": [40, 110, 0], "TARC Egg 2": [-40, 110, 0] },

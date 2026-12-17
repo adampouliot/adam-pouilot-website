@@ -3,7 +3,8 @@ import type { CSSProperties } from "react";
 import { flushSync } from "react-dom";
 import { isWide, type Deck } from "./deck";
 import { EDGE, getPress, type Block, type Job } from "./press";
-import type { Beat, Figure, Look, Photo } from "./types";
+import { shapesOf } from "./shapes";
+import type { Beat, Figure, Look, Model, Photo } from "./types";
 
 /*
  * A sheet of coloured paper with one subject on it: a picture, a sentence and a
@@ -69,6 +70,8 @@ export type SheetProps = {
   figure?: Figure;
   /** Names what is under the pointer, if it has a name. */
   nameOf?: (part: Pick) => string | undefined;
+  /** What its text opens, to have it ready by then. */
+  opens?: Model[];
   /** Opens it. */
   onOpen?: (part: Pick) => void;
 };
@@ -80,6 +83,7 @@ export function Sheet({
   mark,
   figure,
   nameOf,
+  opens,
   onOpen,
   onArrive,
   deck,
@@ -152,9 +156,8 @@ export function Sheet({
     /** Whether the drawing can just move from one beat to another. Not past a photo, and
         not from one part in focus back to everything, which would all jump out at once. */
     const moves = (a: number, b: number) =>
-      !beats.slice(Math.min(a, b), Math.max(a, b) + 1).some((x) => x.photo || x.number) &&
-      !(beats[a].focus && !beats[b].focus) &&
-      beats[a].only?.join() === beats[b].only?.join();
+      !beats.slice(Math.min(a, b), Math.max(a, b) + 1).some((x) => x.photo || x.numbers) &&
+      !(beats[a].focus && !beats[b].focus);
 
     const prepare = (p: NonNullable<typeof press>) => {
       asked = true;
@@ -163,10 +166,12 @@ export function Sheet({
           (b) => live && (block = b),
           (error) => console.error(error),
         );
+      for (const model of opens ?? []) shapesOf(model).catch(() => {});
       for (const photo of beats.flatMap((b) => b.photos ?? b.photo ?? []))
         if (!photos.has(photo.src))
           p.develop(photo).then(
-            (texture) => live && photos.set(photo.src, { texture, focal: photo.fills }),
+            (texture) =>
+              live && photos.set(photo.src, { texture, focal: photo.fills, dots: photo.dots }),
             () => {},
           );
     };
@@ -272,7 +277,7 @@ export function Sheet({
         height,
         wide,
         look,
-        block: wanted || beats[goal].number ? null : block,
+        block: wanted || beats[goal].numbers ? null : block,
         from: beats[i],
         to: beats[Math.min(i + 1, beats.length - 1)],
         t: at - i,
@@ -303,7 +308,7 @@ export function Sheet({
       live = false;
       cancelAnimationFrame(frame);
     };
-  }, [beats, deck, figure, look, onArrive, start]);
+  }, [beats, deck, figure, opens, look, onArrive, start]);
 
   /** What is under the pointer, if it has a name. */
   const find = (e: React.PointerEvent | React.MouseEvent) => {
@@ -364,7 +369,10 @@ export function Sheet({
           fetchPriority="high"
           className="h-full w-full object-cover"
           // The same part of it as the press prints.
-          style={{ objectPosition: photo.fills?.map((x) => `${x * 100}%`).join(" ") }}
+          style={{
+            objectPosition: photo.fills?.map((x) => `${x * 100}%`).join(" "),
+            filter: photo.dots ? "grayscale(1) contrast(1.3)" : undefined,
+          }}
         />
       )}
     </div>
@@ -393,7 +401,7 @@ export function Sheet({
       <canvas
         ref={canvas}
         role="img"
-        aria-hidden={!!beats[beat].number}
+        aria-hidden={!!beats[beat].numbers}
         aria-label={(beats[beat].photos?.[choice] ?? beats[beat].photo)?.alt ?? `Drawing: ${word}`}
         className="absolute inset-0 h-full w-full"
         style={{ cursor: pick && onOpen ? "pointer" : undefined }}
@@ -430,6 +438,7 @@ export function Sheet({
             <div
               key={i}
               className="spread"
+              data-dots={b.photo.dots || undefined}
               data-upright={b.photo.size[0] < b.photo.size[1] || undefined}
               style={{ "--shape": b.photo.size[0] / b.photo.size[1] } as CSSProperties}
             >
@@ -441,10 +450,15 @@ export function Sheet({
 
       {beats.map(
         (b, i) =>
-          b.number && (
-            <p key={i} className="number" data-on={i === beat || undefined}>
-              {b.number}
-            </p>
+          b.numbers && (
+            <dl key={i} className="numbers" data-on={i === beat || undefined}>
+              {b.numbers.map(([figure, what]) => (
+                <div key={what}>
+                  <dt>{what}</dt>
+                  <dd>{figure}</dd>
+                </div>
+              ))}
+            </dl>
           ),
       )}
       {mark && (

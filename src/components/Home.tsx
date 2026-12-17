@@ -3,8 +3,10 @@ import { useNavigate } from "@tanstack/react-router";
 import { ContactForm } from "@/components/ContactForm";
 import { addressOf, usePanes } from "@/components/panes";
 import { ProjectLink } from "@/components/ProjectLink";
-import { airbrake } from "@/projects/abs";
-import { blazeblockV2 } from "@/projects/blazeblock-v2";
+import { airbrake, FLAPS, PARTS as AIRBRAKE_PARTS, SERVO } from "@/projects/abs";
+import { blazeblock } from "@/projects/blazeblock";
+import { blazeblockSite } from "@/projects/blazeblock-site";
+import { blazeblockV2, PARTS as BLAZEBLOCK_PARTS } from "@/projects/blazeblock-v2";
 import { APARTMENTS, BLOCKS, CAMPUS, collegePark, ROADS } from "@/projects/college-park";
 import { ideaFactory } from "@/projects/idea-factory";
 import { l1Rocket, UPPER } from "@/projects/l1-rocket";
@@ -15,7 +17,7 @@ import { projects } from "@/projects";
 import { looks, sheetOf } from "@/print/looks";
 import type { Pick, SheetProps } from "@/print/Sheet";
 import { Sheets } from "@/print/Sheets";
-import type { Beat, Figure, Pose } from "@/print/types";
+import type { Beat, Figure, Pose, Vec3 } from "@/print/types";
 
 /** A link to somewhere else. With a `photo` it brings that one up, and shows when it is `up`. */
 function Out({
@@ -97,13 +99,13 @@ const KATO: Beat[] = [
     grown: true,
   },
   {
-    text: (
-      <p>
-        That&apos;s about how many people have used it so far. There are over 685 apartments and 135
-        sublets on it.
-      </p>
-    ),
-    number: "15,000",
+    text: <p>Turns out a lot of people needed it.</p>,
+    numbers: [
+      ["15,000", "people, give or take"],
+      ["685+", "apartments listed"],
+      ["135+", "sublets up"],
+      ["$6,000", "in prizes and grants"],
+    ],
   },
   {
     text: (up) => (
@@ -139,21 +141,25 @@ const KATO: Beat[] = [
       {
         src: "/projects/kato/ctv-news.jpg",
         size: [1700, 1000],
+        dots: true,
         alt: "Adam on CTV News, captioned co-founder of Kato",
       },
       {
         src: "/projects/kato/maryland-today.jpg",
         size: [1700, 1000],
+        dots: true,
         alt: "A student walking past the campus gate in College Park",
       },
       {
         src: "/projects/kato/pitch-dingman.jpg",
         size: [1700, 1000],
+        dots: true,
         alt: "The Kato team holding a big check for $3,000",
       },
       {
         src: "/projects/kato/do-good.jpg",
         size: [1224, 720],
+        dots: true,
         alt: "The red arches outside the Do Good Institute",
       },
     ],
@@ -276,8 +282,8 @@ const BLAZEBLOCK: Beat[] = [
   {
     text: (
       <p>
-        There&apos;s not that much to it: a flame sensor in the lid, an Arduino and a buzzer.{" "}
-        <ProjectLink slug="blazeblock-v2">Have a look inside</ProjectLink>.
+        There&apos;s not that much to it. A sensor in the lid looks for the ultraviolet and infrared
+        light of a flame, and an Arduino sets off the buzzer.
       </p>
     ),
     view: [0.5, 0.6, 0],
@@ -285,20 +291,30 @@ const BLAZEBLOCK: Beat[] = [
     spot: ["SOLID", "Lens"],
   },
   {
-    text: <p>When I tested them side by side it was 83% faster, so I filed a patent.</p>,
+    text: (
+      <p>
+        When I tested them side by side it was 83% faster, so I filed a patent. There&apos;s also
+        the <ProjectLink slug="blazeblock">first one I made</ProjectLink>, and{" "}
+        <ProjectLink slug="blazeblock-site">one for construction sites</ProjectLink>.
+      </p>
+    ),
     photo: {
       src: "/projects/blazeblock/on-the-windowsill.jpg",
       size: [768, 1024],
-      alt: "The BlazeBlock prototype on a windowsill with its green light on",
+      alt: "BlazeBlock on a windowsill with its green light on",
     },
   },
 ];
 
 const PUCK: Figure = [{ model: airbrake }];
-const FLAPS = ["Flap1", "Flap2", "Flap3"];
 const AIRBRAKE: Beat[] = [
   {
-    text: <p>One contest wanted our rocket to stop at exactly 850 feet. So I gave it brakes.</p>,
+    text: (
+      <p>
+        One contest wanted <ProjectLink slug="tarc-2023">our rocket</ProjectLink> to stop at exactly
+        850 feet. So I gave it brakes.
+      </p>
+    ),
     view: [0.55, 0.4, 0],
     frame: ["Upper Disk", "Lower Disk"],
     size: 0.86,
@@ -306,8 +322,8 @@ const AIRBRAKE: Beat[] = [
   {
     text: (
       <p>
-        Partway up, a servo swings these three flaps out into the wind.{" "}
-        <ProjectLink slug="abs">Take it apart</ProjectLink> if you want to see how.
+        If it&apos;s going to fly too high, these three flaps swing out into the wind and slow it
+        down.
       </p>
     ),
     view: [0.75, 0.9, 0],
@@ -315,6 +331,23 @@ const AIRBRAKE: Beat[] = [
     size: 0.86,
     spot: FLAPS,
     open: 1,
+  },
+  {
+    text: (
+      <p>
+        It only needs one servo. That turns the little gear in the middle, and the gear turns all
+        three.
+      </p>
+    ),
+    view: [0.6, 0.6, 0],
+    spot: ["Body1"],
+    offsets: {
+      "Upper Disk": [0, 34, 0],
+      Body1: [0, 12, 0],
+      "Lower Disk": [0, -16, 0],
+      ...Object.fromEntries(SERVO.map((name) => [name, [0, 0, 0] satisfies Vec3])),
+    },
+    explode: [0.9, 0, 0.9],
   },
   {
     text: <p>I drew it on my laptop, on the train from Baltimore to New York.</p>,
@@ -429,8 +462,18 @@ export function Home({ covered }: { covered: boolean }) {
         word: "BlazeBlock",
         beats: BLAZEBLOCK,
         figure: DETECTOR,
+        nameOf: ({ name }) => BLAZEBLOCK_PARTS[name],
+        opens: [blazeblock, blazeblockSite],
       },
-      { id: "airbrake", look: looks.airbrake, word: "Airbrake", beats: AIRBRAKE, figure: PUCK },
+      {
+        id: "airbrake",
+        look: looks.airbrake,
+        word: "Airbrake",
+        beats: AIRBRAKE,
+        figure: PUCK,
+        nameOf: ({ name }) => AIRBRAKE_PARTS[name],
+        opens: [tarc2023],
+      },
       { id: "contact", look: looks.plain, word: "Say hello", beats: BYE },
     ];
   }, [open]);

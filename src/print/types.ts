@@ -31,8 +31,6 @@ export type Pose = {
   view?: Vec3;
   /** The same on a phone, if it has to be another way round there. */
   tallView?: Vec3;
-  /** The only models, or parts, that are there at all. */
-  only?: string[];
   /** Parts in the second colour: what the text is about. */
   spot?: string[];
   /** Parts drawn solid; the others are only faint outlines. All of them if left out. */
@@ -71,6 +69,8 @@ export type Photo = {
   size: [number, number];
   /** Unless it fills the sheet, with the type on top: then this part of it stays in view. */
   fills?: [number, number];
+  /** Printed in dots of ink, as the drawings are, so that photos of all kinds look alike. */
+  dots?: boolean;
   /** A colour from it, to read the type on until it has loaded. */
   ground?: string;
 };
@@ -83,8 +83,8 @@ export type Beat = Pose & {
   /** Instead of one photo, some in the same shape. The first is up to begin with, and pointing at
       something in the text with `data-photo` brings up the one it says. */
   photos?: Photo[];
-  /** Set very large, in place of a drawing. */
-  number?: string;
+  /** In place of a drawing, one to a row. */
+  numbers?: [figure: string, what: string][];
 };
 
 /** The colours a sheet is printed in. Everything on it is one of these. */
@@ -99,8 +99,6 @@ export type Project = Model & {
   description: string;
   /** How it lies on the sheet, unless a beat turns it. */
   view: Vec3;
-  /** What else is drawn, in beats that don't say `only`. */
-  beside?: Figure;
   beats: (Beat & {
     text: string;
     /** Words in the text that open another project, by its slug. */

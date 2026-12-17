@@ -17,7 +17,6 @@ export const looks = {
 
 /** The sheet on the home page a project belongs to, and so the paper it is printed on. */
 export function sheetOf(slug: string): keyof typeof looks {
-  if (slug === "abs") return "airbrake";
   if (slug.startsWith("blazeblock")) return "blazeblock";
   return "rockets";
 }

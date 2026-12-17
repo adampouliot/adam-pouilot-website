@@ -4,6 +4,8 @@ import { projects } from "@/projects";
 /** Models that had a page of their own and are now only on the home page. */
 const ON_HOME: Record<string, string> = {
   "college-park": "kato",
+  "blazeblock-v2": "blazeblock",
+  abs: "airbrake",
   "idea-factory": "startup-shell",
 };
 

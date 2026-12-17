@@ -92,7 +92,7 @@ export function Exhibit({
         look: looks[sheetOf(project.slug)],
         word: project.name,
         beats,
-        figure: [{ model: project }, ...(project.beside ?? [])],
+        figure: [{ model: project }],
         nameOf: ({ slug, name }) => projects[slug].labels[name] ?? name,
       },
     ],
