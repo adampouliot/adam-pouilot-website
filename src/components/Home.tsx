@@ -256,10 +256,12 @@ const ROCKETS: Beat[] = [
   },
   {
     text: (
-      <p>
-        This is what was left. A month later I&apos;d rebuilt it, flown it again and earned my
-        high-power certification. Now I run that program for the Terrapin Rocket Team.
-      </p>
+      <>
+        <p>This is what was left. A month later I&apos;d rebuilt it and flown it again.</p>
+        <p>
+          I&apos;m high-power certified now, and I lead that program for the Terrapin Rocket Team.
+        </p>
+      </>
     ),
     photo: {
       src: "/projects/l1-rocket/aftermath.jpg",

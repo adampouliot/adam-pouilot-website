@@ -226,6 +226,9 @@ html[data-wait] .home .sheet {
   text-wrap: pretty;
   opacity: 0;
 }
+.say p + p {
+  margin-top: 1em;
+}
 .say[data-on] {
   opacity: 1;
   pointer-events: auto;
