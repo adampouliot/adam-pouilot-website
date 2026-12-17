@@ -75,15 +75,16 @@ export type Photo = {
   ground?: string;
 };
 
-/** One thing a sheet says, and what it shows meanwhile: a drawing, a photo, or numbers. */
+/** One thing a sheet says, and what it shows meanwhile: a drawing, a photo, or a number. */
 export type Beat = Pose & {
-  text: ReactNode;
+  /** Given which of its `photos` is up, if it has those. */
+  text: ReactNode | ((up: number) => ReactNode);
   photo?: Photo;
-  /** Set very large, each with what it counts. */
-  numbers?: [figure: string, of: string][];
-  /** Names set very large, each with a photo that comes up when it is pointed at. All in the
-      same shape; the first is up to begin with, instead of `photo`. */
-  names?: { name: string; note: string; href?: string; photo: Photo }[];
+  /** Instead of one photo, some in the same shape. The first is up to begin with, and pointing at
+      something in the text with `data-photo` brings up the one it says. */
+  photos?: Photo[];
+  /** Set very large, in place of a drawing. */
+  number?: string;
 };
 
 /** The colours a sheet is printed in. Everything on it is one of these. */

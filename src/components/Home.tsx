@@ -17,9 +17,27 @@ import type { Pick, SheetProps } from "@/print/Sheet";
 import { Sheets } from "@/print/Sheets";
 import type { Beat, Figure, Pose } from "@/print/types";
 
-function Out({ href, children }: { href: string; children: ReactNode }) {
+/** A link to somewhere else. With a `photo` it brings that one up, and shows when it is `up`. */
+function Out({
+  href,
+  photo,
+  up,
+  children,
+}: {
+  href: string;
+  photo?: number;
+  up?: number;
+  children: ReactNode;
+}) {
   return (
-    <a href={href} target="_blank" rel="noreferrer" className="go">
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className="go"
+      data-photo={photo}
+      data-up={(photo !== undefined && photo === up) || undefined}
+    >
       {children}
     </a>
   );
@@ -79,54 +97,64 @@ const KATO: Beat[] = [
     grown: true,
   },
   {
-    text: <p>Turns out a lot of people needed it.</p>,
-    numbers: [
-      ["~15,000", "people have used it"],
-      ["685+", "apartments listed"],
-      ["135+", "sublets up"],
-      ["$6,000", "in prizes and grants"],
-    ],
+    text: (
+      <p>
+        That&apos;s about how many people have used it so far. There are over 685 apartments and 135
+        sublets on it.
+      </p>
+    ),
+    number: "15,000",
   },
   {
-    text: <p>Then people started to notice.</p>,
-    names: [
+    text: (up) => (
+      <p>
+        Then{" "}
+        <Out href="https://youtu.be/8rZsTD7p6P0?si=MZjiwlSzEfN6Ljhe&t=854" photo={0} up={up}>
+          CTV News
+        </Out>{" "}
+        had me on, and{" "}
+        <Out
+          href="https://today.umd.edu/finding-an-off-campus-apartment-can-be-stressful-a-student-created-platform-aims-to-change-that"
+          photo={1}
+          up={up}
+        >
+          Maryland Today
+        </Out>{" "}
+        wrote about it. We also won $3,000 at{" "}
+        <Out
+          href="https://www.rhsmith.umd.edu/centers-initiatives/dingman-lamone-center/initiatives-programs/pitch-dingman-competition"
+          photo={2}
+          up={up}
+        >
+          Pitch Dingman
+        </Out>{" "}
+        and $2,000 from{" "}
+        <Out href="https://dogood.umd.edu" photo={3} up={up}>
+          Do Good
+        </Out>
+        .
+      </p>
+    ),
+    photos: [
       {
-        name: "CTV News",
-        note: "Watch the interview",
-        href: "https://youtu.be/8rZsTD7p6P0?si=MZjiwlSzEfN6Ljhe&t=854",
-        photo: {
-          src: "/projects/kato/ctv-news.jpg",
-          size: [1700, 1000],
-          alt: "Adam on CTV News, captioned co-founder of Kato",
-        },
+        src: "/projects/kato/ctv-news.jpg",
+        size: [1700, 1000],
+        alt: "Adam on CTV News, captioned co-founder of Kato",
       },
       {
-        name: "Maryland Today",
-        note: "Read the story",
-        href: "https://today.umd.edu/finding-an-off-campus-apartment-can-be-stressful-a-student-created-platform-aims-to-change-that",
-        photo: {
-          src: "/projects/kato/maryland-today.jpg",
-          size: [1700, 1000],
-          alt: "A student walking past the campus gate in College Park",
-        },
+        src: "/projects/kato/maryland-today.jpg",
+        size: [1700, 1000],
+        alt: "A student walking past the campus gate in College Park",
       },
       {
-        name: "Pitch Dingman",
-        note: "$3,000 for Best in Customer Discovery",
-        photo: {
-          src: "/projects/kato/pitch-dingman.jpg",
-          size: [1700, 1000],
-          alt: "The Kato team holding a big check for $3,000",
-        },
+        src: "/projects/kato/pitch-dingman.jpg",
+        size: [1700, 1000],
+        alt: "The Kato team holding a big check for $3,000",
       },
       {
-        name: "Do Good",
-        note: "$2,000 from their accelerator",
-        photo: {
-          src: "/projects/kato/do-good.jpg",
-          size: [1224, 720],
-          alt: "The red arches outside the Do Good Institute",
-        },
+        src: "/projects/kato/do-good.jpg",
+        size: [1224, 720],
+        alt: "The red arches outside the Do Good Institute",
       },
     ],
   },

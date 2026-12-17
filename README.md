@@ -99,7 +99,9 @@ OpenStreetMap's footprint at the county's LiDAR heights
 Each project's beats, part names and camera angle live in `src/projects/`, listed in
 `src/projects/index.ts`. A beat can open other projects from its text with `links`, fill parts
 with the `spot` colour, keep only some in `focus`, pull them apart with `offsets` or
-`explode`, and end on a `photo` (kept in `public/projects/<slug>/`). A project can also set
+`explode`, and end on a `photo` (kept in `public/projects/<slug>/`). With `photos`, pointing at
+a link in the text brings up its own, and `number` sets one figure very large instead of a
+drawing. A project can also set
 `motion` for a mechanism, which a beat opens with `open`, as the airbrake does.
 
 ## Deploying

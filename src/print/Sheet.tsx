@@ -98,17 +98,18 @@ export function Sheet({
   const canvas = useRef<HTMLCanvasElement>(null);
   const type = useRef<HTMLDivElement>(null);
   const job = useRef<Job | null>(null);
-  // A beat with names starts with the photo of the first.
   const beats = useMemo(
-    () => told.map((b) => (b.names ? { ...b, photo: b.names[0].photo } : b)),
+    () => told.map((b) => (b.photos ? { ...b, photo: b.photos[0] } : b)),
     [told],
   );
-  /** Which of the names is up. */
-  const named = useRef(0);
-  const [name, setName] = useState(0);
-  const show = (i: number) => {
-    named.current = i;
-    setName(i);
+  /** Which of the beat's photos is up. */
+  const chosen = useRef(0);
+  const [choice, setChoice] = useState(0);
+  const choose = (e: React.SyntheticEvent) => {
+    const of = (e.target as Element).closest<HTMLElement>("[data-photo]");
+    if (!of) return;
+    chosen.current = +of.dataset.photo!;
+    setChoice(chosen.current);
   };
   const picked = useRef<string | null>(null);
   const [beat, setBeat] = useState(0);
@@ -137,7 +138,7 @@ export function Sheet({
     let now = -1;
     /** Where the picture is between beats, and the move it is making. */
     let at = 0;
-    /** Which of its names. */
+    /** Which of its photos. */
     let up = 0;
     let move = { from: 0, since: 0, takes: 0 };
     /** When the picture started printing, once there is one. */
@@ -151,7 +152,7 @@ export function Sheet({
     /** Whether the drawing can just move from one beat to another. Not past a photo, and
         not from one part in focus back to everything, which would all jump out at once. */
     const moves = (a: number, b: number) =>
-      !beats.slice(Math.min(a, b), Math.max(a, b) + 1).some((x) => x.photo || x.numbers) &&
+      !beats.slice(Math.min(a, b), Math.max(a, b) + 1).some((x) => x.photo || x.number) &&
       !(beats[a].focus && !beats[b].focus) &&
       beats[a].only?.join() === beats[b].only?.join();
 
@@ -162,7 +163,7 @@ export function Sheet({
           (b) => live && (block = b),
           (error) => console.error(error),
         );
-      for (const photo of beats.flatMap((b) => b.names?.map((n) => n.photo) ?? b.photo ?? []))
+      for (const photo of beats.flatMap((b) => b.photos ?? b.photo ?? []))
         if (!photos.has(photo.src))
           p.develop(photo).then(
             (texture) => live && photos.set(photo.src, { texture, focal: photo.fills }),
@@ -189,12 +190,12 @@ export function Sheet({
         }
         now = goal;
         picked.current = null;
-        named.current = 0;
+        chosen.current = 0;
         up = 0;
         // With the picture, not a frame after it.
         flushSync(() => {
           setBeat(goal);
-          setName(0);
+          setChoice(0);
           setPick(null);
         });
         box.dataset.on = "";
@@ -212,13 +213,13 @@ export function Sheet({
         at = t === 1 ? goal : move.from + (goal - move.from) * easeOut(t);
       }
 
-      // Another name's photo takes the place of the last one, from bare paper.
-      if (up !== named.current) {
-        up = named.current;
+      // Another of its photos takes the place of the last one, from bare paper.
+      if (up !== chosen.current) {
+        up = chosen.current;
         printing = null;
         seen = "";
       }
-      const wanted = beats[goal].names?.[up].photo ?? beats[goal].photo;
+      const wanted = beats[goal].photos?.[up] ?? beats[goal].photo;
       const photo = wanted && photos.get(wanted.src);
       // Until then the opening photo is simply on the page, and is not printed again.
       const plain = !!wanted && start === 0 && goal === 0 && !opened;
@@ -271,7 +272,7 @@ export function Sheet({
         height,
         wide,
         look,
-        block: wanted || beats[goal].numbers ? null : block,
+        block: wanted || beats[goal].number ? null : block,
         from: beats[i],
         to: beats[Math.min(i + 1, beats.length - 1)],
         t: at - i,
@@ -332,8 +333,15 @@ export function Sheet({
   const whole = !!showing && !fills;
 
   const said = (b: Beat, i: number) => (
-    <div key={i} data-beat={i} className="say" data-on={i === beat || undefined}>
-      {b.text}
+    <div
+      key={i}
+      data-beat={i}
+      className="say"
+      data-on={i === beat || undefined}
+      onPointerOver={choose}
+      onFocus={choose}
+    >
+      {typeof b.text === "function" ? b.text(i === beat ? choice : 0) : b.text}
     </div>
   );
   /** Where a photo goes. The press prints it there; until it runs, and where it can't, here it is. */
@@ -385,10 +393,8 @@ export function Sheet({
       <canvas
         ref={canvas}
         role="img"
-        aria-hidden={!!beats[beat].numbers}
-        aria-label={
-          (beats[beat].names?.[name].photo ?? beats[beat].photo)?.alt ?? `Drawing: ${word}`
-        }
+        aria-hidden={!!beats[beat].number}
+        aria-label={(beats[beat].photos?.[choice] ?? beats[beat].photo)?.alt ?? `Drawing: ${word}`}
         className="absolute inset-0 h-full w-full"
         style={{ cursor: pick && onOpen ? "pointer" : undefined }}
         onPointerMove={(e) => e.pointerType !== "touch" && point(find(e))}
@@ -424,36 +430,10 @@ export function Sheet({
             <div
               key={i}
               className="spread"
-              data-names={!!b.names || undefined}
               data-upright={b.photo.size[0] < b.photo.size[1] || undefined}
               style={{ "--shape": b.photo.size[0] / b.photo.size[1] } as CSSProperties}
             >
-              {b.names ? (
-                <div className="beside">
-                  <ul className="names" data-on={i === beat || undefined}>
-                    {b.names.map(({ name: called, note, href }, k) => {
-                      const Row = href ? "a" : "button";
-                      return (
-                        <li key={called} data-up={k === name || undefined}>
-                          <Row
-                            {...(href
-                              ? { href, target: "_blank", rel: "noreferrer" }
-                              : { type: "button" as const })}
-                            onPointerEnter={() => show(k)}
-                            onFocus={() => show(k)}
-                            onClick={() => show(k)}
-                          >
-                            <strong>{called}</strong> <span>{note}</span>
-                          </Row>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                  {said(b, i)}
-                </div>
-              ) : (
-                said(b, i)
-              )}
+              {said(b, i)}
               <div className="room">{plate(b.photo, i)}</div>
             </div>
           ),
@@ -461,14 +441,10 @@ export function Sheet({
 
       {beats.map(
         (b, i) =>
-          b.numbers && (
-            <ul key={i} className="numbers" data-on={i === beat || undefined}>
-              {b.numbers.map(([figure, of]) => (
-                <li key={of}>
-                  <strong>{figure}</strong> {of}
-                </li>
-              ))}
-            </ul>
+          b.number && (
+            <p key={i} className="number" data-on={i === beat || undefined}>
+              {b.number}
+            </p>
           ),
       )}
       {mark && (
