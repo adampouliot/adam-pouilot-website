@@ -1,7 +1,14 @@
 import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { MOTOR, MOTOR_PART } from "./l2-rocket";
-import { ALL_SCREWS, ALL_SHAPES, BAY_MIRROR_Z, MIRRORED, type ScrewSpec, type ShapeSpec } from "./l2-rocket-hardware";
+import {
+  ALL_SCREWS,
+  ALL_SHAPES,
+  BAY_MIRROR_Z,
+  MIRRORED,
+  type ScrewSpec,
+  type ShapeSpec,
+} from "./l2-rocket-hardware";
 
 /* Parts the viewer builds for the L2 rocket on top of the Fusion export: the
    motor, the mirrored lower U-bolt, the payload shoulder and payload, and the
@@ -59,7 +66,9 @@ function screwGeometry(sc: ScrewSpec) {
     [0, sc.len],
   ].map(([x, y]) => new THREE.Vector2(x, y));
   const g = new THREE.LatheGeometry(profile, 18);
-  g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(Y_UP, new THREE.Vector3(...sc.dir).normalize()));
+  g.applyQuaternion(
+    new THREE.Quaternion().setFromUnitVectors(Y_UP, new THREE.Vector3(...sc.dir).normalize()),
+  );
   g.translate(...sc.at);
   return g;
 }
@@ -74,7 +83,9 @@ function shapeGeometry(sh: ShapeSpec) {
     const a = new THREE.Vector3(...sh.from);
     const b = new THREE.Vector3(...sh.to);
     const g = new THREE.CylinderGeometry(sh.r, sh.r, a.distanceTo(b), 40);
-    g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(Y_UP, b.clone().sub(a).normalize()));
+    g.applyQuaternion(
+      new THREE.Quaternion().setFromUnitVectors(Y_UP, b.clone().sub(a).normalize()),
+    );
     g.translate(...a.add(b).multiplyScalar(0.5).toArray());
     return g;
   }
@@ -102,7 +113,11 @@ function cadFrame(g: THREE.BufferGeometry, toView: THREE.Matrix4) {
 function mirrored(src: THREE.BufferGeometry) {
   // Mirror across the bay (viewer x = CAD z), then flip the winding so faces still point out.
   const g = src.clone();
-  g.applyMatrix4(new THREE.Matrix4().makeTranslation(BAY_MIRROR_Z, 0, 0).multiply(new THREE.Matrix4().makeScale(-1, 1, 1)));
+  g.applyMatrix4(
+    new THREE.Matrix4()
+      .makeTranslation(BAY_MIRROR_Z, 0, 0)
+      .multiply(new THREE.Matrix4().makeScale(-1, 1, 1)),
+  );
   const idx = g.index!;
   for (let i = 0; i < idx.count; i += 3) {
     const b = idx.getX(i + 1);
@@ -112,8 +127,10 @@ function mirrored(src: THREE.BufferGeometry) {
   return g;
 }
 
-
-export function l2RocketExtras(cad: Map<string, THREE.BufferGeometry>, toView: THREE.Matrix4): [string, THREE.BufferGeometry][] {
+export function l2RocketExtras(
+  cad: Map<string, THREE.BufferGeometry>,
+  toView: THREE.Matrix4,
+): [string, THREE.BufferGeometry][] {
   const out: [string, THREE.BufferGeometry][] = [[MOTOR_PART, motorGeometry()]];
   for (const m of MIRRORED) {
     const src = cad.get(m.from);

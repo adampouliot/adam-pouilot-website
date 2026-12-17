@@ -8,29 +8,45 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import { looks } from "@/print/looks";
 
 import appCss from "../styles.css?url";
 
+/** For search engines and link previews. */
+const ABOUT =
+  "Co-founder of Kato, Director of Partnerships at Startup Shell, and a senior at Maryland who builds rockets.";
+
+/** A sheet with nothing on it but type. */
+function PlainSheet({ word, children }: { word: string; children: ReactNode }) {
+  const { paper, ink, spot } = looks.plain;
+  return (
+    <main className="stage h-dvh">
+      <div
+        data-on=""
+        className="sheet flex h-full flex-col justify-end px-5 pb-5 sm:px-8 sm:pb-6"
+        style={{ "--paper": paper, "--ink": ink, "--spot": spot } as CSSProperties}
+      >
+        <p className="say" data-on="">
+          {children}
+        </p>
+        <h1 className="word" style={{ "--letters": word.length } as CSSProperties}>
+          {word}
+        </h1>
+      </div>
+    </main>
+  );
+}
+
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
-        </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Go home
-          </Link>
-        </div>
-      </div>
-    </div>
+    <PlainSheet word="Not here">
+      There&apos;s no page at this address.{" "}
+      <Link to="/" className="go">
+        Go to the front page
+      </Link>
+      .
+    </PlainSheet>
   );
 }
 
@@ -38,33 +54,24 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
-        </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <button
-            onClick={() => {
-              router.invalidate();
-              reset();
-            }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Try again
-          </button>
-          <a
-            href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-          >
-            Go home
-          </a>
-        </div>
-      </div>
-    </div>
+    <PlainSheet word="Oops">
+      Something broke and this page didn&apos;t load.{" "}
+      <button
+        type="button"
+        className="go"
+        onClick={() => {
+          router.invalidate();
+          reset();
+        }}
+      >
+        Try again
+      </button>{" "}
+      or{" "}
+      <a href="/" className="go">
+        go to the front page
+      </a>
+      .
+    </PlainSheet>
   );
 }
 
@@ -74,27 +81,29 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Adam Pouliot" },
-      { name: "description", content: "Adam Pouliot — Founder & CEO of Kato Housing and student at the University of Maryland." },
+      {
+        name: "description",
+        content: ABOUT,
+      },
+      { name: "theme-color", content: looks.plain.paper },
       { name: "author", content: "Adam Pouliot" },
       { property: "og:title", content: "Adam Pouliot" },
-      { property: "og:description", content: "Adam Pouliot — Founder & CEO of Kato Housing and student at the University of Maryland." },
+      {
+        property: "og:description",
+        content: ABOUT,
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
     links: [
-      {
-        rel: "preconnect",
-        href: "https://fonts.googleapis.com",
-      },
-      {
-        rel: "preconnect",
-        href: "https://fonts.gstatic.com",
-        crossOrigin: "anonymous",
-      },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&display=swap",
-      },
+      // With the page, so that the name doesn't change its shape after it is there.
+      ...["dela-gothic-one", "hanken-grotesk"].map((font) => ({
+        rel: "preload",
+        as: "font",
+        type: "font/woff2",
+        href: `/fonts/${font}.woff2`,
+        crossOrigin: "anonymous" as const,
+      })),
       {
         rel: "icon",
         type: "image/png",
@@ -114,7 +123,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>

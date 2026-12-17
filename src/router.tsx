@@ -8,7 +8,8 @@ export const getRouter = () => {
   const router = createRouter({
     routeTree,
     context: { queryClient },
-    scrollRestoration: true,
+    // While walkthroughs are open, they and the home page under them keep their own places.
+    scrollRestoration: ({ location }) => location.pathname === "/",
     defaultPreloadStaleTime: 0,
   });
 

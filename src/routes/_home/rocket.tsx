@@ -1,9 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ModelPage } from "@/components/model/ModelPage";
 import { l2Rocket } from "@/projects/l2-rocket";
 
 // The L2 rocket's walkthrough keeps its original, shorter address.
-export const Route = createFileRoute("/rocket")({
+export const Route = createFileRoute("/_home/rocket")({
   head: () => ({
     meta: [
       { title: l2Rocket.title },
@@ -12,5 +11,5 @@ export const Route = createFileRoute("/rocket")({
       { property: "og:description", content: l2Rocket.description },
     ],
   }),
-  component: () => <ModelPage project={l2Rocket} />,
+  component: () => null,
 });
